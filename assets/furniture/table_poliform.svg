@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F7F5F0"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#E5E1D9" stroke-width="1"/>
+  
+  <text x="48" y="64" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#7E7E76">POLIFORM</text>
+  <text x="48" y="88" font-family="'Cormorant Garamond', serif" font-size="20" font-weight="600" fill="#292925">Kelly Dining Table</text>
+  <text x="752" y="64" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="500" fill="#7E7E76">2200 × 1000 × 750 mm</text>
+
+  <g transform="translate(0, 10)">
+    
+      <rect x="190" y="240" width="420" height="24" fill="#C8AD8D" stroke="#292925" stroke-width="1.5" rx="2"/>
+      <line x1="250" y1="264" x2="240" y2="380" stroke="#7C5237" stroke-width="14" stroke-linecap="round"/>
+      <line x1="550" y1="264" x2="560" y2="380" stroke="#7C5237" stroke-width="14" stroke-linecap="round"/>
+      <line x1="290" y1="264" x2="280" y2="380" stroke="#7C5237" stroke-width="10" stroke-linecap="round"/>
+      <line x1="510" y1="264" x2="520" y2="380" stroke="#7C5237" stroke-width="10" stroke-linecap="round"/>
+    
+  </g>
+
+  <line x1="48" y1="530" x2="752" y2="530" stroke="#E5E1D9" stroke-width="1"/>
+  <text x="48" y="552" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#A4A198">NEXORA ARCHITECTURAL STUDIO · SPECIFICATION SHEET</text>
+  <text x="752" y="552" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#292925">CAD ID: TABLE_POLIFORM</text>
+</svg>

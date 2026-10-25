@@ -1,0 +1,58 @@
+/**
+ * NEXORA HOME — Core Architectural Design Tokens
+ * Strict Quiet Luxury Design System
+ * All border radii <= 2px, no box shadows, no gradients.
+ */
+
+:root {
+  /* Architectural Surface Colors */
+  --bg: #F7F5F0;                 /* Warm Architectural Ivory */
+  --bg-surface: #FFFFFF;         /* Crisp White */
+  --bg-subtle: #F2EFE9;          /* Neutral Warm Gray */
+  --bg-hover: #EDE9E1;           /* Hover Surface */
+  --bg-active: #EFECE6;          /* Active Neutral Pill */
+
+  /* Architectural Line & Border Colors */
+  --border: #E5E1D9;             /* Soft Neutral Cad Line */
+  --border-strong: #292925;      /* Solid Graphite Line */
+  --border-subtle: #EFECE6;
+
+  /* Typography Colors */
+  --text: #292925;               /* Deep Charcoal Graphite */
+  --text-muted: #7E7E76;         /* Architectural Slate */
+  --text-light: #A4A198;
+  --text-inverse: #FFFFFF;
+
+  /* Accent Color (Only for main action and active state) */
+  --accent: #B8755A;             /* Terracotta */
+  --accent-hover: #9E6148;
+
+  /* Architectural 3D & Material Palette */
+  --col-oak: #C8AD8D;            /* Natural Oak */
+  --col-oak-dark: #7C5237;       /* Thermo Oak / Walnut */
+  --col-ivory: #EDE8E0;          /* Warm Ivory */
+  --col-graphite: #292925;       /* Architectural Graphite */
+  --col-travertine: #D8D1C5;     /* Roman Travertine */
+  --col-walnut: #5B4332;         /* American Walnut */
+  --col-marble: #EAE6E1;         /* Calacatta Marble */
+  --col-concrete: #A8A6A1;       /* Microcement */
+  --col-plaster: #F2EFE9;        /* Mineral Plaster */
+  --col-glass: #FFFFFF;          /* Pure Clear Glass */
+  --col-steel: #D8DEE4;          /* Satin Steel */
+  --col-brass: #B38848;          /* Champagne Brass */
+  --col-leather: #8D5B3A;        /* Cognac Leather */
+
+  /* Strict Geometry: Max 2px border-radius, no fluffy cards */
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+
+  /* Strict Clean Lines: No blurred box-shadows */
+  --shadow: none;
+
+  /* Typography Stack */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}

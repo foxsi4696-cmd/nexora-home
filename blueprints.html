@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA HOME — Архитектурные чертежи | Кладочный план АР</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Google Fonts: Cormorant Garamond, Inter, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Core Design Tokens -->
+  <link rel="stylesheet" href="tokens.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header.cad-top-bar {
+      height: 48px;
+      min-height: 48px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 100;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-mark svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .doc-meta-badge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0 16px;
+      height: 26px;
+    }
+    .doc-meta-badge strong {
+      color: var(--text);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .cad-action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-cad {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      height: 28px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.12s ease;
+    }
+    .btn-cad:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+    .btn-cad.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--text-inverse);
+    }
+    .btn-cad.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    main.cad-main-viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 20px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .cad-paper-sheet {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sheet-header-info {
+      height: 38px;
+      min-height: 38px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--bg-surface);
+    }
+    .sheet-title-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sheet-scale-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sheet-drawing-area {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    svg.cad-plan-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sheet-footer-bar {
+      height: 40px;
+      min-height: 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--bg-surface);
+    }
+
+    .sheets-nav {
+      display: flex;
+      gap: 6px;
+    }
+    .sheet-nav-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .sheet-nav-pill.active {
+      background: var(--bg-active);
+      color: var(--text);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .toast-cad {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--text-inverse);
+      padding: 8px 18px;
+      border-radius: var(--radius);
+      font-size: 11.5px;
+      font-weight: 500;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast-cad.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cad-top-bar">
+    <div class="brand-group">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <span class="brand-name">NEXORA HOME</span>
+      <span style="font-size:9px; font-weight:600; letter-spacing:1.6px; color:var(--text-muted); text-transform:uppercase;">CAD ARCHITECTURE</span>
+    </div>
+
+    <div class="doc-meta-badge">
+      <span>ПРОЕКТ: <strong>«NEXORA ONE»</strong></span>
+      <span>ОБЩАЯ ПЛОЩАДЬ: <strong>108.0 м²</strong></span>
+      <span>СТАДИЯ: <strong>АР</strong></span>
+      <span>МАСШТАБ: <strong>1:100</strong></span>
+    </div>
+
+    <div class="cad-action-buttons">
+      <a href="index.html?screen=3d" class="btn-cad">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>В 3D-модель</span>
+      </a>
+      <button class="btn-cad" onclick="exportCadSVG()">Экспорт SVG</button>
+      <button class="btn-cad primary" onclick="window.print()">Печать А3</button>
+    </div>
+  </header>
+
+  <main class="cad-main-viewport">
+    <div class="cad-paper-sheet">
+      <div class="sheet-header-info">
+        <span class="sheet-title-text" id="cad-sheet-title">Лист 1: Кладочный план этажа на отм. 0.000 (В осях 1–4 и А–В)</span>
+        <span class="sheet-scale-meta">МАСШТАБ 1:100 / СТАДИЯ АР / ФОРМАТ А3 / ОБЩАЯ ПЛОЩАДЬ 108.0 м²</span>
+      </div>
+
+      <div class="sheet-drawing-area">
+        <svg class="cad-plan-svg" id="cad-main-svg" viewBox="0 0 1150 720" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="sheet-footer-bar">
+        <div class="sheets-nav">
+          <button class="sheet-nav-pill active" onclick="switchSheet('floor')">План 1-го этажа (108.0 м²)</button>
+          <button class="sheet-nav-pill" onclick="switchSheet('facade')">Южный фасад (Оси 1-4)</button>
+          <button class="sheet-nav-pill" onclick="switchSheet('section')">Разрез 1-1</button>
+          <button class="sheet-nav-pill" onclick="switchSheet('roof')">План кровли</button>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">
+          ЧЕРТЕЖ СОГЛАСОВАН · ГОСТ 21.501-2018
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-cad" id="toast-cad"></div>
+
+  <script>
+    let currentSheet = 'floor';
+
+    function renderCADSheet() {
+      const svg = document.getElementById('cad-main-svg');
+      const titleEl = document.getElementById('cad-sheet-title');
+
+      const titles = {
+        floor: 'Лист 1: Кладочный план этажа на отм. 0.000 (В осях 1–4 и А–В)',
+        facade: 'Лист 2: Главный южный фасад здания (в осях 1-4)',
+        section: 'Лист 3: Архитектурный поперечный разрез 1-1',
+        roof: 'Лист 4: План плоской кровли и разуклонки'
+      };
+      titleEl.innerText = titles[currentSheet] || 'Архитектурный чертеж';
+
+      let markup = `
+        <!-- Sheet Double Border (А3 Лист) -->
+        <rect x="15" y="15" width="1120" height="690" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="2"/>
+        <rect x="25" y="25" width="1100" height="670" fill="none" stroke="var(--border)" stroke-width="0.8"/>
+      `;
+
+      if (currentSheet === 'floor') {
+        markup += `
+          <!-- ================= COORDINATION AXES ================= -->
+          <line x1="160" y1="75" x2="160" y2="615" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+          <line x1="400" y1="75" x2="400" y2="615" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+          <line x1="520" y1="75" x2="520" y2="615" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+          <line x1="710" y1="75" x2="710" y2="615" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+
+          <!-- Axis Bubbles (Top) -->
+          <circle cx="160" cy="65" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="160" y="69" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">1</text>
+
+          <circle cx="400" cy="65" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="400" y="69" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">2</text>
+
+          <circle cx="520" cy="65" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="520" y="69" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">3</text>
+
+          <circle cx="710" cy="65" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="710" y="69" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">4</text>
+
+          <!-- Horizontal Axes Lines A, B, V -->
+          <line x1="120" y1="110" x2="735" y2="110" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+          <line x1="120" y1="320" x2="735" y2="320" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+          <line x1="120" y1="600" x2="735" y2="600" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="8,4,2,4"/>
+
+          <!-- Axis Bubbles (Left) -->
+          <circle cx="105" cy="110" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="105" y="114" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">В</text>
+
+          <circle cx="105" cy="320" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="105" y="324" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">Б</text>
+
+          <circle cx="105" cy="600" r="13" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <text x="105" y="604" font-family="var(--font-mono)" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">А</text>
+
+          <!-- ================= MASONRY WALLS (DOUBLE LINE) ================= -->
+          <rect x="160" y="110" width="550" height="490" fill="var(--bg-subtle)" stroke="none"/>
+          <rect x="178" y="128" width="514" height="454" fill="var(--bg-surface)" stroke="none"/>
+
+          <!-- External Wall Outlines (Double Line 400 mm) -->
+          <rect x="160" y="110" width="550" height="490" fill="none" stroke="var(--border-strong)" stroke-width="2.2"/>
+          <rect x="178" y="128" width="514" height="454" fill="none" stroke="var(--border-strong)" stroke-width="1.6"/>
+
+          <!-- Internal Partition Wall (Double Line 200 mm) -->
+          <rect x="178" y="315" width="514" height="10" fill="var(--border-strong)" stroke="var(--border-strong)" stroke-width="1"/>
+          <rect x="395" y="128" width="10" height="187" fill="var(--border-strong)" stroke="var(--border-strong)" stroke-width="1"/>
+          <rect x="515" y="128" width="10" height="187" fill="var(--border-strong)" stroke="var(--border-strong)" stroke-width="1"/>
+
+          <!-- ================= WINDOW & DOOR OPENINGS ================= -->
+          <!-- South Panoramic Windows -->
+          <rect x="210" y="595" width="130" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="210" y1="597" x2="340" y2="597" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="210" y1="603" x2="340" y2="603" stroke="var(--border-strong)" stroke-width="1"/>
+          <text x="275" y="618" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text-muted)" text-anchor="middle">ОК-1</text>
+
+          <rect x="375" y="595" width="160" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="375" y1="597" x2="535" y2="597" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="375" y1="603" x2="535" y2="603" stroke="var(--border-strong)" stroke-width="1"/>
+          <text x="455" y="618" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text-muted)" text-anchor="middle">ОК-2</text>
+
+          <rect x="570" y="595" width="110" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="570" y1="597" x2="680" y2="597" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="570" y1="603" x2="680" y2="603" stroke="var(--border-strong)" stroke-width="1"/>
+          <text x="625" y="618" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text-muted)" text-anchor="middle">ОК-3</text>
+
+          <!-- North Main Entrance Door (D-1) -->
+          <rect x="425" y="105" width="50" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="425" y1="110" x2="425" y2="155" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <path d="M 425 155 A 45 45 0 0 0 470 110" fill="none" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="3,3"/>
+          <text x="448" y="98" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text-muted)" text-anchor="middle">Д-1</text>
+
+          <!-- Internal Doors -->
+          <rect x="365" y="320" width="40" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="405" y1="320" x2="405" y2="280" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <path d="M 405 280 A 40 40 0 0 0 365 320" fill="none" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="3,3"/>
+
+          <rect x="520" y="320" width="40" height="10" fill="var(--bg-surface)" stroke="none"/>
+          <line x1="520" y1="320" x2="520" y2="280" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <path d="M 520 280 A 40 40 0 0 1 560 320" fill="none" stroke="var(--text-muted)" stroke-width="0.8" stroke-dasharray="3,3"/>
+
+          <!-- ================= FURNITURE CONTOURS (THIN UNFILLED LINES) ================= -->
+          <rect x="490" y="470" width="140" height="55" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="525" y="430" width="70" height="30" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="230" y="450" width="110" height="50" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="210" y="350" width="160" height="40" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="230" y="160" width="110" height="110" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="182" y="150" width="25" height="130" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <rect x="620" y="150" width="60" height="90" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+
+          <!-- ================= ROOM NAMES & AREAS ================= -->
+          <g transform="translate(435, 395)">
+            <text x="0" y="0" font-family="var(--font-sans)" font-size="13" font-weight="500" fill="var(--text)" text-anchor="middle">101  Гостиная-кухня (Great Room)</text>
+            <text x="0" y="18" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--text)" text-anchor="middle">61.7 м²  ·  Отм. 0.000</text>
+          </g>
+
+          <g transform="translate(290, 245)">
+            <text x="0" y="0" font-family="var(--font-sans)" font-size="12" font-weight="500" fill="var(--text)" text-anchor="middle">102  Мастер-спальня</text>
+            <text x="0" y="16" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--text)" text-anchor="middle">20.2 м²</text>
+          </g>
+
+          <g transform="translate(460, 220)">
+            <text x="0" y="0" font-family="var(--font-sans)" font-size="11.5" font-weight="500" fill="var(--text)" text-anchor="middle">103  Холл</text>
+            <text x="0" y="16" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--text)" text-anchor="middle">10.1 м²</text>
+          </g>
+
+          <g transform="translate(605, 220)">
+            <text x="0" y="0" font-family="var(--font-sans)" font-size="12" font-weight="500" fill="var(--text)" text-anchor="middle">104  Ванная</text>
+            <text x="0" y="16" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--text)" text-anchor="middle">16.0 м²</text>
+          </g>
+
+          <!-- ================= PERIMETER DIMENSION CHAINS (GRAPHITE) ================= -->
+          <!-- South Chains -->
+          <line x1="160" y1="635" x2="710" y2="635" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="157" y1="639" x2="163" y2="631" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="340" y1="639" x2="346" y2="631" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="535" y1="639" x2="541" y2="631" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="707" y1="639" x2="713" y2="631" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="250" y="631" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="middle">3 600</text>
+          <text x="440" y="631" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="middle">3 900</text>
+          <text x="625" y="631" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="middle">3 500</text>
+
+          <line x1="160" y1="655" x2="710" y2="655" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="156" y1="660" x2="164" y2="650" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <line x1="706" y1="660" x2="714" y2="650" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <text x="435" y="651" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="middle">11 000 мм</text>
+
+          <!-- West Chains -->
+          <line x1="140" y1="110" x2="140" y2="600" stroke="var(--border-strong)" stroke-width="1"/>
+          <line x1="136" y1="113" x2="144" y2="107" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="136" y1="323" x2="144" y2="317" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="136" y1="603" x2="144" y2="597" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="133" y="220" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="end">4 200</text>
+          <text x="133" y="465" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="end">5 600</text>
+
+          <line x1="120" y1="110" x2="120" y2="600" stroke="var(--border-strong)" stroke-width="1.2"/>
+          <line x1="116" y1="114" x2="124" y2="106" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <line x1="116" y1="604" x2="124" y2="596" stroke="var(--border-strong)" stroke-width="1.8"/>
+          <text x="113" y="360" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="end">9 800 мм</text>
+
+          <!-- ================= EXPLICATION TABLE ГОСТ 21.501 (RIGHT SIDE) ================= -->
+          <g transform="translate(745, 110)">
+            <rect x="0" y="0" width="365" height="24" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="182" y="16" font-family="var(--font-sans)" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="middle">ЭКСПЛИКАЦИЯ ПОМЕЩЕНИЙ</text>
+
+            <rect x="0" y="24" width="365" height="20" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1"/>
+            <line x1="30" y1="24" x2="30" y2="174" stroke="var(--border-strong)" stroke-width="1"/>
+            <line x1="245" y1="24" x2="245" y2="174" stroke="var(--border-strong)" stroke-width="1"/>
+            <line x1="325" y1="24" x2="325" y2="174" stroke="var(--border-strong)" stroke-width="1"/>
+
+            <text x="15" y="38" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text-muted)" text-anchor="middle">№</text>
+            <text x="40" y="38" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text-muted)">Наименование помещения</text>
+            <text x="285" y="38" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text-muted)" text-anchor="middle">Площадь</text>
+            <text x="345" y="38" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text-muted)" text-anchor="middle">Кат.</text>
+
+            <!-- Rows -->
+            <rect x="0" y="44" width="365" height="26" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.8"/>
+            <text x="15" y="61" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">101</text>
+            <text x="40" y="61" font-family="var(--font-sans)" font-size="10" font-weight="500" fill="var(--text)">Гостиная-кухня (Great Room)</text>
+            <text x="285" y="61" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--text)" text-anchor="middle">61.7 м²</text>
+            <text x="345" y="61" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)" text-anchor="middle">А</text>
+
+            <rect x="0" y="70" width="365" height="26" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.8"/>
+            <text x="15" y="87" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">102</text>
+            <text x="40" y="87" font-family="var(--font-sans)" font-size="10" font-weight="500" fill="var(--text)">Мастер-спальня</text>
+            <text x="285" y="87" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--text)" text-anchor="middle">20.2 м²</text>
+            <text x="345" y="87" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)" text-anchor="middle">Б</text>
+
+            <rect x="0" y="96" width="365" height="26" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.8"/>
+            <text x="15" y="113" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">103</text>
+            <text x="40" y="113" font-family="var(--font-sans)" font-size="10" font-weight="500" fill="var(--text)">Холл / Прихожая</text>
+            <text x="285" y="113" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--text)" text-anchor="middle">10.1 м²</text>
+            <text x="345" y="113" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)" text-anchor="middle">В</text>
+
+            <rect x="0" y="122" width="365" height="26" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.8"/>
+            <text x="15" y="139" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">104</text>
+            <text x="40" y="139" font-family="var(--font-sans)" font-size="10" font-weight="500" fill="var(--text)">Ванная комната</text>
+            <text x="285" y="139" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--text)" text-anchor="middle">16.0 м²</text>
+            <text x="345" y="139" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)" text-anchor="middle">В</text>
+
+            <!-- Total Harmonized -->
+            <rect x="0" y="148" width="365" height="26" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="40" y="165" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="var(--text)">ОБЩАЯ ПЛОЩАДЬ ЗДАНИЯ:</text>
+            <text x="285" y="165" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--text)" text-anchor="middle">108.0 м²</text>
+          </g>
+
+          <!-- North Compass -->
+          <g transform="translate(85, 170)">
+            <circle cx="0" cy="0" r="16" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1"/>
+            <line x1="0" y1="12" x2="0" y2="-12" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <polygon points="0,-16 -4,-4 4,-4" fill="var(--border-strong)"/>
+            <text x="0" y="-20" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--text)" text-anchor="middle">С</text>
+            <text x="0" y="24" font-family="var(--font-mono)" font-size="8" fill="var(--text-muted)" text-anchor="middle">Ю</text>
+          </g>
+        `;
+      } else {
+        markup += `
+          <text x="575" y="320" font-family="var(--font-display)" font-size="24" font-weight="600" fill="var(--text)" text-anchor="middle">${titles[currentSheet]}</text>
+          <text x="575" y="350" font-family="var(--font-sans)" font-size="12.5" fill="var(--text-muted)" text-anchor="middle">Архитектурный чертеж согласован и готов к печати и экспорту</text>
+          <rect x="390" y="380" width="370" height="40" rx="2" fill="var(--bg-subtle)" stroke="var(--border)" />
+          <text x="575" y="405" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--text)" text-anchor="middle">МАСШТАБ 1:100 / СТАДИЯ АР / А3</text>
+        `;
+      }
+
+      // ================= ARCHITECTURAL STAMP ГОСТ 21.1101 =================
+      markup += `
+        <g transform="translate(745, 545)">
+          <rect x="0" y="0" width="365" height="135" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <line x1="0" y1="35" x2="365" y2="35" stroke="var(--border-strong)" stroke-width="1" />
+          <line x1="0" y1="70" x2="365" y2="70" stroke="var(--border-strong)" stroke-width="1" />
+          <line x1="0" y1="102" x2="365" y2="102" stroke="var(--border-strong)" stroke-width="1" />
+          <line x1="180" y1="0" x2="180" y2="135" stroke="var(--border-strong)" stroke-width="1" />
+          <line x1="260" y1="35" x2="260" y2="102" stroke="var(--border-strong)" stroke-width="1" />
+
+          <text x="10" y="22" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--text)">NEXORA HOME STUDIO</text>
+          <text x="190" y="22" font-family="var(--font-mono)" font-size="10" fill="var(--text)">Шифр: NX-2026-АР</text>
+
+          <text x="10" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Объект: Резиденция 108.0 м²</text>
+          <text x="190" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Стадия</text>
+          <text x="210" y="55" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--text)">АР</text>
+          <text x="270" y="55" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Лист 1 из 8</text>
+
+          <text x="10" y="88" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Кладочный план этажа</text>
+          <text x="190" y="88" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Масштаб 1:100</text>
+          <text x="270" y="88" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Формат А3</text>
+
+          <text x="10" y="122" font-family="var(--font-sans)" font-size="9" fill="var(--text-muted)">ГИП: Арх. Бюро NEXORA</text>
+          <text x="190" y="122" font-family="var(--font-mono)" font-size="9" fill="var(--text)">г. Алматы, Казахстан</text>
+        </g>
+      `;
+
+      svg.innerHTML = markup;
+    }
+
+    function switchSheet(sheetKey) {
+      currentSheet = sheetKey;
+      document.querySelectorAll('.sheet-nav-pill').forEach(btn => btn.classList.remove('active'));
+      const active = Array.from(document.querySelectorAll('.sheet-nav-pill')).find(b => b.getAttribute('onclick').includes(sheetKey));
+      if (active) active.classList.add('active');
+      renderCADSheet();
+    }
+
+    function exportCadSVG() {
+      const svg = document.getElementById('cad-main-svg');
+      const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `NEXORA_CAD_${currentSheet}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Векторный чертеж SVG экспортирован');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-cad');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCADSheet();
+    });
+  </script>
+</body>
+</html>

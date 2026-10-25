@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F7F5F0"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#E5E1D9" stroke-width="1"/>
+  
+  <text x="48" y="64" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#7E7E76">RIMADESIO</text>
+  <text x="48" y="88" font-family="'Cormorant Garamond', serif" font-size="20" font-weight="600" fill="#292925">Self Suspended Credenza</text>
+  <text x="752" y="64" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="500" fill="#7E7E76">2600 × 480 × 500 mm</text>
+
+  <g transform="translate(0, 10)">
+    
+      <rect x="180" y="250" width="440" height="80" fill="#F2EFE9" stroke="#292925" stroke-width="1.5" rx="2"/>
+      <line x1="326" y1="250" x2="326" y2="330" stroke="#E5E1D9" stroke-width="1.5"/>
+      <line x1="473" y1="250" x2="473" y2="330" stroke="#E5E1D9" stroke-width="1.5"/>
+      <rect x="280" y="160" width="240" height="75" fill="#292925" stroke="#292925" stroke-width="2" rx="2"/>
+    
+  </g>
+
+  <line x1="48" y1="530" x2="752" y2="530" stroke="#E5E1D9" stroke-width="1"/>
+  <text x="48" y="552" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#A4A198">NEXORA ARCHITECTURAL STUDIO · SPECIFICATION SHEET</text>
+  <text x="752" y="552" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#292925">CAD ID: CREDENZA_RIMADESIO</text>
+</svg>

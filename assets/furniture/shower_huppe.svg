@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F7F5F0"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#E5E1D9" stroke-width="1"/>
+  
+  <text x="48" y="64" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#7E7E76">HÜPPE</text>
+  <text x="48" y="88" font-family="'Cormorant Garamond', serif" font-size="20" font-weight="600" fill="#292925">Studio Berlin Shower</text>
+  <text x="752" y="64" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="500" fill="#7E7E76">1400 × 1000 × 2100 mm</text>
+
+  <g transform="translate(0, 10)">
+    
+      <rect x="260" y="140" width="280" height="240" fill="#F2EFE9" stroke="#292925" stroke-width="2" rx="2"/>
+      <rect x="270" y="150" width="130" height="220" fill="rgba(220,230,240,0.2)" stroke="#292925" stroke-width="1.5"/>
+      <rect x="400" y="150" width="130" height="220" fill="rgba(220,230,240,0.1)" stroke="#292925" stroke-width="1.5"/>
+      <line x1="490" y1="170" x2="490" y2="330" stroke="#8E9299" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="490" cy="170" r="12" fill="#8E9299"/>
+    
+  </g>
+
+  <line x1="48" y1="530" x2="752" y2="530" stroke="#E5E1D9" stroke-width="1"/>
+  <text x="48" y="552" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#A4A198">NEXORA ARCHITECTURAL STUDIO · SPECIFICATION SHEET</text>
+  <text x="752" y="552" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#292925">CAD ID: SHOWER_HUPPE</text>
+</svg>
