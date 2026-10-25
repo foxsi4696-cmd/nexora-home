@@ -2288,6 +2288,255 @@
           break;
         }
 
+        case 'lounge_armchair_leather': {
+          const legG = new THREE.CylinderGeometry(0.02, 0.012, 0.22, 12);
+          if (legG.attributes.uv) legG.setAttribute('uv2', legG.attributes.uv.clone());
+          [[-0.30, -0.28], [0.30, -0.28], [-0.30, 0.28], [0.30, 0.28]].forEach(([lx, lz]) => {
+            const leg = new THREE.Mesh(legG, sharedMats.blackTrim);
+            leg.position.set(lx, 0.11, lz);
+            group.add(leg);
+          });
+          const seat = createRoundedBox(item.w * 0.86, 0.22, item.d * 0.82, 0.04, sharedMats.leather);
+          seat.position.y = 0.28;
+          group.add(seat);
+          const back = createRoundedBox(item.w * 0.84, 0.50, 0.18, 0.04, sharedMats.leather);
+          back.position.set(0, 0.55, -item.d * 0.28);
+          group.add(back);
+          break;
+        }
+
+        case 'coffee_table_round': {
+          const topG = new THREE.CylinderGeometry(item.w / 2, item.w / 2, 0.03, 32);
+          if (topG.attributes.uv) topG.setAttribute('uv2', topG.attributes.uv.clone());
+          const top = new THREE.Mesh(topG, sharedMats.marble);
+          top.position.y = item.h;
+          group.add(top);
+
+          const baseG = new THREE.CylinderGeometry(item.w * 0.28, item.w * 0.35, item.h - 0.03, 24);
+          if (baseG.attributes.uv) baseG.setAttribute('uv2', baseG.attributes.uv.clone());
+          const base = new THREE.Mesh(baseG, sharedMats.oak);
+          base.position.y = (item.h - 0.03) / 2;
+          group.add(base);
+          break;
+        }
+
+        case 'kitchen_fridge_tall': {
+          const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.microcement);
+          group.add(body);
+          const dW = (item.w - 0.04) / 2;
+          [-dW/2 - 0.01, dW/2 + 0.01].forEach((dx, i) => {
+            const door = createBox(dW, item.h - 0.06, 0.02, dx, item.h / 2, item.d / 2 + 0.01, sharedMats.microcement);
+            group.add(door);
+            const handle = createBox(0.015, 0.40, 0.02, dx + (i === 0 ? dW * 0.4 : -dW * 0.4), item.h / 2, item.d / 2 + 0.025, sharedMats.blackTrim);
+            group.add(handle);
+          });
+          break;
+        }
+
+        case 'kitchen_cooktop': {
+          const surface = createBox(item.w, 0.02, item.d, 0, 0.01, 0, sharedMats.wallCutCap);
+          group.add(surface);
+          const burnerG = new THREE.CylinderGeometry(0.10, 0.10, 0.005, 20);
+          if (burnerG.attributes.uv) burnerG.setAttribute('uv2', burnerG.attributes.uv.clone());
+          const burnerMat = new THREE.MeshStandardMaterial({
+            color: isItemOn ? 0xFF3300 : 0x333333,
+            emissive: isItemOn ? 0xFF2200 : 0x000000,
+            emissiveIntensity: isItemOn ? 0.8 : 0.0
+          });
+          [[-0.22, -0.12], [0.22, -0.12], [-0.22, 0.12], [0.22, 0.12]].forEach(([bx, bz]) => {
+            const b = new THREE.Mesh(burnerG, burnerMat);
+            b.position.set(bx, 0.022, bz);
+            group.add(b);
+          });
+          group.userData.cooktopBurners = burnerMat;
+          break;
+        }
+
+        case 'kitchen_sink_faucet': {
+          const rim = createBox(item.w, 0.02, item.d, 0, 0.01, 0, sharedMats.wallCutCap);
+          group.add(rim);
+          const basin = createBox(item.w * 0.85, 0.18, item.d * 0.8, 0, -0.08, 0, sharedMats.microcement);
+          group.add(basin);
+          const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.32, 12), sharedMats.chrome);
+          spout.position.set(0, 0.16, -item.d * 0.3);
+          group.add(spout);
+          break;
+        }
+
+        case 'indoor_tree_planter': {
+          const potG = new THREE.CylinderGeometry(0.24, 0.18, 0.50, 24);
+          if (potG.attributes.uv) potG.setAttribute('uv2', potG.attributes.uv.clone());
+          const pot = new THREE.Mesh(potG, sharedMats.microcement);
+          pot.position.y = 0.25;
+          group.add(pot);
+          const trunkG = new THREE.CylinderGeometry(0.03, 0.045, item.h - 0.4, 10);
+          if (trunkG.attributes.uv) trunkG.setAttribute('uv2', trunkG.attributes.uv.clone());
+          const trunk = new THREE.Mesh(trunkG, sharedMats.walnut);
+          trunk.position.y = 0.45 + (item.h - 0.4) / 2;
+          group.add(trunk);
+          const leafMat = new THREE.MeshStandardMaterial({
+            color: 0x4D5940,
+            roughness: 0.8,
+            metalness: 0.0
+          });
+          const leafG = new THREE.DodecahedronGeometry(0.28);
+          [[0, item.h - 0.2, 0], [0.15, item.h - 0.35, 0.1], [-0.15, item.h - 0.3, -0.1], [0.05, item.h - 0.5, 0.15]].forEach(([fx, fy, fz]) => {
+            const cluster = new THREE.Mesh(leafG, leafMat);
+            cluster.position.set(fx, fy, fz);
+            group.add(cluster);
+          });
+          break;
+        }
+
+        case 'bed_nightstand': {
+          const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.walnut);
+          group.add(body);
+          const topSlab = createBox(item.w + 0.02, 0.02, item.d + 0.02, 0, item.h + 0.01, 0, sharedMats.marble);
+          group.add(topSlab);
+          break;
+        }
+
+        case 'bedroom_dresser': {
+          const body = createBox(item.w, item.h - 0.04, item.d, 0, (item.h - 0.04) / 2 + 0.04, 0, sharedMats.walnut);
+          group.add(body);
+          const topSlab = createBox(item.w + 0.02, 0.03, item.d + 0.02, 0, item.h, 0, sharedMats.travertine);
+          group.add(topSlab);
+          for (let i = 0; i < 4; i++) {
+            const dLine = createBox(item.w * 0.92, 0.005, 0.005, 0, 0.12 + i * 0.18, item.d / 2 + 0.005, sharedMats.blackTrim);
+            group.add(dLine);
+          }
+          break;
+        }
+
+        case 'carpet_flat': {
+          const carpet = createRoundedBox(item.w, item.h, item.d, 0.02, sharedMats.fabric);
+          carpet.position.y = item.h / 2;
+          group.add(carpet);
+          break;
+        }
+
+        case 'lamp_reading': {
+          const rBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 20), sharedMats.chrome);
+          rBase.position.y = 0.02;
+          group.add(rBase);
+          const rStem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, item.h - 0.15, 12), sharedMats.chrome);
+          rStem.position.y = (item.h - 0.15) / 2 + 0.04;
+          group.add(rStem);
+          const rShadeMat = new THREE.MeshStandardMaterial({
+            color: 0xE8DFD5,
+            emissive: isItemOn ? 0xFFE0B2 : 0x000000,
+            emissiveIntensity: isItemOn ? 1.0 : 0.0,
+            roughness: 0.3
+          });
+          const rShade = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.18, 16), rShadeMat);
+          rShade.rotation.x = Math.PI;
+          rShade.position.set(0, item.h - 0.1, 0);
+          group.add(rShade);
+          const rLight = new THREE.PointLight(0xFFE4B5, isItemOn ? 1.4 : 0.0, 4.5);
+          rLight.position.set(0, item.h - 0.15, 0);
+          group.add(rLight);
+          group.userData.diffuserMesh = rShade;
+          group.userData.lampLight = rLight;
+          break;
+        }
+
+        case 'hall_wardrobe_tall': {
+          const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.oak);
+          group.add(body);
+          const facade = createBox(item.w - 0.02, item.h - 0.04, 0.015, 0, item.h / 2, item.d / 2 + 0.01, sharedMats.slats);
+          group.add(facade);
+          const handle = createBox(0.015, 0.60, 0.02, 0, item.h / 2, item.d / 2 + 0.025, sharedMats.blackTrim);
+          group.add(handle);
+          break;
+        }
+
+        case 'mirror_full_height': {
+          const frame = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.blackTrim);
+          group.add(frame);
+          const mirrorSurface = new THREE.Mesh(new THREE.PlaneGeometry(item.w - 0.06, item.h - 0.06), new THREE.MeshStandardMaterial({
+            color: 0xF0EFEA,
+            roughness: 0.02,
+            metalness: 0.95
+          }));
+          mirrorSurface.position.set(0, item.h / 2, item.d / 2 + 0.005);
+          group.add(mirrorSurface);
+          break;
+        }
+
+        case 'bath_vanity_unit': {
+          const cabinet = createBox(item.w, item.h * 0.6, item.d, 0, item.h * 0.55, 0, sharedMats.microcement);
+          group.add(cabinet);
+          const top = createBox(item.w + 0.02, 0.03, item.d + 0.02, 0, item.h * 0.85 + 0.015, 0, sharedMats.marble);
+          group.add(top);
+          const basinG = new THREE.CylinderGeometry(0.24, 0.20, 0.14, 24);
+          if (basinG.attributes.uv) basinG.setAttribute('uv2', basinG.attributes.uv.clone());
+          const basin = new THREE.Mesh(basinG, sharedMats.travertine);
+          basin.position.set(0, item.h * 0.85 + 0.10, 0);
+          group.add(basin);
+          const f = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 12), sharedMats.chrome);
+          f.position.set(0, item.h * 0.85 + 0.16, -item.d * 0.3);
+          group.add(f);
+          break;
+        }
+
+        case 'bath_mirror_backlit': {
+          const mirrorBack = createBox(item.w, item.h, item.d, 0, 0, 0, sharedMats.blackTrim);
+          group.add(mirrorBack);
+          const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(item.w - 0.04, item.h - 0.04), new THREE.MeshStandardMaterial({
+            color: 0xFAFAFA,
+            roughness: 0.02,
+            metalness: 0.92
+          }));
+          mirrorGlass.position.set(0, 0, item.d / 2 + 0.005);
+          group.add(mirrorGlass);
+          const mirrorLight = new THREE.PointLight(0xFFE8D6, isItemOn ? 1.4 : 0.0, 3.5);
+          mirrorLight.position.set(0, 0, -0.1);
+          group.add(mirrorLight);
+          group.userData.mirrorLight = mirrorLight;
+          break;
+        }
+
+        case 'bath_toilet_wall': {
+          const panel = createBox(item.w * 1.5, 1.10, 0.16, 0, 0.55, -item.d / 2 + 0.08, sharedMats.microcement);
+          group.add(panel);
+          const plate = createBox(0.22, 0.14, 0.01, 0, 0.92, -item.d / 2 + 0.165, sharedMats.chrome);
+          group.add(plate);
+          const bowl = createRoundedBox(item.w, item.h * 0.8, item.d * 0.75, 0.06, sharedMats.travertine);
+          bowl.position.set(0, 0.40, 0.05);
+          group.add(bowl);
+          break;
+        }
+
+        case 'bath_towel_rail': {
+          const railW = item.w, railH = item.h;
+          [-railW/2 + 0.03, railW/2 - 0.03].forEach(rx => {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, railH, 12), sharedMats.blackTrim);
+            col.position.set(rx, railH / 2, 0);
+            group.add(col);
+          });
+          for (let i = 0; i < 6; i++) {
+            const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, railW - 0.06, 10), sharedMats.blackTrim);
+            rung.rotation.z = Math.PI / 2;
+            rung.position.set(0, 0.20 + i * (railH - 0.4) / 5, 0);
+            group.add(rung);
+          }
+          break;
+        }
+
+        case 'bath_faucet_standalone': {
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), sharedMats.chrome);
+          base.position.y = 0.02;
+          group.add(base);
+          const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, item.h, 12), sharedMats.chrome);
+          tower.position.y = item.h / 2;
+          group.add(tower);
+          const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 10), sharedMats.chrome);
+          spout.rotation.z = Math.PI / 2;
+          spout.position.set(-0.11, item.h - 0.04, 0);
+          group.add(spout);
+          break;
+        }
+
         default: {
           const defMesh = createRoundedBox(item.w, item.h, item.d, 0.02, sharedMats.fabric);
           defMesh.position.y = item.h / 2;
