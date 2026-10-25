@@ -6,41 +6,47 @@
 
 :root {
   /* Architectural Surface Colors */
-  --bg: #F7F5F0;                 /* Warm Architectural Ivory */
-  --bg-surface: #FFFFFF;         /* Crisp White */
-  --bg-subtle: #F2EFE9;          /* Neutral Warm Gray */
-  --bg-hover: #EDE9E1;           /* Hover Surface */
-  --bg-active: #EFECE6;          /* Active Neutral Pill */
-
-  /* Architectural Line & Border Colors */
-  --border: #E5E1D9;             /* Soft Neutral Cad Line */
-  --border-strong: #292925;      /* Solid Graphite Line */
-  --border-subtle: #EFECE6;
-
-  /* Typography Colors */
-  --text: #292925;               /* Deep Charcoal Graphite */
-  --text-muted: #7E7E76;         /* Architectural Slate */
-  --text-light: #A4A198;
-  --text-inverse: #FFFFFF;
-
-  /* Accent Color (Only for main action and active state) */
-  --accent: #B8755A;             /* Terracotta */
+  --bg: #EAE2D3;                 /* песочный фон */
+  --surface: #F6F1E7;            /* карточки */
+  --surface-2: #E2D8C5;          /* вложенные блоки, ховер */
+  --line: #CBBFA9;               /* границы */
+  --ink: #26231F;                /* основной текст */
+  --ink-muted: #6E675D;          /* приглушённый текст */
+  --chrome: #2A2622;             /* боковая панель и шапка */
+  --chrome-ink: #EDE5D6;         /* текст на тёмном */
+  --accent: #B8755A;             /* терракот, без изменений */
   --accent-hover: #9E6148;
 
-  /* Architectural 3D & Material Palette */
-  --col-oak: #C8AD8D;            /* Natural Oak */
-  --col-oak-dark: #7C5237;       /* Thermo Oak / Walnut */
-  --col-ivory: #EDE8E0;          /* Warm Ivory */
-  --col-graphite: #292925;       /* Architectural Graphite */
-  --col-travertine: #D8D1C5;     /* Roman Travertine */
-  --col-walnut: #5B4332;         /* American Walnut */
-  --col-marble: #EAE6E1;         /* Calacatta Marble */
-  --col-concrete: #A8A6A1;       /* Microcement */
-  --col-plaster: #F2EFE9;        /* Mineral Plaster */
-  --col-glass: #FFFFFF;          /* Pure Clear Glass */
-  --col-steel: #D8DEE4;          /* Satin Steel */
-  --col-brass: #B38848;          /* Champagne Brass */
-  --col-leather: #8D5B3A;        /* Cognac Leather */
+  /* Aliases for Complete Backward Compatibility */
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-hover: var(--surface-2);
+  --bg-active: var(--surface-2);
+
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --border-subtle: var(--line);
+
+  --text: var(--ink);
+  --text-muted: var(--ink-muted);
+  --text-light: #8E877D;
+  --text-inverse: var(--chrome-ink);
+
+  /* Architectural 3D & Material Palette (Quiet Luxury, Zero #FFFFFF) */
+  --col-oak: #B8966E;            /* Насыщенный дуб */
+  --col-oak-dark: #644128;       /* Тёмный орех */
+  --col-ivory: #EDE5D6;          /* Ivory / Слоновая кость */
+  --col-graphite: #26231F;       /* Графит */
+  --col-travertine: #CFC5B2;     /* Травертин */
+  --col-walnut: #4A3528;         /* Орех */
+  --col-marble: #DDD6C8;         /* Мрамор Calacatta */
+  --col-concrete: #9F9B91;       /* Микроцемент */
+  --col-plaster: #DFD7C8;        /* Тёплая минеральная штукатурка */
+  --col-glass: #D9D7D2;          /* Тонированное стекло */
+  --col-steel: #C5CBD0;          /* Сатинированная сталь */
+  --col-brass: #B38848;          /* Латунь */
+  --col-leather: #8D5B3A;        /* Тёплая кожа */
+  --col-3d-bg: #D9CFBD;          /* Greige фон 3D-сцены */
 
   /* Strict Geometry: Max 2px border-radius, no fluffy cards */
   --radius: 2px;

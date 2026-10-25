@@ -67,13 +67,14 @@
     header.studio-header {
       height: 48px;
       min-height: 48px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
+      background: var(--chrome);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 16px;
       z-index: 100;
+      color: var(--chrome-ink);
     }
 
     .brand-wrap {
@@ -85,7 +86,7 @@
     .logo-mark {
       width: 22px;
       height: 22px;
-      border: 1.5px solid var(--border-strong);
+      border: 1.5px solid var(--chrome-ink);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -93,7 +94,7 @@
     .logo-mark svg {
       width: 14px;
       height: 14px;
-      stroke: var(--text);
+      stroke: var(--col-ivory);
     }
 
     .brand-title {
@@ -101,13 +102,13 @@
       font-size: 19px;
       font-weight: 700;
       letter-spacing: 2.2px;
-      color: var(--text);
+      color: var(--chrome-ink);
     }
     .brand-sub {
       font-size: 9px;
       font-weight: 600;
       letter-spacing: 1.6px;
-      color: var(--text-muted);
+      color: #A69E90;
       text-transform: uppercase;
       margin-left: 2px;
     }
@@ -117,14 +118,14 @@
       align-items: center;
       gap: 16px;
       font-size: 11.5px;
-      color: var(--text-muted);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
+      color: #A69E90;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
       padding: 0 16px;
       height: 26px;
     }
     .project-meta-pill strong {
-      color: var(--text);
+      color: var(--chrome-ink);
       font-weight: 600;
       margin-left: 4px;
     }
@@ -136,10 +137,10 @@
     }
 
     .btn-header {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
+      background: #36312C;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: var(--radius);
-      color: var(--text);
+      color: var(--chrome-ink);
       font-family: var(--font-sans);
       font-size: 11.5px;
       font-weight: 500;
@@ -152,13 +153,13 @@
       transition: all 0.12s ease;
     }
     .btn-header:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
+      background: #423C36;
+      border-color: rgba(255, 255, 255, 0.2);
     }
     .btn-header.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: var(--text-inverse);
+      color: var(--chrome-ink);
     }
     .btn-header.primary:hover {
       background: var(--accent-hover);
@@ -176,8 +177,8 @@
     aside.nav-rail {
       width: 72px;
       min-width: 72px;
-      background: var(--bg-surface);
-      border-right: 1px solid var(--border);
+      background: var(--chrome);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -204,7 +205,7 @@
       background: transparent;
       border: none;
       border-radius: var(--radius);
-      color: var(--text-muted);
+      color: #A69E90;
       cursor: pointer;
       transition: all 0.12s ease;
       font-family: var(--font-sans);
@@ -212,7 +213,7 @@
     .rail-btn svg {
       width: 18px;
       height: 18px;
-      stroke: currentColor;
+      stroke: var(--col-ivory);
     }
     .rail-btn span {
       font-size: 9.5px;
@@ -220,14 +221,17 @@
       letter-spacing: 0.1px;
     }
     .rail-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text);
+      background: #36312C;
+      color: var(--chrome-ink);
     }
     .rail-btn.active {
-      background: var(--bg-active);
-      color: var(--text);
+      background: #3B352F;
+      color: var(--chrome-ink);
       font-weight: 600;
       border-left: 2px solid var(--accent);
+    }
+    .rail-btn.active svg {
+      stroke: var(--chrome-ink);
     }
 
     /* Main Content Screen Panels */
@@ -1743,7 +1747,7 @@
     // --- THREE.JS SCENE SETUP ---
     const container = document.getElementById('canvas-viewport');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(getCssColor('--bg'));
+    scene.background = new THREE.Color(getCssColor('--col-3d-bg') || '#D9CFBD');
 
     const camera = new THREE.PerspectiveCamera(34, (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight), 0.1, 1000);
     camera.position.set(13.5, 11.5, 14.5);
@@ -1754,7 +1758,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.82;
     renderer.outputEncoding = THREE.sRGBEncoding;
     container.appendChild(renderer.domElement);
 
@@ -1787,11 +1791,11 @@
       });
     }
 
-    // Warm Key & Ambient Lights (Quiet Luxury Palette)
-    const ambientLight = new THREE.AmbientLight(new THREE.Color(getCssColor('--bg-surface')), 1.35);
+    // Warm Key & Ambient Lights (Quiet Luxury Palette - Noticeable Soft Shadows)
+    const ambientLight = new THREE.AmbientLight(new THREE.Color(getCssColor('--col-ivory') || '#EDE5D6'), 0.75);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--bg-surface')), 1.85);
+    const sunLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--col-ivory') || '#EDE5D6'), 2.2);
     sunLight.position.set(16, 26, 14);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -1803,10 +1807,10 @@
     sunLight.shadow.camera.right = sD;
     sunLight.shadow.camera.top = sD;
     sunLight.shadow.camera.bottom = -sD;
-    sunLight.shadow.bias = -0.0003;
+    sunLight.shadow.bias = -0.00015;
     scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--bg-subtle')), 0.55);
+    const fillLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--col-plaster') || '#DFD7C8'), 0.65);
     fillLight.position.set(-14, 15, -12);
     scene.add(fillLight);
 
