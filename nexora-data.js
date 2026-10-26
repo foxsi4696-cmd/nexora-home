@@ -1372,23 +1372,23 @@
     ]
   };
 
-  // --- HARMONIZED ESTIMATE (Total = 48 500 000 ₸) ---
+  // --- HARMONIZED ESTIMATE ---
   const defaultEstimate = {
     summary: {
       constructionMaterials: 28500000,
       interiorFinishing: 8200000,
-      furnitureAppliances: 6400000,
+      furnitureAppliances: 24020000,
       engineeringInstall: 3600000,
       lightingDecor: 1800000,
-      totalFurnitureAndEquipment: 11800000,
-      grandTotal: 48500000
+      totalFurnitureAndEquipment: 29420000,
+      grandTotal: 66120000
     },
     breakdown: [
-      { category: 'Строительно-монтажные работы и несущий каркас', sum: 28500000, percent: 59 },
-      { category: 'Чистовая отделка материалами премиум-класса', sum: 8200000, percent: 17 },
-      { category: 'Дизайнерская мебель и сантехника (Minotti, Flexform)', sum: 6400000, percent: 13 },
-      { category: 'Инженерные системы, теплый пол и климат-контроль', sum: 3600000, percent: 7 },
-      { category: 'Архитектурное освещение и электромонтаж', sum: 1800000, percent: 4 }
+      { category: 'Строительно-монтажные работы и несущий каркас', sum: 28500000, percent: 43 },
+      { category: 'Чистовая отделка материалами премиум-класса', sum: 8200000, percent: 12 },
+      { category: 'Дизайнерская мебель и сантехника (Minotti, Flexform)', sum: 24020000, percent: 36 },
+      { category: 'Инженерные системы, теплый пол и климат-контроль', sum: 3600000, percent: 6 },
+      { category: 'Архитектурное освещение и электромонтаж', sum: 1800000, percent: 3 }
     ]
   };
 
@@ -1634,6 +1634,10 @@
 
       state.estimate.breakdown[4].sum = light;
       state.estimate.breakdown[4].percent = Math.round((light / total) * 100);
+
+      if (typeof window !== 'undefined' && window.updateAllEstimateDisplays) {
+        window.updateAllEstimateDisplays();
+      }
     },
 
     getGrandEstimateTotal() {

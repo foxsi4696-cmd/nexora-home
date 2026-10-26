@@ -374,18 +374,61 @@
     /* Left Floating Room Selector Bar */
     .viewport-rooms-sidebar {
       position: absolute;
-      top: 18px;
+      top: 56px;
       left: 18px;
-      z-index: 10;
+      z-index: 25;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.94);
+      gap: 3px;
+      background: var(--bg-surface);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 6px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      min-width: 175px;
+      transition: all 0.2s ease;
+    }
+    .rooms-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .room-count-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+    .btn-rooms-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+    .rooms-list-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .viewport-rooms-sidebar.rooms-panel-collapsed .rooms-list-body {
+      display: none;
+    }
+    .viewport-rooms-sidebar.rooms-panel-collapsed .rooms-panel-header {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 3px;
     }
     .room-select-btn {
       display: flex;
@@ -408,7 +451,7 @@
       color: var(--text);
     }
     .room-select-btn.active {
-      background: var(--bg-surface);
+      background: var(--bg-subtle);
       border-color: var(--border-strong);
       color: var(--text);
       font-weight: 600;
@@ -1023,15 +1066,15 @@
     /* Interior Style Presets Bar (Stage 9: Scandi, Japandi, Minimalism) */
     .style-presets-bar {
       position: absolute;
-      top: 54px;
-      left: 18px;
-      z-index: 35;
+      bottom: 14px;
+      right: 18px;
+      z-index: 20;
       display: flex;
       align-items: center;
       gap: 3px;
-      background: rgba(245, 243, 238, 0.92);
+      background: var(--bg-surface);
       backdrop-filter: blur(8px);
-      padding: 3px 6px;
+      padding: 4px 8px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
       box-shadow: 0 4px 14px rgba(0,0,0,0.06);
@@ -1529,15 +1572,10 @@
     </div>
 
     <div class="header-actions">
-      <!-- Time of Day (Stage 3: Morning, Day, Evening, Night) -->
-      <div class="tod-segmented-bar" id="tod-segmented-bar" style="display:flex; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:2px; gap:2px;">
-        <button class="btn-tod-pill" data-time="morning" onclick="setTimeOfDay('morning')" title="Утро (рассвет, мягкое солнце 4500K)">🌅 Утро</button>
-        <button class="btn-tod-pill active" data-time="day" onclick="setTimeOfDay('day')" title="День (нейтральный свет 5500K)">☀️ День</button>
-        <button class="btn-tod-pill" data-time="evening" onclick="setTimeOfDay('evening')" title="Вечер (закатный тёплый свет 3000K)">🌇 Вечер</button>
-        <button class="btn-tod-pill" data-time="night" onclick="setTimeOfDay('night')" title="Ночь (лунный свет и интерьерные лампы)">🌙 Ночь</button>
-      </div>
-      <button class="btn-header" id="btn-night-mode" onclick="toggleNightMode()" style="display:none;" title="Режим освещения (День / Ночь)">
-        <span id="night-mode-label">Ночь</span>
+      <!-- UI Theme Toggle (Light / Dark) -->
+      <button class="btn-header" id="btn-theme-toggle" onclick="toggleTheme()" title="Тема интерфейса (Светлая / Тёмная)">
+        <span id="theme-toggle-icon">🌙</span>
+        <span id="theme-toggle-label">Тёмная тема</span>
       </button>
       <button class="btn-header" onclick="exportCadPDF()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -1694,26 +1732,36 @@
 
         <!-- Floating Quiet Luxury Room Selector -->
         <div class="viewport-rooms-sidebar" id="viewport-rooms-sidebar">
-          <button class="room-select-btn active" onclick="select3DRoom('all', this)">
-            <span>Все помещения</span>
-            <span class="room-area-badge">108.0 м²</span>
-          </button>
-          <button class="room-select-btn" onclick="select3DRoom('rm_great_room', this)">
-            <span>Гостиная-кухня</span>
-            <span class="room-area-badge">61.7 м²</span>
-          </button>
-          <button class="room-select-btn" onclick="select3DRoom('rm_master_bed', this)">
-            <span>Мастер-спальня</span>
-            <span class="room-area-badge">20.2 м²</span>
-          </button>
-          <button class="room-select-btn" onclick="select3DRoom('rm_hall', this)">
-            <span>Холл / Вход</span>
-            <span class="room-area-badge">10.1 м²</span>
-          </button>
-          <button class="room-select-btn" onclick="select3DRoom('rm_bath', this)">
-            <span>Санузел</span>
-            <span class="room-area-badge">16.0 м²</span>
-          </button>
+          <div class="rooms-panel-header" onclick="toggleRoomsPanelCollapse()">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span style="font-weight:600; font-size:11px;">Комнаты</span>
+              <span class="room-count-badge" id="rooms-panel-count">4</span>
+            </div>
+            <button class="btn-rooms-toggle" id="btn-rooms-collapse" title="Свернуть / развернуть панель комнат" onclick="event.stopPropagation(); toggleRoomsPanelCollapse();">—</button>
+          </div>
+          <div class="rooms-list-body" id="rooms-list-body">
+            <button class="room-select-btn active" onclick="select3DRoom('all', this)">
+              <span>Все комнаты</span>
+              <span class="room-area-badge">108.0 м²</span>
+            </button>
+            <button class="room-select-btn" onclick="select3DRoom('rm_great_room', this)">
+              <span>Гостиная-кухня</span>
+              <span class="room-area-badge">61.7 м²</span>
+            </button>
+            <button class="room-select-btn" onclick="select3DRoom('rm_master_bed', this)">
+              <span>Мастер-спальня</span>
+              <span class="room-area-badge">20.2 м²</span>
+            </button>
+            <button class="room-select-btn" onclick="select3DRoom('rm_hall', this)">
+              <span>Холл / Вход</span>
+              <span class="room-area-badge">10.1 м²</span>
+            </button>
+            <button class="room-select-btn" onclick="select3DRoom('rm_bath', this)">
+              <span>Санузел</span>
+              <span class="room-area-badge">16.0 м²</span>
+            </button>
+          </div>
         </div>
 
         <div class="canvas-viewport" id="canvas-viewport"></div>
@@ -1940,12 +1988,6 @@
                 <button class="btn-header primary" onclick="createNewProject('empty')">
                   + Новый пустой проект
                 </button>
-                <button class="btn-header" onclick="createNewProject('villa108')">
-                  🏠 Шаблон: Вилла 108&nbsp;м²
-                </button>
-                <button class="btn-header" onclick="createNewProject('loft75')">
-                  🏙 Шаблон: Лофт 75&nbsp;м²
-                </button>
                 <input type="file" id="project-import-input" accept=".json" style="display:none;" onchange="handleProjectFileImport(event)">
                 <button class="btn-header" onclick="document.getElementById('project-import-input').click()">
                   📥 Импорт .nexora.json
@@ -2034,10 +2076,16 @@
     <aside class="inspector-dock" id="inspector-dock">
       <div class="inspector-head">
         <h4>Инспектор объекта</h4>
-        <span class="badge-dim" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">ID: #OBJ-101</span>
+        <span class="badge-dim" id="inspector-badge-id" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">ID: #OBJ-101</span>
       </div>
 
       <div class="inspector-body">
+        <div id="inspect-empty-card" style="display:none; padding:32px 16px; text-align:center; color:var(--text-muted);">
+          <div style="font-size:32px; margin-bottom:12px; opacity:0.6;">📐</div>
+          <div style="font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px;">Объект не выбран</div>
+          <div style="font-size:11.5px; line-height:1.5;">В проекте нет объектов или ничего не выбрано.<br>Выберите объект в 3D или нарисуйте стены на вкладке Чертежи.</div>
+        </div>
+
         <div class="inspect-card" id="inspect-furniture-card">
           <div class="inspect-card-hero">
             <div class="item-preview-frame">
@@ -3468,6 +3516,14 @@
         const roofSlab = createBox(11.8, 0.35, 10.6, 0, 3.175, 0.7, sharedMats.plaster);
         roofGroup.add(roofSlab);
         roofGroup.visible = !isCutaway;
+      } else {
+        disposeHierarchy(doorsGroup);
+        disposeHierarchy(ceilingLightsGroup);
+        disposeHierarchy(roofGroup);
+        for (let k in doorPivots) delete doorPivots[k];
+        if (window.ceilingSpots) {
+          Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
+        }
       }
     }
 
@@ -4090,7 +4146,12 @@
       while (ceilingLightsGroup.children.length > 0) {
         ceilingLightsGroup.remove(ceilingLightsGroup.children[0]);
       }
-      Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
+      window.ceilingSpots = {
+        rm_great_room: [],
+        rm_master_bed: [],
+        rm_hall: [],
+        rm_bath: []
+      };
       window.ceilingPendants = [];
 
       const ceilY = isCutaway ? 1.18 : 2.96;
@@ -4292,33 +4353,27 @@
     }
     window.setRoomLightBrightness = setRoomLightBrightness;
 
-    function toggleNightMode() {
-      window.nightMode = !window.nightMode;
-      const nm = window.nightMode;
-
-      scene.background = nm ? new THREE.Color(0x151413) : new THREE.Color(getCssColor('--col-3d-bg') || '#D9CFBD');
-      ambientLight.intensity = nm ? 0.12 : 0.75;
-      sunLight.intensity = nm ? 0.20 : 2.2;
-      fillLight.intensity = nm ? 0.08 : 0.65;
-
-      Object.keys(window.ceilingSpots).forEach(roomId => {
-        const isRoomOn = window.roomLightStates[roomId];
-        const bright = window.roomBrightness[roomId] || 1.0;
-        window.ceilingSpots[roomId].forEach(spot => {
-          if (spot.userData && spot.userData.lensMat) {
-            spot.userData.lensMat.emissiveIntensity = isRoomOn ? (nm ? 1.6 : 0.9) * bright : 0.0;
-          }
-        });
-      });
-
-      const btn = document.getElementById('btn-night-mode');
-      if (btn) btn.classList.toggle('active', nm);
-      const label = document.getElementById('night-mode-label');
-      if (label) label.innerText = nm ? 'День' : 'Ночь';
-
-      showToast(nm ? 'Ночной режим освещения включен' : 'Дневной режим освещения включен');
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      try { localStorage.setItem('nexora_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      const label = document.getElementById('theme-toggle-label');
+      const icon = document.getElementById('theme-toggle-icon');
+      if (label) label.innerText = isDark ? 'Светлая тема' : 'Тёмная тема';
+      if (icon) icon.innerText = isDark ? '☀️' : '🌙';
+      showToast(isDark ? 'Тёмная тема интерфейса' : 'Светлая тема интерфейса');
     }
-    window.toggleNightMode = toggleNightMode;
+    window.toggleTheme = toggleTheme;
+
+    // Restore saved UI theme
+    try {
+      if (localStorage.getItem('nexora_theme') === 'dark') {
+        document.body.classList.add('dark-theme');
+        const label = document.getElementById('theme-toggle-label');
+        const icon = document.getElementById('theme-toggle-icon');
+        if (label) label.innerText = 'Светлая тема';
+        if (icon) icon.innerText = '☀️';
+      }
+    } catch (e) {}
 
     // ================================================================
     // ВРЕМЯ СУТОК — 4 пресета освещения (Утро/День/Вечер/Ночь)
@@ -6325,6 +6380,7 @@
 
         // Plan Coordinates: Building 550px wide x 490px deep
         // Top-left: (160, 110)
+        if (isDefaultVilla) {
         markup += `
           <!-- ================= COORDINATION AXES ================= -->
           <!-- Vertical Axes Lines 1, 2, 3, 4 -->
@@ -6564,6 +6620,40 @@
             <text x="0" y="24" font-family="var(--font-mono)" font-size="8" fill="var(--text-muted)" text-anchor="middle">Ю</text>
           </g>
         `;
+        } else {
+          // Clean Drafting Grid for Custom Projects
+          markup += `
+            <g opacity="0.22">
+              ${(() => {
+                let g = '';
+                for (let x = 60; x <= 1100; x += 40) {
+                  g += `<line x1="${x}" y1="35" x2="${x}" y2="685" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="1,4"/>`;
+                }
+                for (let y = 45; y <= 675; y += 40) {
+                  g += `<line x1="35" y1="${y}" x2="1115" y2="${y}" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="1,4"/>`;
+                }
+                return g;
+              })()}
+            </g>
+          `;
+          if (pState.rooms && pState.rooms.length > 0) {
+            markup += `
+              <g transform="translate(740, 50)">
+                <rect x="0" y="0" width="370" height="26" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="185" y="17" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="var(--text)" text-anchor="middle">ЭКСПЛИКАЦИЯ ПОМЕЩЕНИЙ</text>
+                ${pState.rooms.map((r, ri) => `
+                  <rect x="0" y="${26 + ri * 24}" width="370" height="24" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.8"/>
+                  <text x="16" y="${42 + ri * 24}" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)">${101 + ri}</text>
+                  <text x="45" y="${42 + ri * 24}" font-family="var(--font-sans)" font-size="9.5" font-weight="500" fill="var(--text)">${r.name}</text>
+                  <text x="325" y="${42 + ri * 24}" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">${(r.area || 0).toFixed(1)} м²</text>
+                `).join('')}
+                <rect x="0" y="${26 + pState.rooms.length * 24}" width="370" height="26" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <text x="45" y="${43 + pState.rooms.length * 24}" font-family="var(--font-sans)" font-size="10" font-weight="700" fill="var(--text)">ИТОГО ПЛОЩАДЬ:</text>
+                <text x="325" y="${43 + pState.rooms.length * 24}" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--text)" text-anchor="middle">${(pState.projectMeta && pState.projectMeta.totalArea || 0).toFixed(1)} м²</text>
+              </g>
+            `;
+          }
+        }
       } else if (currentCadSheetKey === 'electric') {
         markup += `
           <!-- Base Walls Outline (Muted Architectural Context) -->
@@ -6801,34 +6891,207 @@
     }
     window.renderProjectsGallery = renderProjectsGallery;
 
+    function disposeHierarchy(obj) {
+      if (!obj) return;
+      while (obj.children && obj.children.length > 0) {
+        disposeHierarchy(obj.children[0]);
+        obj.remove(obj.children[0]);
+      }
+      if (obj.geometry) {
+        try { obj.geometry.dispose(); } catch (e) {}
+      }
+      if (obj.material) {
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach(m => {
+            if (m.map) try { m.map.dispose(); } catch (e) {}
+            if (m.normalMap) try { m.normalMap.dispose(); } catch (e) {}
+            if (m.roughnessMap) try { m.roughnessMap.dispose(); } catch (e) {}
+            try { m.dispose(); } catch (e) {}
+          });
+        } else {
+          if (obj.material.map) try { obj.material.map.dispose(); } catch (e) {}
+          if (obj.material.normalMap) try { obj.material.normalMap.dispose(); } catch (e) {}
+          if (obj.material.roughnessMap) try { obj.material.roughnessMap.dispose(); } catch (e) {}
+          try { obj.material.dispose(); } catch (e) {}
+        }
+      }
+    }
+    window.disposeHierarchy = disposeHierarchy;
+
+    function resetInspectorToEmpty() {
+      selectedFurnitureId = null;
+      selectedDoorId = null;
+      selectedOpeningId = null;
+
+      const fCard = document.getElementById('inspect-furniture-card');
+      const eCard = document.getElementById('inspect-empty-card');
+      const dWrap = document.getElementById('inspect-doors-wrap');
+      const iWrap = document.getElementById('inspect-interactive-wrap');
+      const tvWrap = document.getElementById('inspect-tv-media-wrap');
+      const badgeId = document.getElementById('inspector-badge-id');
+
+      if (fCard) fCard.style.display = 'none';
+      if (eCard) eCard.style.display = 'block';
+      if (dWrap) dWrap.style.display = 'none';
+      if (iWrap) iWrap.style.display = 'none';
+      if (tvWrap) tvWrap.style.display = 'none';
+      if (badgeId) badgeId.innerText = '0 объектов';
+    }
+    window.resetInspectorToEmpty = resetInspectorToEmpty;
+
+    function updateAllEstimateDisplays() {
+      const state = store.getState();
+      const grandTotal = (state.estimate && state.estimate.summary) ? (state.estimate.summary.grandTotal || 0) : 0;
+      const formatted = `${grandTotal.toLocaleString('ru-RU')} ₸`;
+
+      const elHeader = document.getElementById('header-total-estimate');
+      if (elHeader) elHeader.innerText = formatted;
+
+      const elPassport = document.getElementById('pass-budget');
+      if (elPassport) elPassport.innerText = formatted;
+
+      const elEstGrand = document.getElementById('est-grand-sum');
+      if (elEstGrand) elEstGrand.innerText = formatted;
+    }
+    window.updateAllEstimateDisplays = updateAllEstimateDisplays;
+
+    function renderRoomsSidebar() {
+      const rooms = store.getState().rooms || [];
+      const totalArea = (store.getState().projectMeta && store.getState().projectMeta.totalArea) || 0;
+      const countEl = document.getElementById('rooms-panel-count');
+      if (countEl) countEl.innerText = rooms.length;
+
+      const listEl = document.getElementById('rooms-list-body');
+      if (!listEl) return;
+
+      let html = `
+        <button class="room-select-btn ${activeRoomId === 'all' ? 'active' : ''}" onclick="select3DRoom('all', this)">
+          <span>Все комнаты</span>
+          <span class="room-area-badge">${totalArea > 0 ? totalArea.toFixed(1) : '0.0'}&nbsp;м²</span>
+        </button>
+      `;
+
+      rooms.forEach(r => {
+        const areaStr = (r.area || 0).toFixed(1);
+        const isActive = (activeRoomId === r.id);
+        html += `
+          <button class="room-select-btn ${isActive ? 'active' : ''}" onclick="select3DRoom('${r.id}', this)">
+            <span>${r.name}</span>
+            <span class="room-area-badge">${areaStr}&nbsp;м²</span>
+          </button>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+    window.renderRoomsSidebar = renderRoomsSidebar;
+
+    function toggleRoomsPanelCollapse() {
+      const panel = document.getElementById('viewport-rooms-sidebar');
+      const btn = document.getElementById('btn-rooms-collapse');
+      if (!panel) return;
+      const isCollapsed = panel.classList.toggle('rooms-panel-collapsed');
+      if (btn) btn.innerText = isCollapsed ? '+' : '—';
+    }
+    window.toggleRoomsPanelCollapse = toggleRoomsPanelCollapse;
+
+    async function resetProjectState(proj) {
+      // 1. Detach Transform Controls & selection
+      if (typeof transformControls !== 'undefined' && transformControls) {
+        transformControls.detach();
+      }
+      if (typeof selectionHelper !== 'undefined' && selectionHelper) {
+        selectionHelper.visible = false;
+      }
+
+      // 2. Clear Inspector & Selection
+      resetInspectorToEmpty();
+
+      // 3. Clear Undo / Redo history
+      undoStack.length = 0;
+      redoStack.length = 0;
+
+      // 4. Clear interactive states from localStorage
+      try { localStorage.removeItem('NEXORA_INTERACTIVE_V1'); } catch (e) {}
+
+      // 5. Dispose all 3D groups
+      disposeHierarchy(furnitureGroup);
+      disposeHierarchy(wallsGroup);
+      disposeHierarchy(doorsGroup);
+      disposeHierarchy(ceilingLightsGroup);
+      disposeHierarchy(roofGroup);
+      for (let k in floorMeshes) delete floorMeshes[k];
+      for (let k in doorPivots) delete doorPivots[k];
+      if (window.ceilingSpots) {
+        Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
+      }
+
+      // 6. Reset builder tool state
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.drawingPoints = [];
+        window.NexoraBuilder.tempWallStart = null;
+      }
+
+      // 7. Apply state to store
+      store.setState(proj);
+
+      // 8. If empty project, ensure estimate is 0
+      const items = store.getFurniture();
+      if (!items || items.length === 0) {
+        const est = store.getState().estimate;
+        if (est && est.summary) {
+          est.summary.grandTotal = 0;
+          est.summary.constructionMaterials = 0;
+          est.summary.interiorFinishing = 0;
+          est.summary.furnitureAppliances = 0;
+          est.summary.engineeringInstall = 0;
+          est.summary.lightingDecor = 0;
+          est.summary.totalFurnitureAndEquipment = 0;
+        }
+      }
+      store.recalculateEstimate();
+
+      // 9. Rebuild 3D architecture & CAD & estimate
+      rebuild3DArchitecture();
+
+      // 10. Update header project title & estimate displays
+      const meta = store.getState().projectMeta || {};
+      const elMetaTitle = document.querySelector('.project-meta-pill strong');
+      if (elMetaTitle) elMetaTitle.innerHTML = `«${meta.name || 'Новый проект'}» ${(meta.totalArea || 0).toFixed(1)}&nbsp;м²`;
+      updateAllEstimateDisplays();
+    }
+    window.resetProjectState = resetProjectState;
+
     async function openProject(id) {
       if (!window.NexoraProjectsDB) return;
+
+      // Auto-save current project state to IndexedDB before switching
+      const currentState = store.getState();
+      if (currentState && currentState.id && currentState.id !== id) {
+        try {
+          await window.NexoraProjectsDB.saveProject(currentState);
+        } catch (e) {
+          console.warn('[openProject] Failed to auto-save current project:', e);
+        }
+      }
+
       const proj = await window.NexoraProjectsDB.getProject(id);
       if (!proj) return;
-      store.setState(proj);
-      rebuild3DArchitecture();
+      await resetProjectState(proj);
       showToast(`Проект «${proj.projectMeta.name}» загружен`);
       renderProjectsGallery();
     }
     window.openProject = openProject;
 
-    async function createNewProject(type) {
+    async function createNewProject(type = 'empty') {
       if (!window.NexoraProjectsDB) return;
       let newProj = null;
       if (type === 'empty') {
         newProj = window.NexoraProjectsDB.getEmptyProjectTemplate();
-      } else if (type === 'loft75') {
-        newProj = window.NexoraProjectsDB.getLoft75Template();
-      } else if (type === 'villa108' || type === 'villa') {
-        store.resetToDefaults();
-        newProj = JSON.parse(JSON.stringify(store.getState()));
-        newProj.id = `proj_villa_${Date.now()}`;
-        newProj.projectMeta.name = 'Вилла 108&nbsp;м²';
       }
       if (newProj) {
         await window.NexoraProjectsDB.saveProject(newProj);
-        store.setState(newProj);
-        rebuild3DArchitecture();
+        await resetProjectState(newProj);
         showToast(`Создан проект: ${newProj.projectMeta.name}`);
         renderProjectsGallery();
         return newProj;
@@ -6924,9 +7187,7 @@
       if (elAux) elAux.innerHTML = `${Math.max(0, (meta.totalArea || 0) - (meta.livingArea || 0)).toFixed(1)}&nbsp;м²`;
       if (elFloors) elFloors.innerText = `${meta.floorsCount || 1} этаж(ей)`;
       if (elCeil) elCeil.innerHTML = `${(meta.ceilingHeight || 3.0).toFixed(2)}&nbsp;м`;
-      if (elBudget && state.estimate && state.estimate.summary) {
-        elBudget.innerText = `${state.estimate.summary.grandTotal.toLocaleString('ru-RU')} ₸`;
-      }
+      if (window.updateAllEstimateDisplays) updateAllEstimateDisplays();
     }
     window.updateProjectPassportTable = updateProjectPassportTable;
 
@@ -7047,6 +7308,7 @@
     function rebuild3DArchitecture() {
       buildArchitecture();
       rebuildFurniture();
+      if (window.renderRoomsSidebar) window.renderRoomsSidebar();
       updateProjectPassportTable();
       renderCADSheet();
       renderEstimateScreen();
@@ -7269,19 +7531,19 @@
     const ESTIMATE_OPTIONS = {
       A: {
         name: 'Вариант А: Премиум (Quiet Luxury)',
-        grandTotal: 48500000,
+        grandTotal: 66120000,
         sections: [
-          { category: 'Строительно-монтажные работы и несущий каркас', sum: 28500000, percent: 59 },
-          { category: 'Чистовая отделка материалами премиум-класса', sum: 8200000, percent: 17 },
-          { category: 'Дизайнерская мебель и сантехника (Minotti, Flexform, Cielo)', sum: 6400000, percent: 13 },
-          { category: 'Инженерные системы, теплый пол и климат-контроль', sum: 3600000, percent: 7 },
-          { category: 'Архитектурное освещение и электромонтаж (Flos, Davide Groppi)', sum: 1800000, percent: 4 }
+          { category: 'Строительно-монтажные работы и несущий каркас', sum: 28500000, percent: 43 },
+          { category: 'Чистовая отделка материалами премиум-класса', sum: 8200000, percent: 12 },
+          { category: 'Дизайнерская мебель и сантехника (Minotti, Flexform, Cielo)', sum: 24020000, percent: 36 },
+          { category: 'Инженерные системы, теплый пол и климат-контроль', sum: 3600000, percent: 6 },
+          { category: 'Архитектурное освещение и электромонтаж (Flos, Davide Groppi)', sum: 1800000, percent: 3 }
         ],
         rooms: [
-          { room: 'Гостиная с кухней-столовой (61.7 м²)', sum: 21825000, percent: 45, note: 'Паркет дуб, кухня Poliform, остров кварцит, диван Flexform' },
-          { room: 'Мастер-спальня (20.2 м²)', sum: 14550000, percent: 30, note: 'Инженерная доска, кровать Poliform, гардеробный шкаф, текстиль' },
-          { room: 'Санузел с душевой зоной (16.0 м²)', sum: 7275000, percent: 15, note: 'Крупноформатный керамогранит, душевая ниша, сантехника Cielo' },
-          { room: 'Прихожая и холл (10.1 м²)', sum: 4850000, percent: 10, note: 'Керамогранит, встроенный шкаф, зеркало, входная группа Д-1' }
+          { room: 'Гостиная с кухней-столовой (61.7 м²)', sum: 29754000, percent: 45, note: 'Паркет дуб, кухня Poliform, остров кварцит, диван Flexform' },
+          { room: 'Мастер-спальня (20.2 м²)', sum: 19836000, percent: 30, note: 'Инженерная доска, кровать Poliform, гардеробный шкаф, текстиль' },
+          { room: 'Санузел с душевой зоной (16.0 м²)', sum: 9918000, percent: 15, note: 'Крупноформатный керамогранит, душевая ниша, сантехника Cielo' },
+          { room: 'Прихожая и холл (10.1 м²)', sum: 6612000, percent: 10, note: 'Керамогранит, встроенный шкаф, зеркало, входная группа Д-1' }
         ]
       },
       B: {
@@ -7331,10 +7593,15 @@
       const optData = ESTIMATE_OPTIONS[optKey] || ESTIMATE_OPTIONS.A;
       const tab = window.currentEstimateTab || 'sections';
 
+      const storeEst = (store && store.getState && store.getState().estimate && store.getState().estimate.summary)
+        ? store.getState().estimate.summary.grandTotal
+        : null;
+      const grandVal = (optKey === 'A' && storeEst !== null) ? storeEst : optData.grandTotal;
+
       const elGrand = document.getElementById('est-grand-sum');
-      if (elGrand) elGrand.innerText = `${optData.grandTotal.toLocaleString('ru-RU')} ₸`;
+      if (elGrand) elGrand.innerText = `${grandVal.toLocaleString('ru-RU')} ₸`;
       const elHeaderTotal = document.getElementById('header-total-estimate');
-      if (elHeaderTotal) elHeaderTotal.innerText = `${optData.grandTotal.toLocaleString('ru-RU')} ₸`;
+      if (elHeaderTotal) elHeaderTotal.innerText = `${grandVal.toLocaleString('ru-RU')} ₸`;
 
       const colTitle = document.getElementById('est-col-title');
       if (colTitle) colTitle.innerText = (tab === 'sections') ? 'Раздел строительной сметы' : 'Помещение / Комплектация';
@@ -7476,6 +7743,10 @@
       selectedFurnitureId = null;
       window.selectedFurnitureId = null;
       updateSelectionOutline(null);
+      if (typeof transformControls !== 'undefined' && transformControls) {
+        transformControls.detach();
+      }
+      resetInspectorToEmpty();
       if (animateCam) {
         flyCameraTo(new THREE.Vector3(13.5, 11.5, 14.5), new THREE.Vector3(0, 0.9, 0.8), 800);
       }
@@ -7615,7 +7886,28 @@
         }
       });
 
-      const rt = ROOM_TARGETS[roomId] || ROOM_TARGETS.all;
+      let rt = ROOM_TARGETS[roomId];
+      if (!rt && roomId !== 'all') {
+        const roomObj = (store.getState().rooms || []).find(r => r.id === roomId);
+        if (roomObj && roomObj.bounds) {
+          const cx = (roomObj.bounds.minX + roomObj.bounds.maxX) / 2;
+          const cz = (roomObj.bounds.minZ + roomObj.bounds.maxZ) / 2;
+          rt = {
+            cam: new THREE.Vector3(cx + 4.5, 6.5, cz + 5.5),
+            look: new THREE.Vector3(cx, 0.8, cz)
+          };
+        } else if (roomObj && roomObj.points && roomObj.points.length > 0) {
+          let cx = 0, cz = 0;
+          roomObj.points.forEach(p => { cx += p.x; cz += p.z; });
+          cx /= roomObj.points.length;
+          cz /= roomObj.points.length;
+          rt = {
+            cam: new THREE.Vector3(cx + 4.5, 6.5, cz + 5.5),
+            look: new THREE.Vector3(cx, 0.8, cz)
+          };
+        }
+      }
+      if (!rt) rt = ROOM_TARGETS.all;
       flyCameraTo(rt.cam, rt.look, 900);
       showToast(`Выбрано помещение: ${btn ? btn.querySelector('span').innerText : roomId}`);
     }
@@ -7798,8 +8090,18 @@
 
     // --- INSPECTOR SYNCHRONIZATION (Stage 5 Typography & Non-breaking Spaces) ---
     function updateInspectorForObject(item) {
-      if (!item) return;
+      if (!item) {
+        resetInspectorToEmpty();
+        return;
+      }
+      const fCard = document.getElementById('inspect-furniture-card');
+      const eCard = document.getElementById('inspect-empty-card');
+      if (fCard) fCard.style.display = 'block';
+      if (eCard) eCard.style.display = 'none';
+
       selectedFurnitureId = item.id;
+      const badgeId = document.getElementById('inspector-badge-id');
+      if (badgeId) badgeId.innerText = `ID: #${item.id}`;
       document.getElementById('inspect-obj-name').innerText = item.name;
       document.getElementById('inspect-obj-brand').innerText = item.brand || 'NEXORA STUDIO';
 
@@ -8356,6 +8658,8 @@
     }
     renderFloorsPills();
     updateProjectPassportTable();
+    if (window.renderRoomsSidebar) window.renderRoomsSidebar();
+    if (window.updateAllEstimateDisplays) window.updateAllEstimateDisplays();
 
     const initialFurn = store.getFurnitureById('furn_sofa_flexform') || store.getFurniture()[0];
     if (initialFurn) {
@@ -8365,6 +8669,8 @@
         updateSelectionOutline(initGrp);
         if (typeof attachGizmo === 'function') attachGizmo(initGrp);
       }
+    } else {
+      resetInspectorToEmpty();
     }
 
     // Apply interactive states to existing objects

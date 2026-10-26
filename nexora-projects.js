@@ -86,59 +86,6 @@
     };
   }
 
-  function getLoft75Template() {
-    const proj = getEmptyProjectTemplate('Городской лофт 75&nbsp;м²');
-    proj.id = `proj_loft_${Date.now()}`;
-    proj.projectMeta.totalArea = 75.0;
-    proj.projectMeta.livingArea = 63.0;
-    proj.projectMeta.type = 'Городской двухуровневый лофт 75&nbsp;м²';
-    proj.rooms = [
-      {
-        id: 'rm_loft_open',
-        name: 'Студия-гостиная',
-        code: '101',
-        num: '101',
-        type: 'living',
-        floorId: 'floor_1',
-        points: [
-          { x: -4.5, z: -3.5 },
-          { x: 4.5, z: -3.5 },
-          { x: 4.5, z: 3.5 },
-          { x: -4.5, z: 3.5 }
-        ],
-        w: 9000,
-        d: 7000,
-        area: 63.0,
-        floorMatId: 'concrete',
-        ceilingMatId: 'matte_paint',
-        skirtingMatId: 'black_metal',
-        bounds: { minX: -4.5, maxX: 4.5, minZ: -3.5, maxZ: 3.5 }
-      },
-      {
-        id: 'rm_loft_bath',
-        name: 'Санузел',
-        code: '102',
-        num: '102',
-        type: 'bath',
-        floorId: 'floor_1',
-        points: [
-          { x: 1.5, z: 1.0 },
-          { x: 4.5, z: 1.0 },
-          { x: 4.5, z: 3.5 },
-          { x: 1.5, z: 3.5 }
-        ],
-        w: 3000,
-        d: 2500,
-        area: 12.0,
-        floorMatId: 'marble',
-        ceilingMatId: 'matte_paint',
-        skirtingMatId: 'black_metal',
-        bounds: { minX: 1.5, maxX: 4.5, minZ: 1.0, maxZ: 3.5 }
-      }
-    ];
-    return proj;
-  }
-
   const NexoraProjectsDB = {
     async init() {
       await openDB();
@@ -260,8 +207,7 @@
       });
     },
 
-    getEmptyProjectTemplate,
-    getLoft75Template
+    getEmptyProjectTemplate
   };
 
   global.NexoraProjectsDB = NexoraProjectsDB;
