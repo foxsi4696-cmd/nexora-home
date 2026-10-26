@@ -21,6 +21,7 @@
   <script src="vendor/DRACOLoader.js"></script>
   <script src="vendor/RGBELoader.js"></script>
   <script src="vendor/tween.umd.js"></script>
+  <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
   <script src="nexora-data.js"></script>
@@ -300,6 +301,44 @@
       background: var(--bg-active);
       color: var(--text);
       font-weight: 600;
+    }
+
+    /* 3D Top Floating Gizmo Toolbar */
+    .viewport-gizmo-bar {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px 5px;
+      z-index: 20;
+    }
+    .gizmo-tool-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.12s ease;
+    }
+    .gizmo-tool-btn:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+    .gizmo-tool-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
     }
 
     /* 3D Viewport Navigation Gizmo / Bottom Controls */
@@ -1188,6 +1227,30 @@
           </button>
         </div>
 
+        <!-- Floating Gizmo & History Toolbar (Unity Style) -->
+        <div class="viewport-gizmo-bar" id="viewport-gizmo-bar">
+          <button class="gizmo-tool-btn active" id="btn-gizmo-tool-translate" onclick="setGizmoMode('translate')" title="W: Перемещение">
+            <span>W</span> <span style="font-family:var(--font-sans); font-size:10px;">Двигать</span>
+          </button>
+          <button class="gizmo-tool-btn" id="btn-gizmo-tool-rotate" onclick="setGizmoMode('rotate')" title="E: Вращение">
+            <span>E</span> <span style="font-family:var(--font-sans); font-size:10px;">Вращать</span>
+          </button>
+          <button class="gizmo-tool-btn" id="btn-gizmo-tool-scale" onclick="setGizmoMode('scale')" title="R: Масштаб">
+            <span>R</span> <span style="font-family:var(--font-sans); font-size:10px;">Масштаб</span>
+          </button>
+          <div style="width:1px; height:16px; background:var(--border); margin:0 2px;"></div>
+          <button class="gizmo-tool-btn" id="btn-gizmo-snap" onclick="toggleGizmoSnap()" title="Привязка к сетке 50 мм">
+            <span id="btn-gizmo-snap-label">🧲 50&nbsp;мм</span>
+          </button>
+          <div style="width:1px; height:16px; background:var(--border); margin:0 2px;"></div>
+          <button class="gizmo-tool-btn" onclick="undo()" title="Отмена (Ctrl+Z)">
+            <span>↶</span>
+          </button>
+          <button class="gizmo-tool-btn" onclick="redo()" title="Повтор (Ctrl+Y)">
+            <span>↷</span>
+          </button>
+        </div>
+
         <!-- Floating Quiet Luxury Room Selector -->
         <div class="viewport-rooms-sidebar" id="viewport-rooms-sidebar">
           <button class="room-select-btn active" onclick="select3DRoom('all', this)">
@@ -1510,6 +1573,49 @@
               </div>
             </div>
             <input type="file" id="tv-image-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleTvImageUpload(event)">
+          </div>
+
+          <!-- Numeric Transform Coordinates (Unity-Style 2-Way Binding) -->
+          <div style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:11px; font-weight:600; color:var(--text);">Трансформация (Gizmo)</span>
+              <div style="display:flex; gap:3px;">
+                <button class="btn-inspect-act" id="btn-mode-w-small" style="padding:2px 7px; font-size:10px; font-family:var(--font-mono); font-weight:700;" onclick="setGizmoMode('translate')">W</button>
+                <button class="btn-inspect-act" id="btn-mode-e-small" style="padding:2px 7px; font-size:10px; font-family:var(--font-mono); font-weight:700;" onclick="setGizmoMode('rotate')">E</button>
+                <button class="btn-inspect-act" id="btn-mode-r-small" style="padding:2px 7px; font-size:10px; font-family:var(--font-mono); font-weight:700;" onclick="setGizmoMode('scale')">R</button>
+              </div>
+            </div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">X (м):</label>
+                <input type="number" id="inp-gizmo-pos-x" step="0.05" style="width:100%; padding:3px 6px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorTransformInput('posX', this.value)">
+              </div>
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Z (м):</label>
+                <input type="number" id="inp-gizmo-pos-z" step="0.05" style="width:100%; padding:3px 6px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorTransformInput('posZ', this.value)">
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Высота Y (м):</label>
+                <input type="number" id="inp-gizmo-pos-y" step="0.05" style="width:100%; padding:3px 6px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorTransformInput('posY', this.value)">
+              </div>
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Поворот Y (°):</label>
+                <input type="number" id="inp-gizmo-rot-y" step="5" style="width:100%; padding:3px 6px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorTransformInput('rotY', this.value)">
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--text-muted); margin-top:4px;">
+              <span>Сетка: 50&nbsp;мм</span>
+              <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+                <input type="checkbox" id="chk-gizmo-snap" checked onchange="toggleGizmoSnap(this.checked)" style="accent-color:var(--text);">
+                <span>Вкл</span>
+              </label>
+            </div>
+            <div id="gizmo-collision-indicator" style="display:none; font-size:10px; color:#ff4444; font-weight:600; margin-top:5px; text-align:center;">Коллизия со стеной!</div>
           </div>
 
           <!-- Linear SVG 1.5px Action Buttons -->
@@ -1972,6 +2078,324 @@
     window.houseGroup = houseGroup;
     window.wallsGroup = wallsGroup;
     window.floorMeshes = floorMeshes;
+
+    // --- UNITY-STYLE TRANSFORM CONTROLS (GIZMO & TWO-WAY BINDING) ---
+    let transformControls = null;
+    let attachedGizmoTarget = null;
+    let isGizmoSnapping = true;
+    let gizmoMode = 'translate';
+    const lastValidGizmoPos = new THREE.Vector3();
+    let hasGizmoCollision = false;
+
+    if (THREE.TransformControls) {
+      transformControls = new THREE.TransformControls(camera, renderer.domElement);
+      transformControls.size = 0.85;
+      transformControls.setTranslationSnap(0.05); // 50 mm grid snap
+      transformControls.setRotationSnap(THREE.MathUtils.degToRad(15)); // 15 deg snap
+      scene.add(transformControls);
+      window.transformControls = transformControls;
+
+      transformControls.addEventListener('dragging-changed', (e) => {
+        // OrbitControls is blocked during gizmo drag
+        controls.enabled = !e.value;
+        if (e.value) {
+          if (attachedGizmoTarget) {
+            lastValidGizmoPos.copy(attachedGizmoTarget.position);
+            recordUndoState(`Перемещение ${attachedGizmoTarget.userData?.item?.name || 'объекта'}`);
+          }
+        } else {
+          onGizmoDragEnd();
+        }
+      });
+
+      transformControls.addEventListener('change', () => {
+        onGizmoChange();
+      });
+    }
+
+    function attachGizmo(target) {
+      if (!transformControls || !target) return;
+      attachedGizmoTarget = target;
+      window.attachedGizmoTarget = target;
+      transformControls.attach(target);
+      lastValidGizmoPos.copy(target.position);
+      updateInspectorTransformFields(target);
+    }
+    window.attachGizmo = attachGizmo;
+
+    function detachGizmo() {
+      if (!transformControls) return;
+      transformControls.detach();
+      attachedGizmoTarget = null;
+      window.attachedGizmoTarget = null;
+      const colInd = document.getElementById('gizmo-collision-indicator');
+      if (colInd) colInd.style.display = 'none';
+    }
+    window.detachGizmo = detachGizmo;
+
+    function setGizmoMode(mode) {
+      if (!['translate', 'rotate', 'scale'].includes(mode)) return;
+      gizmoMode = mode;
+      window.gizmoMode = mode;
+      if (transformControls) transformControls.setMode(mode);
+
+      ['translate', 'rotate', 'scale'].forEach(m => {
+        const btn = document.getElementById(`btn-gizmo-tool-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+      const modeKey = mode === 'translate' ? 'w' : (mode === 'rotate' ? 'e' : 'r');
+      ['w', 'e', 'r'].forEach(k => {
+        const btn = document.getElementById(`btn-mode-${k}-small`);
+        if (btn) {
+          if (k === modeKey) {
+            btn.style.background = 'var(--text)';
+            btn.style.color = 'var(--text-inverse)';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.color = 'var(--text)';
+          }
+        }
+      });
+
+      const modeNames = { translate: 'Перемещение (W)', rotate: 'Вращение (E)', scale: 'Масштаб (R)' };
+      showToast(`Gizmo: ${modeNames[mode] || mode}`);
+    }
+    window.setGizmoMode = setGizmoMode;
+
+    function toggleGizmoSnap(forceVal) {
+      isGizmoSnapping = (forceVal !== undefined) ? forceVal : !isGizmoSnapping;
+      window.isGizmoSnapping = isGizmoSnapping;
+
+      if (transformControls) {
+        if (isGizmoSnapping) {
+          transformControls.setTranslationSnap(0.05);
+          transformControls.setRotationSnap(THREE.MathUtils.degToRad(15));
+        } else {
+          transformControls.setTranslationSnap(null);
+          transformControls.setRotationSnap(null);
+        }
+      }
+
+      const snapBtn = document.getElementById('btn-gizmo-snap');
+      const snapChk = document.getElementById('chk-gizmo-snap');
+      if (snapBtn) snapBtn.classList.toggle('active', isGizmoSnapping);
+      if (snapChk) snapChk.checked = isGizmoSnapping;
+
+      showToast(`Привязка к сетке 50 мм: ${isGizmoSnapping ? 'ВКЛ' : 'ВЫКЛ'}`);
+    }
+    window.toggleGizmoSnap = toggleGizmoSnap;
+
+    function checkObjectWallCollision(obj) {
+      if (!obj || !wallsGroup) return false;
+      const box = new THREE.Box3().setFromObject(obj);
+      box.expandByScalar(-0.02);
+
+      for (let wMesh of wallsGroup.children) {
+        if (wMesh.name === 'tvSlatWall') continue;
+        const wBox = new THREE.Box3().setFromObject(wMesh);
+        if (wBox.max.y - wBox.min.y < 0.25) continue; // skip thin trims
+        if (box.intersectsBox(wBox)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    window.checkObjectWallCollision = checkObjectWallCollision;
+
+    function onGizmoChange() {
+      if (!attachedGizmoTarget) return;
+      const obj = attachedGizmoTarget;
+
+      if (isGizmoSnapping && gizmoMode === 'translate') {
+        obj.position.x = Math.round(obj.position.x / 0.05) * 0.05;
+        obj.position.z = Math.round(obj.position.z / 0.05) * 0.05;
+      }
+
+      updateInspectorTransformFields(obj);
+
+      const isCollision = checkObjectWallCollision(obj);
+      hasGizmoCollision = isCollision;
+      const colInd = document.getElementById('gizmo-collision-indicator');
+      if (colInd) colInd.style.display = isCollision ? 'block' : 'none';
+
+      if (selectionHelper && selectionHelper.material) {
+        selectionHelper.material.color.setHex(isCollision ? 0xFF3333 : 0x292925);
+      }
+
+      if (!isCollision) {
+        lastValidGizmoPos.copy(obj.position);
+      }
+    }
+
+    function onGizmoDragEnd() {
+      if (!attachedGizmoTarget) return;
+      const obj = attachedGizmoTarget;
+
+      if (hasGizmoCollision) {
+        obj.position.copy(lastValidGizmoPos);
+        hasGizmoCollision = false;
+        const colInd = document.getElementById('gizmo-collision-indicator');
+        if (colInd) colInd.style.display = 'none';
+        if (selectionHelper && selectionHelper.material) {
+          selectionHelper.material.color.setHex(0x292925);
+        }
+        showToast('Коллизия со стеной: возвращено на свободное место');
+      }
+
+      if (obj.userData && obj.userData.id) {
+        const it = store.getFurnitureById(obj.userData.id);
+        if (it) {
+          it.posX = Math.round(obj.position.x * 100) / 100;
+          it.posY = Math.round(obj.position.y * 100) / 100;
+          it.posZ = Math.round(obj.position.z * 100) / 100;
+          it.rotY = obj.rotation.y;
+          store.saveState();
+        }
+      }
+
+      updateInspectorTransformFields(obj);
+    }
+
+    function updateInspectorTransformFields(obj) {
+      if (!obj) return;
+      const inpX = document.getElementById('inp-gizmo-pos-x');
+      const inpZ = document.getElementById('inp-gizmo-pos-z');
+      const inpY = document.getElementById('inp-gizmo-pos-y');
+      const inpRot = document.getElementById('inp-gizmo-rot-y');
+      const coordsText = document.getElementById('inspect-coords');
+
+      if (inpX) inpX.value = obj.position.x.toFixed(2);
+      if (inpZ) inpZ.value = obj.position.z.toFixed(2);
+      if (inpY) inpY.value = obj.position.y.toFixed(2);
+      if (inpRot) {
+        const deg = Math.round(THREE.MathUtils.radToDeg(obj.rotation.y)) % 360;
+        inpRot.value = deg < 0 ? deg + 360 : deg;
+      }
+      if (coordsText) {
+        coordsText.innerText = `X: ${obj.position.x.toFixed(2)} м, Z: ${obj.position.z.toFixed(2)} м`;
+      }
+    }
+    window.updateInspectorTransformFields = updateInspectorTransformFields;
+
+    function onInspectorTransformInput(prop, val) {
+      if (!attachedGizmoTarget) return;
+      const obj = attachedGizmoTarget;
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+
+      recordUndoState(`Изменение ${prop}`);
+
+      if (prop === 'posX') obj.position.x = num;
+      if (prop === 'posZ') obj.position.z = num;
+      if (prop === 'posY') obj.position.y = num;
+      if (prop === 'rotY') obj.rotation.y = THREE.MathUtils.degToRad(num);
+
+      if (obj.userData && obj.userData.id) {
+        const it = store.getFurnitureById(obj.userData.id);
+        if (it) {
+          if (prop === 'posX') it.posX = num;
+          if (prop === 'posZ') it.posZ = num;
+          if (prop === 'posY') it.posY = num;
+          if (prop === 'rotY') it.rotY = obj.rotation.y;
+          store.saveState();
+        }
+      }
+
+      onGizmoChange();
+    }
+    window.onInspectorTransformInput = onInspectorTransformInput;
+
+    // --- UNDO / REDO HISTORY SYSTEM (60 steps) ---
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_HISTORY_STEPS = 60;
+    window.undoStack = undoStack;
+    window.redoStack = redoStack;
+
+    function getProjectSnapshot() {
+      return JSON.stringify(store.getState());
+    }
+
+    function recordUndoState(actionName = 'Edit', force = false) {
+      const snap = getProjectSnapshot();
+      if (!force && undoStack.length > 0 && undoStack[undoStack.length - 1].data === snap) return;
+      undoStack.push({ name: actionName, data: snap });
+      if (undoStack.length > MAX_HISTORY_STEPS) undoStack.shift();
+      redoStack.length = 0;
+    }
+    window.recordUndoState = recordUndoState;
+
+    function undo() {
+      if (undoStack.length === 0) {
+        showToast('История изменений пуста');
+        return;
+      }
+      const curSnap = getProjectSnapshot();
+      redoStack.push({ name: 'Redo', data: curSnap });
+      const last = undoStack.pop();
+      try {
+        const parsed = JSON.parse(last.data);
+        store.setState(parsed);
+        rebuildFurniture();
+        if (selectedFurnitureId) {
+          const it = store.getFurnitureById(selectedFurnitureId);
+          if (it) {
+            const grp = furnitureGroup.children.find(c => c.userData.id === it.id);
+            if (grp) selectFurnitureObject(grp, false);
+          } else {
+            detachGizmo();
+          }
+        }
+        showToast(`Отмена: ${last.name}`);
+      } catch (e) {
+        console.error('Undo error', e);
+      }
+    }
+    window.undo = undo;
+
+    function redo() {
+      if (redoStack.length === 0) {
+        showToast('Повтор невозможен');
+        return;
+      }
+      const curSnap = getProjectSnapshot();
+      undoStack.push({ name: 'Undo', data: curSnap });
+      const next = redoStack.pop();
+      try {
+        const parsed = JSON.parse(next.data);
+        store.setState(parsed);
+        rebuildFurniture();
+        showToast('Повтор выполнен');
+      } catch (e) {
+        console.error('Redo error', e);
+      }
+    }
+    window.redo = redo;
+
+    // KEYBOARD SHORTCUTS (W, E, R, Delete, Ctrl+D, Ctrl+Z, Ctrl+Y)
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 'w' || key === 'ц') {
+        setGizmoMode('translate');
+      } else if (key === 'e' || key === 'у') {
+        setGizmoMode('rotate');
+      } else if (key === 'r' || key === 'к') {
+        setGizmoMode('scale');
+      } else if (key === 'delete' || key === 'backspace') {
+        deleteSelectedObject();
+      } else if ((e.ctrlKey || e.metaKey) && (key === 'd' || key === 'в')) {
+        e.preventDefault();
+        duplicateSelectedObject();
+      } else if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'я')) {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+      } else if ((e.ctrlKey || e.metaKey) && (key === 'y' || key === 'н')) {
+        e.preventDefault();
+        redo();
+      }
+    });
 
     let isCutaway = true;
 
@@ -4743,6 +5167,7 @@
       window.selectedFurnitureId = selectedFurnitureId;
       updateSelectionOutline(group);
       updateInspectorForObject(group.userData.item);
+      if (typeof attachGizmo === 'function') attachGizmo(group);
 
       if (animateCam) {
         const box = new THREE.Box3().setFromObject(group);
@@ -5176,28 +5601,40 @@
     }
 
     function rotateSelectedObject() {
+      recordUndoState('Поворот объекта на 45°');
       const it = store.getFurnitureById(selectedFurnitureId);
       if (it) {
         it.rotY = (it.rotY || 0) + Math.PI / 4;
         store.saveState();
         rebuildFurniture();
+        const grp = furnitureGroup.children.find(c => c.userData.id === it.id);
+        if (grp) attachGizmo(grp);
       }
     }
 
     function duplicateSelectedObject() {
+      recordUndoState('Дублирование объекта');
       const copy = store.duplicateFurniture(selectedFurnitureId);
       if (copy) {
         rebuildFurniture();
         updateInspectorForObject(copy);
+        const grp = furnitureGroup.children.find(c => c.userData.id === copy.id);
+        if (grp) selectFurnitureObject(grp, true);
         showToast('Копия объекта добавлена на сцену');
       }
     }
 
     function deleteSelectedObject() {
+      recordUndoState('Удаление объекта');
       if (store.deleteFurniture(selectedFurnitureId)) {
+        detachGizmo();
         rebuildFurniture();
         const rem = store.getFurniture();
-        if (rem.length > 0) updateInspectorForObject(rem[0]);
+        if (rem.length > 0) {
+          updateInspectorForObject(rem[0]);
+          const grp = furnitureGroup.children.find(c => c.userData.id === rem[0].id);
+          if (grp) selectFurnitureObject(grp, false);
+        }
         showToast('Объект удален из проекта');
       }
     }
@@ -5581,7 +6018,10 @@
     if (initialFurn) {
       updateInspectorForObject(initialFurn);
       const initGrp = furnitureGroup.children.find(c => c.userData.id === initialFurn.id);
-      if (initGrp) updateSelectionOutline(initGrp);
+      if (initGrp) {
+        updateSelectionOutline(initGrp);
+        if (typeof attachGizmo === 'function') attachGizmo(initGrp);
+      }
     }
 
     // Apply interactive states to existing objects

@@ -1692,6 +1692,17 @@
       dlAnchor.remove();
     },
 
+    setState(newState) {
+      if (newState && typeof newState === 'object') {
+        state = newState;
+        this.recalculateEstimate();
+        this.saveState();
+        notify();
+        return true;
+      }
+      return false;
+    },
+
     importProjectJSON(jsonString) {
       try {
         const parsed = JSON.parse(jsonString);
