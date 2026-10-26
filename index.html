@@ -1432,7 +1432,7 @@
       </div>
 
       <div class="inspector-body">
-        <div class="inspect-card">
+        <div class="inspect-card" id="inspect-furniture-card">
           <div class="inspect-card-hero">
             <div class="item-preview-frame">
               <img id="inspect-obj-img" src="assets/thumbs/furn_sofa_flexform.jpg" alt="Preview" onerror="handleThumbError(this, 'furn_sofa_flexform')">
@@ -1535,6 +1535,63 @@
               <span id="doors-all-label">Открыть всё</span>
             </button>
           </div>
+        </div>
+
+        <!-- ARCHITECTURAL DOOR CARD -->
+        <div class="inspect-card" id="inspect-door-card" style="display:none;">
+          <div class="inspect-card-hero" style="margin-bottom:10px;">
+            <div class="item-hero-titles">
+              <div class="obj-title-text" id="inspect-door-name">Дверь (Д-1)</div>
+              <div class="obj-brand-sub" id="inspect-door-sub">Архитектурный проём</div>
+            </div>
+          </div>
+          
+          <table class="dims-table" style="margin-bottom:10px;">
+            <tr>
+              <td>Ширина проёма</td>
+              <td class="val-mono" id="inspect-door-w">800&nbsp;мм</td>
+            </tr>
+            <tr>
+              <td>Высота полотна</td>
+              <td class="val-mono" id="inspect-door-h">2100&nbsp;мм</td>
+            </tr>
+            <tr>
+              <td>Текущий статус</td>
+              <td class="val-sans" id="inspect-door-state-text">Закрыта (0°)</td>
+            </tr>
+          </table>
+
+          <div style="margin-top:10px;">
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Сторона петли:</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-inspect-act" id="btn-door-hinge-left" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'left')">Левая</button>
+              <button class="btn-inspect-act" id="btn-door-hinge-right" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'right')">Правая</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Направление открывания:</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-inspect-act" id="btn-door-dir-in" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'in')">Внутрь</button>
+              <button class="btn-inspect-act" id="btn-door-dir-out" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'out')">Наружу</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="font-size:11px; color:var(--text-muted);">Угол распаха:</span>
+              <span style="font-size:11px; font-family:var(--font-mono);" id="inspect-door-angle-val">90°</span>
+            </div>
+            <input type="range" id="door-angle-slider" min="30" max="110" value="90" style="width:100%; accent-color:var(--text);" oninput="setDoorMaxAngle(selectedDoorId, this.value)">
+          </div>
+
+          <div style="margin-top:12px;">
+            <button class="btn-inspect-act" id="btn-door-toggle-main" style="width:100%; justify-content:center; padding:8px;" onclick="toggleDoor(selectedDoorId)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+              <span id="inspect-door-toggle-label">Открыть дверь</span>
+            </button>
+          </div>
+          <div id="inspect-door-obstacle-msg" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin-top:6px; text-align:center;"></div>
         </div>
 
         <div class="inspect-card" id="inspect-room-lighting-card">
@@ -1913,6 +1970,8 @@
     window.furnitureGroup = furnitureGroup;
     window.doorsGroup = doorsGroup;
     window.houseGroup = houseGroup;
+    window.wallsGroup = wallsGroup;
+    window.floorMeshes = floorMeshes;
 
     let isCutaway = true;
 
@@ -2097,8 +2156,9 @@
       createArchWall(2.80, wallH, 0.20, 4.10, halfH, 0.0, sharedMats.plaster);
 
       // --- VISUAL VARIETY ELEMENTS (Accent Walls, Backsplash, Curtains, Skirting) ---
-      // 1. Acoustic Wood Slat Accent Wall behind TV Credenza (X: 2.8, Z: 0.11)
-      const tvSlatWall = createBox(3.2, wallH, 0.025, 2.8, halfH, 0.115, sharedMats.slats);
+      // 1. Acoustic Wood Slat Accent Wall behind TV Credenza (Mounted on solid partition X: 2.80 to 5.40, clear of Д-3)
+      const tvSlatWall = createBox(2.60, wallH, 0.025, 4.10, halfH, 0.115, sharedMats.slats);
+      tvSlatWall.name = 'tvSlatWall';
       wallsGroup.add(tvSlatWall);
 
       // 2. Terracotta Painted Accent Wall behind Bed in Master Bedroom (West Wall X: -5.28)
@@ -2168,120 +2228,301 @@
       roofGroup.visible = !isCutaway;
     }
 
-    // --- 3D INTERACTIVE DOORS ENGINE (Quiet Luxury Architectural Hinged Leaves) ---
+    // --- 3D INTERACTIVE DOORS ENGINE (Physics, Swing Obstacle Detection & Inspector) ---
+    const doorDefs = [
+      {
+        id: 'op_door_main',
+        mark: 'Д-1',
+        name: 'Входная дверь',
+        wallZ: -4.2,
+        openW: 1.0,
+        leftX: 0.0,
+        rightX: 1.0,
+        hingeSide: 'right',
+        openDirection: 'in',
+        maxAngleDeg: 90,
+        leafW: 0.96,
+        leafThick: 0.045
+      },
+      {
+        id: 'op_door_bed',
+        mark: 'Д-2',
+        name: 'Дверь в мастер-спальню',
+        wallZ: 0.0,
+        openW: 0.90,
+        leftX: -1.75,
+        rightX: -0.85,
+        hingeSide: 'left',
+        openDirection: 'in',
+        maxAngleDeg: 90,
+        leafW: 0.86,
+        leafThick: 0.045
+      },
+      {
+        id: 'op_door_bath',
+        mark: 'Д-3',
+        name: 'Дверь в санузел',
+        wallZ: 0.0,
+        openW: 0.80,
+        leftX: 1.90,
+        rightX: 2.70,
+        hingeSide: 'right',
+        openDirection: 'in',
+        maxAngleDeg: 90,
+        leafW: 0.76,
+        leafThick: 0.045
+      }
+    ];
+    window.doorDefs = doorDefs;
+
     const doorPivots = {};
     window.doorPivots = doorPivots;
+
+    let selectedDoorId = null;
+    window.selectedDoorId = null;
+
+    function getDoorTargetAngleRad(def) {
+      const angleRad = (def.maxAngleDeg || 90) * Math.PI / 180;
+      if (Math.abs(def.wallZ - (-4.2)) < 0.1) {
+        // North wall (entrance)
+        if (def.hingeSide === 'right') {
+          return def.openDirection === 'out' ? angleRad : -angleRad;
+        } else {
+          return def.openDirection === 'out' ? -angleRad : angleRad;
+        }
+      } else {
+        // Central partition wall (Z = 0)
+        if (def.hingeSide === 'right') {
+          return def.openDirection === 'out' ? angleRad : -angleRad;
+        } else {
+          return def.openDirection === 'out' ? -angleRad : angleRad;
+        }
+      }
+    }
+    window.getDoorTargetAngleRad = getDoorTargetAngleRad;
+
+    function getDoorProhibitionZones() {
+      const margin = 0.10; // 100mm clearance
+      return doorDefs.map(def => {
+        const minX = Math.min(def.leftX, def.rightX) - margin;
+        const maxX = Math.max(def.leftX, def.rightX) + margin;
+        const leafW = def.leafW || (def.openW - 0.04);
+        let minZ = def.wallZ - margin;
+        let maxZ = def.wallZ + margin;
+
+        if (def.openDirection === 'in') {
+          if (def.wallZ < -2) {
+            maxZ = def.wallZ + leafW + margin;
+          } else {
+            minZ = def.wallZ - leafW - margin;
+          }
+        } else {
+          if (def.wallZ < -2) {
+            minZ = def.wallZ - leafW - margin;
+          } else {
+            maxZ = def.wallZ + leafW + margin;
+          }
+        }
+
+        return {
+          doorId: def.id,
+          mark: def.mark,
+          name: def.name,
+          min: [minX, 0, minZ],
+          max: [maxX, 2.2, maxZ]
+        };
+      });
+    }
+    window.getDoorProhibitionZones = getDoorProhibitionZones;
+
+    function getDoorMaxClearAngle(doorId, targetAngleRad) {
+      const pData = doorPivots[doorId];
+      if (!pData) return targetAngleRad;
+      const def = pData.def;
+      const sign = Math.sign(targetAngleRad);
+      const absTarget = Math.abs(targetAngleRad);
+      if (absTarget < 0.02) return 0;
+
+      const leafW = def.leafW;
+      const leafH = isCutaway ? 1.15 : 2.05;
+      const hingeX = (def.hingeSide === 'right') ? def.rightX : def.leftX;
+      const hingeZ = def.wallZ;
+      const t = def.leafThick || 0.045;
+
+      let lastClear = 0;
+      const step = 0.02; // ~1.15 deg
+
+      for (let curA = step; curA <= absTarget; curA += step) {
+        const testAngle = curA * sign;
+        let dx, dz;
+        if (def.hingeSide === 'right') {
+          dx = -Math.cos(testAngle);
+          dz = Math.sin(testAngle);
+        } else {
+          dx = Math.cos(testAngle);
+          dz = -Math.sin(testAngle);
+        }
+
+        const tipX = hingeX + dx * leafW;
+        const tipZ = hingeZ + dz * leafW;
+        const nx = -dz * t;
+        const nz = dx * t;
+
+        const corners = [
+          [hingeX, hingeZ],
+          [hingeX + nx, hingeZ + nz],
+          [tipX + nx, tipZ + nz],
+          [tipX, tipZ]
+        ];
+
+        const minX = Math.min(corners[0][0], corners[1][0], corners[2][0], corners[3][0]);
+        const maxX = Math.max(corners[0][0], corners[1][0], corners[2][0], corners[3][0]);
+        const minZ = Math.min(corners[0][1], corners[1][1], corners[2][1], corners[3][1]);
+        const maxZ = Math.max(corners[0][1], corners[1][1], corners[2][1], corners[3][1]);
+
+        const leafBox = new THREE.Box3(
+          new THREE.Vector3(minX, 0.05, minZ),
+          new THREE.Vector3(maxX, leafH - 0.05, maxZ)
+        );
+
+        let collision = false;
+
+        // 1. Check against furniture items
+        if (window.furnitureGroup) {
+          for (let fGrp of window.furnitureGroup.children) {
+            const fBox = new THREE.Box3().setFromObject(fGrp);
+            if (leafBox.intersectsBox(fBox)) {
+              collision = true;
+              break;
+            }
+          }
+        }
+
+        // 2. Check against perpendicular walls in wallsGroup
+        if (!collision && window.wallsGroup) {
+          for (let wMesh of window.wallsGroup.children) {
+            if (wMesh.name === 'tvSlatWall') continue;
+            const wBox = new THREE.Box3().setFromObject(wMesh);
+            // Ignore the host wall containing this door
+            if (Math.abs((wBox.min.z + wBox.max.z) / 2 - def.wallZ) < 0.22) continue;
+            // Ignore thin floor/ceiling trims
+            if (wBox.max.y - wBox.min.y < 0.2) continue;
+            if (leafBox.intersectsBox(wBox)) {
+              collision = true;
+              break;
+            }
+          }
+        }
+
+        // 3. Check against simulated obstacles (for tests / interactive obstacles)
+        if (!collision && window.doorObstacles) {
+          for (let obs of window.doorObstacles) {
+            if (leafBox.intersectsBox(obs)) {
+              collision = true;
+              break;
+            }
+          }
+        }
+
+        if (collision) {
+          return sign * Math.max(0, lastClear - 0.02);
+        }
+        lastClear = curA;
+      }
+      return targetAngleRad;
+    }
+    window.getDoorMaxClearAngle = getDoorMaxClearAngle;
+
+    function buildSingleDoorMesh(def) {
+      const leafH = isCutaway ? 1.15 : 2.05;
+      const frameThick = 0.04;
+      const frameDepth = 0.22;
+      const leafThick = def.leafThick || 0.045;
+      const leafW = def.leafW || (def.openW - 0.04);
+
+      const dGroup = new THREE.Group();
+      dGroup.name = `doorGroup_${def.id}`;
+      dGroup.userData = { isDoor: true, doorId: def.id, def: def };
+
+      // 1. Frame / jambs
+      const jambL = createBox(frameThick, leafH, frameDepth, def.leftX + frameThick/2, leafH / 2, def.wallZ, sharedMats.blackTrim);
+      const jambR = createBox(frameThick, leafH, frameDepth, def.rightX - frameThick/2, leafH / 2, def.wallZ, sharedMats.blackTrim);
+      const header = createBox(def.openW, frameThick, frameDepth, (def.leftX + def.rightX)/2, leafH + frameThick/2, def.wallZ, sharedMats.blackTrim);
+      dGroup.add(jambL);
+      dGroup.add(jambR);
+      dGroup.add(header);
+
+      // 2. Door Pivot
+      const hingeX = (def.hingeSide === 'right') ? def.rightX : def.leftX;
+      const pivot = new THREE.Group();
+      pivot.name = `pivot_${def.id}`;
+      pivot.position.set(hingeX, 0, def.wallZ);
+
+      // 3. Door Leaf
+      const leafGeom = new THREE.BoxGeometry(leafW, leafH, leafThick);
+      if (leafGeom.attributes.uv) leafGeom.setAttribute('uv2', leafGeom.attributes.uv.clone());
+      const leafMesh = new THREE.Mesh(leafGeom, sharedMats.oak);
+      leafMesh.castShadow = true;
+      leafMesh.receiveShadow = true;
+      leafMesh.userData = { isDoorLeaf: true, doorId: def.id, parentGroup: dGroup };
+
+      const leafPosX = (def.hingeSide === 'right') ? -leafW / 2 : leafW / 2;
+      leafMesh.position.set(leafPosX, leafH / 2, 0);
+      pivot.add(leafMesh);
+
+      // 4. Handle (Architectural graphite lever)
+      const handleH = Math.min(leafH * 0.48, 0.95);
+      const handlePivotX = (def.hingeSide === 'right') ? -leafW + 0.08 : leafW - 0.08;
+      const handleLever = createBox(0.12, 0.02, 0.06, handlePivotX, handleH, 0, sharedMats.blackTrim);
+      pivot.add(handleLever);
+
+      // Initial state
+      const opStore = (store.getOpenings ? store.getOpenings() : []).find(o => o.id === def.id);
+      const isOpen = opStore ? !!opStore.isOpen : false;
+      const targetRad = isOpen ? getDoorTargetAngleRad(def) : 0;
+      pivot.rotation.y = targetRad;
+
+      dGroup.add(pivot);
+
+      doorPivots[def.id] = {
+        pivot: pivot,
+        swingAngle: getDoorTargetAngleRad(def),
+        def: def,
+        isOpen: isOpen
+      };
+
+      return dGroup;
+    }
+
+    function rebuildDoor(doorId) {
+      const def = doorDefs.find(d => d.id === doorId);
+      if (!def) return;
+      const oldIdx = doorsGroup.children.findIndex(c => c.userData && c.userData.doorId === doorId);
+      if (oldIdx !== -1) {
+        doorsGroup.remove(doorsGroup.children[oldIdx]);
+      }
+      const newGrp = buildSingleDoorMesh(def);
+      doorsGroup.add(newGrp);
+    }
+    window.rebuildDoor = rebuildDoor;
 
     function buildDoors() {
       while(doorsGroup.children.length > 0) doorsGroup.remove(doorsGroup.children[0]);
       Object.keys(doorPivots).forEach(k => delete doorPivots[k]);
 
-      const leafH = isCutaway ? 1.15 : 2.05;
-      const frameThick = 0.04;
-      const frameDepth = 0.22;
-      const leafThick = 0.045;
-
-      const doorDefs = [
-        {
-          id: 'op_door_main',
-          mark: 'Д-1',
-          name: 'Входная дверь',
-          wallZ: -4.2,
-          openW: 1.0,
-          leftX: 0.0,
-          rightX: 1.0,
-          hingeSide: 'right',
-          swingAngle: -Math.PI / 2,
-          hingeX: 1.0,
-          leafW: 0.96
-        },
-        {
-          id: 'op_door_bed',
-          mark: 'Д-2',
-          name: 'Дверь в мастер-спальню',
-          wallZ: 0.0,
-          openW: 0.90,
-          leftX: -1.75,
-          rightX: -0.85,
-          hingeSide: 'left',
-          swingAngle: Math.PI / 2,
-          hingeX: -1.75,
-          leafW: 0.86
-        },
-        {
-          id: 'op_door_bath',
-          mark: 'Д-3',
-          name: 'Дверь в санузел',
-          wallZ: 0.0,
-          openW: 0.80,
-          leftX: 1.90,
-          rightX: 2.70,
-          hingeSide: 'right',
-          swingAngle: -Math.PI / 2,
-          hingeX: 2.70,
-          leafW: 0.76
-        }
-      ];
-
       doorDefs.forEach(def => {
-        const dGroup = new THREE.Group();
-        dGroup.userData = { isDoor: true, doorId: def.id, def: def };
-
-        // 1. Frame / jambs
-        const jambL = createBox(frameThick, leafH, frameDepth, def.leftX + frameThick/2, leafH / 2, def.wallZ, sharedMats.blackTrim);
-        const jambR = createBox(frameThick, leafH, frameDepth, def.rightX - frameThick/2, leafH / 2, def.wallZ, sharedMats.blackTrim);
-        const header = createBox(def.openW, frameThick, frameDepth, (def.leftX + def.rightX)/2, leafH + frameThick/2, def.wallZ, sharedMats.blackTrim);
-        dGroup.add(jambL);
-        dGroup.add(jambR);
-        dGroup.add(header);
-
-        // 2. Door Pivot
-        const pivot = new THREE.Group();
-        pivot.position.set(def.hingeX, 0, def.wallZ);
-
-        // 3. Door Leaf
-        const leafGeom = new THREE.BoxGeometry(def.leafW, leafH, leafThick);
-        if (leafGeom.attributes.uv) leafGeom.setAttribute('uv2', leafGeom.attributes.uv.clone());
-        const leafMesh = new THREE.Mesh(leafGeom, sharedMats.oak);
-        leafMesh.castShadow = true;
-        leafMesh.receiveShadow = true;
-        leafMesh.userData = { isDoorLeaf: true, doorId: def.id };
-
-        if (def.hingeSide === 'right') {
-          leafMesh.position.set(-def.leafW / 2, leafH / 2, 0);
-        } else {
-          leafMesh.position.set(def.leafW / 2, leafH / 2, 0);
-        }
-        pivot.add(leafMesh);
-
-        // 4. Handle (Architectural graphite lever)
-        const handleH = Math.min(leafH * 0.48, 0.95);
-        const handlePivotX = def.hingeSide === 'right' ? -def.leafW + 0.08 : def.leafW - 0.08;
-        const handleLever = createBox(0.12, 0.02, 0.06, handlePivotX, handleH, 0, sharedMats.blackTrim);
-        pivot.add(handleLever);
-
-        // Initial state from store
-        const opStore = (store.getOpenings ? store.getOpenings() : []).find(o => o.id === def.id);
-        const isOpen = opStore ? !!opStore.isOpen : false;
-        pivot.rotation.y = isOpen ? def.swingAngle : 0;
-
-        dGroup.add(pivot);
+        const dGroup = buildSingleDoorMesh(def);
         doorsGroup.add(dGroup);
-
-        doorPivots[def.id] = {
-          pivot: pivot,
-          swingAngle: def.swingAngle,
-          def: def,
-          isOpen: isOpen
-        };
       });
     }
 
-    function toggleDoor(doorId) {
+    function toggleDoor(doorId, forceState) {
       const pData = doorPivots[doorId];
       if (!pData) return;
+      const def = pData.def;
       const op = (store.getOpenings ? store.getOpenings() : []).find(o => o.id === doorId);
-      const nextOpen = op ? !op.isOpen : !pData.isOpen;
+      const nextOpen = (forceState !== undefined) ? forceState : !pData.isOpen;
+
       if (op) {
         op.isOpen = nextOpen;
         op.state = nextOpen ? 'open' : 'closed';
@@ -2289,17 +2530,187 @@
       }
       pData.isOpen = nextOpen;
 
-      const targetRot = nextOpen ? pData.swingAngle : 0;
+      let targetRot = 0;
+      let isRestricted = false;
+      let clearAngleDeg = def.maxAngleDeg || 90;
+
+      if (nextOpen) {
+        const requestedRad = getDoorTargetAngleRad(def);
+        const clearRad = getDoorMaxClearAngle(doorId, requestedRad);
+        targetRot = clearRad;
+        clearAngleDeg = Math.round(Math.abs(clearRad) * 180 / Math.PI);
+        if (Math.abs(clearRad) < Math.abs(requestedRad) - 0.05) {
+          isRestricted = true;
+        }
+      }
+
+      // Explicit direct value assignment before tween (Rule: NO TWEEN.from)
+      pData.pivot.rotation.y = pData.pivot.rotation.y || 0;
+
       new TWEEN.Tween(pData.pivot.rotation)
         .to({ y: targetRot }, 400)
         .easing(TWEEN.Easing.Cubic.InOut)
         .start();
 
-      const opMark = op ? op.mark : (pData.def ? pData.def.mark : doorId);
-      const opName = op ? op.name : (pData.def ? pData.def.name : '');
-      showToast(`«${opName}» (${opMark}): ${nextOpen ? 'открыта' : 'закрыта'}`);
+      const opMark = def.mark;
+      const opName = def.name;
+      let msg = `«${opName}» (${opMark}): ${nextOpen ? 'открыта' : 'закрыта'}`;
+      if (nextOpen && isRestricted) {
+        msg += ` (ограничена до ${clearAngleDeg}°)`;
+      }
+      showToast(msg);
+
+      if (selectedDoorId === doorId) {
+        updateInspectorForDoor(def, isRestricted, clearAngleDeg);
+      }
     }
     window.toggleDoor = toggleDoor;
+
+    function selectDoorObject(doorId) {
+      selectedDoorId = doorId;
+      window.selectedDoorId = doorId;
+      const def = doorDefs.find(d => d.id === doorId);
+      if (!def) return;
+
+      const furnCard = document.getElementById('inspect-furniture-card');
+      const doorCard = document.getElementById('inspect-door-card');
+      if (furnCard) furnCard.style.display = 'none';
+      if (doorCard) doorCard.style.display = 'block';
+
+      const dGrp = doorsGroup.children.find(c => c.userData && c.userData.doorId === doorId);
+      if (dGrp) updateSelectionOutline(dGrp);
+
+      updateInspectorForDoor(def);
+    }
+    window.selectDoorObject = selectDoorObject;
+
+    function deselectDoorObject() {
+      selectedDoorId = null;
+      window.selectedDoorId = null;
+      const furnCard = document.getElementById('inspect-furniture-card');
+      const doorCard = document.getElementById('inspect-door-card');
+      if (furnCard) furnCard.style.display = 'block';
+      if (doorCard) doorCard.style.display = 'none';
+    }
+    window.deselectDoorObject = deselectDoorObject;
+
+    function setDoorHingeSide(doorId, side) {
+      const def = doorDefs.find(d => d.id === doorId);
+      if (!def) return;
+      def.hingeSide = side;
+      rebuildDoor(doorId);
+      updateInspectorForDoor(def);
+      showToast(`«${def.name}»: петля ${side === 'left' ? 'левая' : 'правая'}`);
+    }
+    window.setDoorHingeSide = setDoorHingeSide;
+
+    function setDoorOpenDirection(doorId, dir) {
+      const def = doorDefs.find(d => d.id === doorId);
+      if (!def) return;
+      def.openDirection = dir;
+      rebuildDoor(doorId);
+      updateInspectorForDoor(def);
+      showToast(`«${def.name}»: открывание ${dir === 'in' ? 'внутрь' : 'наружу'}`);
+    }
+    window.setDoorOpenDirection = setDoorOpenDirection;
+
+    function setDoorMaxAngle(doorId, deg) {
+      const def = doorDefs.find(d => d.id === doorId);
+      if (!def) return;
+      def.maxAngleDeg = parseInt(deg, 10);
+      const pData = doorPivots[doorId];
+      if (pData) {
+        pData.swingAngle = getDoorTargetAngleRad(def);
+        if (pData.isOpen) {
+          const targetRad = getDoorMaxClearAngle(doorId, pData.swingAngle);
+          new TWEEN.Tween(pData.pivot.rotation)
+            .to({ y: targetRad }, 250)
+            .start();
+        }
+      }
+      updateInspectorForDoor(def);
+    }
+    window.setDoorMaxAngle = setDoorMaxAngle;
+
+    function updateInspectorForDoor(def, isRestricted, clearAngleDeg) {
+      if (!def) return;
+      const pData = doorPivots[def.id];
+      const isOpen = pData ? pData.isOpen : false;
+
+      const nameEl = document.getElementById('inspect-door-name');
+      const subEl = document.getElementById('inspect-door-sub');
+      const wEl = document.getElementById('inspect-door-w');
+      const hEl = document.getElementById('inspect-door-h');
+      const stateEl = document.getElementById('inspect-door-state-text');
+      const labelToggle = document.getElementById('inspect-door-toggle-label');
+      const angleValEl = document.getElementById('inspect-door-angle-val');
+      const sliderEl = document.getElementById('door-angle-slider');
+      const obstacleEl = document.getElementById('inspect-door-obstacle-msg');
+
+      if (nameEl) nameEl.innerText = `${def.name} (${def.mark})`;
+      if (subEl) subEl.innerText = `Архитектурный проём • Стена Z: ${def.wallZ.toFixed(1)} м`;
+      if (wEl) wEl.innerHTML = `${Math.round(def.openW * 1000)}&nbsp;мм`;
+      if (hEl) hEl.innerHTML = `2100&nbsp;мм`;
+      if (stateEl) stateEl.innerText = isOpen ? `Открыта (${def.maxAngleDeg || 90}°)` : 'Закрыта (0°)';
+
+      const btnHingeL = document.getElementById('btn-door-hinge-left');
+      const btnHingeR = document.getElementById('btn-door-hinge-right');
+      if (btnHingeL) {
+        if (def.hingeSide === 'left') {
+          btnHingeL.style.background = 'var(--text)';
+          btnHingeL.style.color = 'var(--text-inverse)';
+        } else {
+          btnHingeL.style.background = 'transparent';
+          btnHingeL.style.color = 'var(--text)';
+        }
+      }
+      if (btnHingeR) {
+        if (def.hingeSide === 'right') {
+          btnHingeR.style.background = 'var(--text)';
+          btnHingeR.style.color = 'var(--text-inverse)';
+        } else {
+          btnHingeR.style.background = 'transparent';
+          btnHingeR.style.color = 'var(--text)';
+        }
+      }
+
+      const btnDirIn = document.getElementById('btn-door-dir-in');
+      const btnDirOut = document.getElementById('btn-door-dir-out');
+      if (btnDirIn) {
+        if (def.openDirection === 'in') {
+          btnDirIn.style.background = 'var(--text)';
+          btnDirIn.style.color = 'var(--text-inverse)';
+        } else {
+          btnDirIn.style.background = 'transparent';
+          btnDirIn.style.color = 'var(--text)';
+        }
+      }
+      if (btnDirOut) {
+        if (def.openDirection === 'out') {
+          btnDirOut.style.background = 'var(--text)';
+          btnDirOut.style.color = 'var(--text-inverse)';
+        } else {
+          btnDirOut.style.background = 'transparent';
+          btnDirOut.style.color = 'var(--text)';
+        }
+      }
+
+      if (angleValEl) angleValEl.innerText = `${def.maxAngleDeg || 90}°`;
+      if (sliderEl) sliderEl.value = def.maxAngleDeg || 90;
+
+      if (labelToggle) labelToggle.innerText = isOpen ? 'Закрыть дверь' : 'Открыть дверь';
+
+      if (obstacleEl) {
+        if (isRestricted) {
+          obstacleEl.style.color = '#c28136';
+          obstacleEl.innerText = `Препятствие на пути: угол ограничен до ${clearAngleDeg}°`;
+        } else {
+          obstacleEl.style.color = 'var(--text-muted)';
+          obstacleEl.innerText = 'Свободный ход (коллизий нет)';
+        }
+      }
+    }
+    window.updateInspectorForDoor = updateInspectorForDoor;
 
     // ================================================================
     // CEILING LIGHTING & WALL SWITCHES SYSTEM
@@ -4326,6 +4737,7 @@
     }
 
     function selectFurnitureObject(group, animateCam = true) {
+      if (typeof deselectDoorObject === 'function') deselectDoorObject();
       if (!group || !group.userData || !group.userData.item) return;
       selectedFurnitureId = group.userData.id;
       window.selectedFurnitureId = selectedFurnitureId;
@@ -4571,6 +4983,7 @@
       if (doorHits.length > 0) {
         const dGrp = getTopDoorGroup(doorHits[0].object);
         if (dGrp && dGrp.userData && dGrp.userData.doorId) {
+          selectDoorObject(dGrp.userData.doorId);
           toggleDoor(dGrp.userData.doorId);
           return;
         }

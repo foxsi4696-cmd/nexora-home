@@ -21,8 +21,17 @@ let consoleErrors = [];
 setTimeout(async () => {
   try {
     console.log('--- STARTING 3D DOORS, CAMERA & ORIENTATION AUTOMATED VERIFICATION ---');
-    const listRes = await fetch('http://127.0.0.1:9223/json');
-    const tabs = await listRes.json();
+    let tabs = null;
+    for (let retry = 0; retry < 10; retry++) {
+      try {
+        const listRes = await fetch('http://127.0.0.1:9223/json');
+        tabs = await listRes.json();
+        if (tabs && tabs.length > 0) break;
+      } catch (e) {
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+    if (!tabs) throw new Error('Could not connect to Edge on port 9223');
     const tab = tabs.find(t => t.url && t.url.includes('screen=3d')) || tabs[0];
 
     if (!tab || !tab.webSocketDebuggerUrl) {
