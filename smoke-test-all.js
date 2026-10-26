@@ -162,7 +162,7 @@ setTimeout(async () => {
       await send('Runtime.evaluate', {
         expression: `toggleActiveInteractiveObject('furn_tv_media')`
       });
-      await new Promise(r => setTimeout(r, 600));
+      await new Promise(r => setTimeout(r, 1500));
 
       const tvAfter = await send('Runtime.evaluate', {
         expression: `(() => {

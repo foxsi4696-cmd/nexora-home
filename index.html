@@ -3459,29 +3459,21 @@
           sm.emissive = new THREE.Color(0xFFFFFF);
           sm.color = new THREE.Color(0xFFFFFF);
           sm.toneMapped = false;
+          sm.emissiveIntensity = 0.90;
           sm.needsUpdate = true;
-          new TWEEN.Tween(sm)
-            .to({ emissiveIntensity: 0.90 }, 350)
-            .start();
         } else {
-          new TWEEN.Tween(sm)
-            .to({ emissiveIntensity: 0.0 }, 300)
-            .onComplete(() => {
-              sm.map = null;
-              sm.emissiveMap = null;
-              sm.color = new THREE.Color(0x141414);
-              sm.roughness = 0.15;
-              sm.toneMapped = true;
-              sm.needsUpdate = true;
-            })
-            .start();
+          sm.emissiveIntensity = 0.0;
+          sm.map = null;
+          sm.emissiveMap = null;
+          sm.color = new THREE.Color(0x141414);
+          sm.roughness = 0.15;
+          sm.toneMapped = true;
+          sm.needsUpdate = true;
         }
       }
       if (grp.userData.tvLight) {
         if (isOn && window.tvAverageColor) grp.userData.tvLight.color = window.tvAverageColor;
-        new TWEEN.Tween(grp.userData.tvLight)
-          .to({ intensity: isOn ? 1.6 : 0.0 }, 350)
-          .start();
+        grp.userData.tvLight.intensity = isOn ? 1.6 : 0.0;
       }
 
       // 2. Floor Lamp Light & Diffuser
