@@ -994,6 +994,31 @@
       border-color: var(--border-strong);
       font-weight: 600;
     }
+    .btn-tod-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: calc(var(--radius) - 2px);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .btn-tod-pill:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+    .btn-tod-pill.active {
+      color: var(--text-inverse);
+      background: var(--text);
+      font-weight: 600;
+    }
     .cad-opacity-wrap {
       display: inline-flex;
       align-items: center;
@@ -1325,8 +1350,14 @@
     </div>
 
     <div class="header-actions">
-      <button class="btn-header" id="btn-night-mode" onclick="toggleNightMode()" title="Режим освещения (День / Ночь)">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <!-- Time of Day (Stage 3: Morning, Day, Evening, Night) -->
+      <div class="tod-segmented-bar" id="tod-segmented-bar" style="display:flex; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:2px; gap:2px;">
+        <button class="btn-tod-pill" data-time="morning" onclick="setTimeOfDay('morning')" title="Утро (рассвет, мягкое солнце 4500K)">🌅 Утро</button>
+        <button class="btn-tod-pill active" data-time="day" onclick="setTimeOfDay('day')" title="День (нейтральный свет 5500K)">☀️ День</button>
+        <button class="btn-tod-pill" data-time="evening" onclick="setTimeOfDay('evening')" title="Вечер (закатный тёплый свет 3000K)">🌇 Вечер</button>
+        <button class="btn-tod-pill" data-time="night" onclick="setTimeOfDay('night')" title="Ночь (лунный свет и интерьерные лампы)">🌙 Ночь</button>
+      </div>
+      <button class="btn-header" id="btn-night-mode" onclick="toggleNightMode()" style="display:none;" title="Режим освещения (День / Ночь)">
         <span id="night-mode-label">Ночь</span>
       </button>
       <button class="btn-header" onclick="exportCadPDF()">
@@ -1392,6 +1423,26 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Экстерьер с кровлей</span>
           </button>
+          <button class="mode-pill-btn" id="btn-mode-walk" onclick="toggleFirstPersonWalk()" title="Режим прогулки от первого лица (WASD + мышь)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M10 22l2-7 3 3v4"/><path d="M14 15l-1-4-3 1-2 5"/><path d="M9 12l2-3 3 1"/></svg>
+            <span>🚶 Прогулка (WASD)</span>
+          </button>
+        </div>
+
+        <!-- First Person Walk Reticle & HUD -->
+        <div id="walk-crosshair" style="display:none; position:absolute; top:50%; left:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(230,226,220,0.85); box-shadow:0 0 4px rgba(0,0,0,0.5); pointer-events:none; z-index:45;"></div>
+        <div id="walk-hud-banner" style="display:none; position:absolute; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(26,24,22,0.88); backdrop-filter:blur(8px); border:1px solid var(--border-strong); padding:8px 18px; border-radius:24px; font-size:11px; color:var(--text); z-index:45; align-items:center; gap:14px; box-shadow:0 8px 24px rgba(0,0,0,0.3);">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent); background:var(--bg-surface); padding:2px 6px; border-radius:4px; border:1px solid var(--border);">W A S D</span>
+            <span>Движение</span>
+          </div>
+          <div style="width:1px; height:12px; background:var(--border);"></div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent); background:var(--bg-surface); padding:2px 6px; border-radius:4px; border:1px solid var(--border);">МЫШЬ</span>
+            <span>Обзор 360°</span>
+          </div>
+          <div style="width:1px; height:12px; background:var(--border);"></div>
+          <button class="btn-inspect-act danger" style="padding:3px 10px; font-size:10px; border-radius:12px;" onclick="stopFirstPersonWalk()">Выйти (Esc)</button>
         </div>
 
         <!-- Floating Gizmo & History Toolbar (Unity Style) -->
@@ -2339,6 +2390,10 @@
     const fillLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--col-plaster') || '#DFD7C8'), 0.65);
     fillLight.position.set(-14, 15, -12);
     scene.add(fillLight);
+
+    window.ambientLight = ambientLight;
+    window.sunLight = sunLight;
+    window.fillLight = fillLight;
 
     // Groups
     const houseGroup = new THREE.Group();
@@ -4023,6 +4078,314 @@
       showToast(nm ? 'Ночной режим освещения включен' : 'Дневной режим освещения включен');
     }
     window.toggleNightMode = toggleNightMode;
+
+    // ================================================================
+    // ВРЕМЯ СУТОК — 4 пресета освещения (Утро/День/Вечер/Ночь)
+    // ================================================================
+    window.currentTimeOfDay = 'day';
+
+    const TOD_PRESETS = {
+      morning: {
+        bgHex: 0xD4BFA8,
+        ambientIntensity: 0.45,
+        sunIntensity: 1.6,
+        fillIntensity: 0.80,
+        sunPos: [8, 14, 20],
+        sunColor: 0xFFDDB8,
+        fillColor: 0xCFD8E8,
+        nightMode: false,
+        spotEmissive: 0.6,
+        toast: '🌅 Утреннее освещение (тёплое, 4500K)'
+      },
+      day: {
+        bgHex: 0xD9CFBD,
+        ambientIntensity: 0.75,
+        sunIntensity: 2.2,
+        fillIntensity: 0.65,
+        sunPos: [16, 26, 14],
+        sunColor: 0xEDE5D6,
+        fillColor: 0xD6DCE8,
+        nightMode: false,
+        spotEmissive: 0.9,
+        toast: '☀️ Дневное освещение (нейтральное, 5500K)'
+      },
+      evening: {
+        bgHex: 0xC4916A,
+        ambientIntensity: 0.30,
+        sunIntensity: 1.2,
+        fillIntensity: 1.0,
+        sunPos: [-20, 10, 14],
+        sunColor: 0xFF9966,
+        fillColor: 0xFF7744,
+        nightMode: false,
+        spotEmissive: 1.1,
+        toast: '🌇 Вечернее освещение (тёплый янтарь, 3000K)'
+      },
+      night: {
+        bgHex: 0x151413,
+        ambientIntensity: 0.12,
+        sunIntensity: 0.20,
+        fillIntensity: 0.08,
+        sunPos: [16, 26, 14],
+        sunColor: 0x334466,
+        fillColor: 0x223355,
+        nightMode: true,
+        spotEmissive: 1.6,
+        toast: '🌙 Ночное освещение (холодный синий, лампы ярко)'
+      }
+    };
+
+    function setTimeOfDay(mode) {
+      const preset = TOD_PRESETS[mode];
+      if (!preset) return;
+      window.currentTimeOfDay = mode;
+      window.nightMode = preset.nightMode;
+
+      scene.background = new THREE.Color(preset.bgHex);
+      ambientLight.intensity = preset.ambientIntensity;
+      sunLight.intensity = preset.sunIntensity;
+      sunLight.color.setHex(preset.sunColor);
+      sunLight.position.set(...preset.sunPos);
+      fillLight.intensity = preset.fillIntensity;
+      fillLight.color.setHex(preset.fillColor);
+
+      // Ceiling spots — яркость зависит от nightMode и состояния комнаты
+      if (window.ceilingSpots && window.roomLightStates && window.roomBrightness) {
+        Object.keys(window.ceilingSpots).forEach(roomId => {
+          const isRoomOn = window.roomLightStates[roomId];
+          const bright = window.roomBrightness[roomId] || 1.0;
+          window.ceilingSpots[roomId].forEach(spot => {
+            if (spot.userData && spot.userData.lensMat) {
+              spot.userData.lensMat.emissiveIntensity = isRoomOn
+                ? preset.spotEmissive * bright
+                : 0.0;
+            }
+          });
+        });
+      }
+
+      // Обновить активную кнопку TOD
+      document.querySelectorAll('.btn-tod-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.time === mode);
+      });
+
+      // Ночной режим: старая кнопка совместимость
+      const btnNight = document.getElementById('btn-night-mode');
+      if (btnNight) btnNight.classList.toggle('active', preset.nightMode);
+
+      showToast(preset.toast);
+    }
+    window.setTimeOfDay = setTimeOfDay;
+
+    // ================================================================
+    // РЕЖИМ ПРОГУЛКИ — First-Person WASD + Pointer Lock
+    // ================================================================
+    window.walkMode = false;
+    const _walk = {
+      keys: { w: false, a: false, s: false, d: false },
+      speed: 2.0,         // м/с
+      eyeHeight: 1.65,    // м
+      turnSensitivity: 0.0018,
+      pitch: 0,           // рад
+      yaw: 0,             // рад
+      savedPos: null,
+      savedTarget: null,
+      lastTime: 0,
+      locked: false
+    };
+
+    // Зоны-стены для AABB-коллизий в режиме прогулки
+    // (x1,z1) — (x2,z2) — ограничивающий прямоугольник каждой стены виллы, ширина 0.25м
+    const _walkWallBoxes = [
+      // Периметр виллы (примерно -0.15..12.2 x -0.15..9.2)
+      { minX: -0.25, maxX: 12.25, minZ: -0.25, maxZ:  0.00 }, // S wall
+      { minX: -0.25, maxX:  0.00, minZ: -0.25, maxZ:  9.25 }, // W wall
+      { minX: 12.00, maxX: 12.25, minZ: -0.25, maxZ:  9.25 }, // E wall
+      { minX: -0.25, maxX: 12.25, minZ:  9.00, maxZ:  9.25 }, // N wall
+      // Внутренние стены
+      { minX:  7.55, maxX:  7.80, minZ:  0.00, maxZ:  5.00 }, // коридор/гостиная
+      { minX:  0.00, maxX:  7.80, minZ:  4.75, maxZ:  5.00 }, // спальня/гостиная
+      { minX:  7.55, maxX: 12.00, minZ:  4.75, maxZ:  5.00 }, // санузел/кухня
+    ];
+
+    function _walkCollide(nx, nz) {
+      const r = 0.28; // радиус персонажа
+      for (const w of _walkWallBoxes) {
+        const cx = Math.max(w.minX, Math.min(nx, w.maxX));
+        const cz = Math.max(w.minZ, Math.min(nz, w.maxZ));
+        if ((nx - cx) * (nx - cx) + (nz - cz) * (nz - cz) < r * r) return true;
+      }
+      // Динамические стены из конструктора
+      if (window.state && window.state.walls) {
+        for (const wall of window.state.walls) {
+          const dx = wall.x2 - wall.x1, dz = wall.z2 - wall.z1;
+          const len = Math.sqrt(dx*dx + dz*dz);
+          if (len < 0.01) continue;
+          const ux = dx/len, uz = dz/len;
+          const px = nx - wall.x1, pz = nz - wall.z1;
+          const t = Math.max(0, Math.min(len, px*ux + pz*uz));
+          const cx2 = wall.x1 + t*ux, cz2 = wall.z1 + t*uz;
+          const thick = (wall.thickness || 200) / 1000;
+          if ((nx-cx2)*(nx-cx2) + (nz-cz2)*(nz-cz2) < (r + thick*0.5)*(r + thick*0.5)) return true;
+        }
+      }
+      return false;
+    }
+
+    function _walkOnPointerMove(e) {
+      if (!_walk.locked) return;
+      _walk.yaw   -= e.movementX * _walk.turnSensitivity;
+      _walk.pitch -= e.movementY * _walk.turnSensitivity;
+      _walk.pitch  = Math.max(-1.2, Math.min(1.2, _walk.pitch));
+    }
+
+    function _walkOnKeyDown(e) {
+      if (!window.walkMode) return;
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup')    _walk.keys.w = true;
+      if (k === 'a' || k === 'arrowleft')  _walk.keys.a = true;
+      if (k === 's' || k === 'arrowdown')  _walk.keys.s = true;
+      if (k === 'd' || k === 'arrowright') _walk.keys.d = true;
+      if (k === 'escape') stopFirstPersonWalk();
+    }
+    function _walkOnKeyUp(e) {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup')    _walk.keys.w = false;
+      if (k === 'a' || k === 'arrowleft')  _walk.keys.a = false;
+      if (k === 's' || k === 'arrowdown')  _walk.keys.s = false;
+      if (k === 'd' || k === 'arrowright') _walk.keys.d = false;
+    }
+
+    function updateWalkMovement(time) {
+      if (!window.walkMode) return;
+      const dt = Math.min((time - _walk.lastTime) / 1000, 0.1);
+      _walk.lastTime = time;
+      if (dt <= 0) return;
+
+      const spd = _walk.speed * dt;
+      const sinY = Math.sin(_walk.yaw), cosY = Math.cos(_walk.yaw);
+
+      let dx = 0, dz = 0;
+      if (_walk.keys.w) { dx += sinY * spd; dz -= cosY * spd; }
+      if (_walk.keys.s) { dx -= sinY * spd; dz += cosY * spd; }
+      if (_walk.keys.a) { dx -= cosY * spd; dz -= sinY * spd; }
+      if (_walk.keys.d) { dx += cosY * spd; dz += sinY * spd; }
+
+      const cur = camera.position;
+      const nx = cur.x + dx, nz = cur.z + dz;
+      if (!_walkCollide(nx, cur.z)) camera.position.x = nx;
+      if (!_walkCollide(camera.position.x, nz)) camera.position.z = nz;
+      camera.position.y = _walk.eyeHeight;
+
+      // Применить поворот камеры
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = _walk.yaw;
+      camera.rotation.x = _walk.pitch;
+    }
+    window.updateWalkMovement = updateWalkMovement;
+
+    function toggleFirstPersonWalk() {
+      if (window.walkMode) {
+        stopFirstPersonWalk();
+      } else {
+        startFirstPersonWalk();
+      }
+    }
+    window.toggleFirstPersonWalk = toggleFirstPersonWalk;
+
+    function startFirstPersonWalk() {
+      window.walkMode = true;
+      _walk.locked = false;
+      _walk.lastTime = 0;
+
+      // Сохранить состояние камеры
+      _walk.savedPos    = camera.position.clone();
+      _walk.savedTarget = controls.target.clone();
+
+      // Начальный yaw из текущего направления камеры
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      _walk.yaw   = Math.atan2(dir.x, -dir.z);
+      _walk.pitch = Math.asin(Math.max(-1, Math.min(1, dir.y)));
+
+      // Опустить камеру на уровень глаз
+      camera.position.y = _walk.eyeHeight;
+
+      // Отключить OrbitControls
+      controls.enabled = false;
+
+      // Pointer Lock
+      const canvas = renderer.domElement;
+      canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+      if (canvas.requestPointerLock) {
+        canvas.requestPointerLock();
+      }
+
+      // UI
+      const hud = document.getElementById('walk-hud-banner');
+      const cross = document.getElementById('walk-crosshair');
+      if (hud)   { hud.style.display   = 'flex'; }
+      if (cross) { cross.style.display = 'block'; }
+      const btn = document.getElementById('btn-mode-walk');
+      if (btn) btn.classList.add('active');
+
+      // Pointer Lock события
+      document.addEventListener('pointerlockchange', _onPointerLockChange);
+      document.addEventListener('mousemove',         _walkOnPointerMove, { passive: true });
+      document.addEventListener('keydown', _walkOnKeyDown);
+      document.addEventListener('keyup',   _walkOnKeyUp);
+
+      showToast('🚶 Режим прогулки: WASD — движение, мышь — взгляд, Esc — выход');
+    }
+    window.startFirstPersonWalk = startFirstPersonWalk;
+
+    function _onPointerLockChange() {
+      const canvas = renderer.domElement;
+      _walk.locked = (document.pointerLockElement === canvas ||
+                      document.mozPointerLockElement === canvas);
+      if (!_walk.locked && window.walkMode) {
+        // Pointer Lock снят извне — можно двигаться без мыши
+      }
+    }
+
+    function stopFirstPersonWalk() {
+      window.walkMode = false;
+      _walk.locked = false;
+      Object.keys(_walk.keys).forEach(k => _walk.keys[k] = false);
+
+      // Освободить Pointer Lock
+      if (document.exitPointerLock) document.exitPointerLock();
+      if (document.mozExitPointerLock) document.mozExitPointerLock();
+
+      // Восстановить камеру
+      if (_walk.savedPos) {
+        camera.position.copy(_walk.savedPos);
+        camera.rotation.set(0, 0, 0);
+        camera.rotation.order = 'XYZ';
+      }
+      if (_walk.savedTarget) {
+        controls.target.copy(_walk.savedTarget);
+      }
+      controls.enabled = true;
+      controls.update();
+
+      // UI
+      const hud = document.getElementById('walk-hud-banner');
+      const cross = document.getElementById('walk-crosshair');
+      if (hud)   { hud.style.display   = 'none'; }
+      if (cross) { cross.style.display = 'none'; }
+      const btn = document.getElementById('btn-mode-walk');
+      if (btn) btn.classList.remove('active');
+
+      // Удалить слушателей
+      document.removeEventListener('pointerlockchange', _onPointerLockChange);
+      document.removeEventListener('mousemove',         _walkOnPointerMove);
+      document.removeEventListener('keydown', _walkOnKeyDown);
+      document.removeEventListener('keyup',   _walkOnKeyUp);
+
+      showToast('Вышли из режима прогулки');
+    }
+    window.stopFirstPersonWalk = stopFirstPersonWalk;
 
     function updateDynamicPointLights() {
       const candidates = [];
@@ -6859,7 +7222,12 @@
     function animate(time) {
       requestAnimationFrame(animate);
       TWEEN.update(time);
-      controls.update();
+      if (controls && controls.enabled) {
+        controls.update();
+      }
+      if (window.walkMode && typeof updateWalkMovement === 'function') {
+        updateWalkMovement(time);
+      }
 
       // Animated shower water particles & steam (when shower is ON)
       if (furnitureGroup) {
