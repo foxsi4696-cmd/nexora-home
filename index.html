@@ -2461,34 +2461,109 @@
           const tray = createBox(item.w, 0.04, item.d, 0, 0.02, 0, sharedMats.microcement);
           group.add(tray);
 
-          // Glass Partitions
+          // Linear drain at floor level
+          const drain = createBox(0.05, 0.015, 0.9, 0, 0.045, 0, sharedMats.blackTrim);
+          group.add(drain);
+
+          // Glass Partition with chrome frame
           const glassPanel = createBox(item.w, item.h - 0.04, 0.01, 0, item.h / 2, item.d / 2, sharedMats.glass);
           group.add(glassPanel);
+          // Frame strips around glass partition
+          const frameTop = createBox(item.w, 0.02, 0.015, 0, item.h - 0.02, item.d / 2, sharedMats.chrome);
+          group.add(frameTop);
+          const frameBot = createBox(item.w, 0.02, 0.015, 0, 0.05, item.d / 2, sharedMats.chrome);
+          group.add(frameBot);
+          const frameL = createBox(0.02, item.h - 0.04, 0.015, -item.w / 2 + 0.01, item.h / 2, item.d / 2, sharedMats.chrome);
+          group.add(frameL);
+          const frameR = createBox(0.02, item.h - 0.04, 0.015, item.w / 2 - 0.01, item.h / 2, item.d / 2, sharedMats.chrome);
+          group.add(frameR);
 
-          // Shower Head
+          // Vertical chrome pipe from ceiling to shower arm
+          const vertPipeG = new THREE.CylinderGeometry(0.01, 0.01, 0.2, 12);
+          if (vertPipeG.attributes.uv) vertPipeG.setAttribute('uv2', vertPipeG.attributes.uv.clone());
+          const vertPipe = new THREE.Mesh(vertPipeG, sharedMats.chrome);
+          vertPipe.position.set(0, item.h - 0.1, -item.d / 2 + 0.05);
+          group.add(vertPipe);
+
+          // Horizontal arm from pipe to shower head
           const headArm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 12), sharedMats.chrome);
           headArm.rotation.x = Math.PI / 2;
-          headArm.position.set(0, item.h - 0.2, 0);
+          headArm.position.set(0, item.h - 0.2, -item.d / 2 + 0.05 + 0.25);
           group.add(headArm);
 
+          // Shower plate (rain head)
           const showerPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 20), sharedMats.chrome);
           showerPlate.position.set(0, item.h - 0.22, 0);
           group.add(showerPlate);
 
-          // Translucent Water Stream Cascade
-          const waterMat = new THREE.MeshPhysicalMaterial({
+          // Thermostatic valve on wall
+          const valveBody = createBox(0.06, 0.18, 0.04, 0, 1.2, -item.d / 2 + 0.02, sharedMats.chrome);
+          group.add(valveBody);
+          const handleG = new THREE.CylinderGeometry(0.018, 0.018, 0.04, 12);
+          if (handleG.attributes.uv) handleG.setAttribute('uv2', handleG.attributes.uv.clone());
+          const handle1 = new THREE.Mesh(handleG, sharedMats.blackTrim);
+          handle1.rotation.x = Math.PI / 2;
+          handle1.position.set(0, 1.25, -item.d / 2 + 0.05);
+          group.add(handle1);
+          const handle2 = new THREE.Mesh(handleG, sharedMats.blackTrim);
+          handle2.rotation.x = Math.PI / 2;
+          handle2.position.set(0, 1.15, -item.d / 2 + 0.05);
+          group.add(handle2);
+
+          // Hose holder on wall
+          const holderG = new THREE.TorusGeometry(0.025, 0.008, 8, 12, Math.PI);
+          if (holderG.attributes.uv) holderG.setAttribute('uv2', holderG.attributes.uv.clone());
+          const holder = new THREE.Mesh(holderG, sharedMats.chrome);
+          holder.rotation.z = Math.PI;
+          holder.position.set(0, 1.0, -item.d / 2 + 0.03);
+          group.add(holder);
+
+          // Water particles (30 thin cylinders scattered in shower area)
+          const waterParticles = [];
+          const wpMat = new THREE.MeshPhysicalMaterial({
             color: 0xDDF3FF,
             transparent: true,
-            opacity: isItemOn ? 0.65 : 0.0,
+            opacity: 0.5,
             roughness: 0.1,
             transmission: 0.8
           });
-          const waterStream = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, item.h - 0.3, 16), waterMat);
-          waterStream.position.set(0, (item.h - 0.3) / 2 + 0.04, 0);
-          waterStream.visible = isItemOn;
-          group.add(waterStream);
+          for (let wp = 0; wp < 30; wp++) {
+            const wpH = 0.3 + Math.random() * (item.h - 0.6);
+            const wpG = new THREE.CylinderGeometry(0.003, 0.003, wpH, 4);
+            if (wpG.attributes.uv) wpG.setAttribute('uv2', wpG.attributes.uv.clone());
+            const wpMesh = new THREE.Mesh(wpG, wpMat);
+            const rx = (Math.random() - 0.5) * 0.3;
+            const rz = (Math.random() - 0.5) * 0.3;
+            wpMesh.position.set(rx, wpH / 2 + 0.04, rz);
+            wpMesh.visible = isItemOn;
+            group.add(wpMesh);
+            waterParticles.push(wpMesh);
+          }
+          group.userData.waterParticles = waterParticles;
 
-          group.userData.waterStream = waterStream;
+          // Steam effect (5 semi-transparent spheres above shower)
+          const steamParticles = [];
+          const steamMat = new THREE.MeshStandardMaterial({
+            color: 0xFFFFFF,
+            transparent: true,
+            opacity: 0.12,
+            roughness: 1.0
+          });
+          for (let sp = 0; sp < 5; sp++) {
+            const spG = new THREE.SphereGeometry(0.08 + Math.random() * 0.06, 8, 8);
+            if (spG.attributes.uv) spG.setAttribute('uv2', spG.attributes.uv.clone());
+            const spMesh = new THREE.Mesh(spG, steamMat);
+            spMesh.position.set(
+              (Math.random() - 0.5) * 0.25,
+              item.h - 0.1 - sp * 0.08,
+              (Math.random() - 0.5) * 0.25
+            );
+            spMesh.visible = isItemOn;
+            group.add(spMesh);
+            steamParticles.push(spMesh);
+          }
+          group.userData.steamParticles = steamParticles;
+
           break;
         }
 
@@ -2708,21 +2783,31 @@
           const f = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 12), sharedMats.chrome);
           f.position.set(0, item.h * 0.85 + 0.16, -item.d * 0.3);
           group.add(f);
+          // Siphon under basin
+          const siphonV = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.25, 12), sharedMats.chrome);
+          siphonV.position.set(0, item.h * 0.55 - 0.12, 0);
+          group.add(siphonV);
+          const siphonBendG = new THREE.TorusGeometry(0.04, 0.015, 8, 12, Math.PI);
+          if (siphonBendG.attributes.uv) siphonBendG.setAttribute('uv2', siphonBendG.attributes.uv.clone());
+          const siphonBend = new THREE.Mesh(siphonBendG, sharedMats.chrome);
+          siphonBend.rotation.x = Math.PI / 2;
+          siphonBend.position.set(0, item.h * 0.55 - 0.24, 0);
+          group.add(siphonBend);
           break;
         }
 
         case 'bath_mirror_backlit': {
-          const mirrorBack = createBox(item.w, item.h, item.d, 0, 0, 0, sharedMats.blackTrim);
+          const mirrorBack = createBox(item.w, item.h, item.d, 0, item.h / 2, -item.d / 2, sharedMats.blackTrim);
           group.add(mirrorBack);
           const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(item.w - 0.04, item.h - 0.04), new THREE.MeshStandardMaterial({
             color: 0xFAFAFA,
             roughness: 0.02,
             metalness: 0.92
           }));
-          mirrorGlass.position.set(0, 0, item.d / 2 + 0.005);
+          mirrorGlass.position.set(0, item.h / 2, 0.005);
           group.add(mirrorGlass);
           const mirrorLight = new THREE.PointLight(0xFFE8D6, isItemOn ? 1.4 : 0.0, 3.5);
-          mirrorLight.position.set(0, 0, -0.1);
+          mirrorLight.position.set(0, item.h / 2, -0.1);
           group.add(mirrorLight);
           group.userData.mirrorLight = mirrorLight;
           break;
@@ -2733,6 +2818,17 @@
           group.add(panel);
           const plate = createBox(0.22, 0.14, 0.01, 0, 0.92, -item.d / 2 + 0.165, sharedMats.chrome);
           group.add(plate);
+          // Dual flush buttons on plate
+          const btnG = new THREE.CylinderGeometry(0.03, 0.03, 0.005, 16);
+          if (btnG.attributes.uv) btnG.setAttribute('uv2', btnG.attributes.uv.clone());
+          const btn1 = new THREE.Mesh(btnG, sharedMats.chrome);
+          btn1.rotation.x = Math.PI / 2;
+          btn1.position.set(-0.04, 0.92, -item.d / 2 + 0.175);
+          group.add(btn1);
+          const btn2 = new THREE.Mesh(btnG, sharedMats.chrome);
+          btn2.rotation.x = Math.PI / 2;
+          btn2.position.set(0.04, 0.92, -item.d / 2 + 0.175);
+          group.add(btn2);
           const bowl = createRoundedBox(item.w, item.h * 0.8, item.d * 0.75, 0.06, sharedMats.travertine);
           bowl.position.set(0, 0.40, 0.05);
           group.add(bowl);
