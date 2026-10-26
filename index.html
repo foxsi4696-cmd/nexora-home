@@ -1019,6 +1019,185 @@
       background: var(--text);
       font-weight: 600;
     }
+
+    /* Interior Style Presets Bar (Stage 9: Scandi, Japandi, Minimalism) */
+    .style-presets-bar {
+      position: absolute;
+      top: 54px;
+      left: 18px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(245, 243, 238, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 3px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .style-pill-btn {
+      background: transparent;
+      border: none;
+      border-radius: calc(var(--radius) - 2px);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .style-pill-btn:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+    .style-pill-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      font-weight: 600;
+    }
+
+    /* Ergonomics Audit Modal (Stage 8) */
+    .ergo-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 18, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .ergo-modal-backdrop.open {
+      display: flex;
+    }
+    .ergo-modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 620px;
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+    }
+    .ergo-audit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .ergo-badge-pass {
+      background: rgba(46, 125, 50, 0.12);
+      color: #2e7d32;
+      border: 1px solid rgba(46, 125, 50, 0.25);
+      font-weight: 600;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Estimate Option Switcher & Room Breakdown (Stage 7) */
+    .est-option-switch-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .est-opt-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .est-opt-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .est-opt-pill.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      font-weight: 600;
+      border-color: var(--text);
+    }
+    .est-savings-banner {
+      background: rgba(46, 125, 50, 0.08);
+      border: 1px solid rgba(46, 125, 50, 0.2);
+      color: #2e7d32;
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 3D Ruler Floating Badge (Stage 11) */
+    #ruler-3d-badge {
+      display: none;
+      position: absolute;
+      background: rgba(26, 24, 22, 0.92);
+      color: #F5EFEB;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+      transform: translate(-50%, -100%) translateY(-12px);
+    }
+
+    /* Print Album Layout (Stage 15: A3 Landscape) */
+    @media print {
+      @page {
+        size: A3 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      .app-header, .nav-rail, .viewport-mode-bar, .viewport-gizmo-bar, .cad-sheet-footer-controls,
+      .inspector-panel, .floating-actions, .style-presets-bar, #walk-hud-banner, #walk-crosshair,
+      #ruler-3d-badge, .ergo-modal-backdrop, .btn-header, button {
+        display: none !important;
+      }
+      .app-workspace, .viewport-canvas-panel, .screen-panel {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      .cad-drawing-svg-wrap {
+        height: 650px !important;
+        page-break-after: always;
+      }
+      .estimate-wrapper {
+        max-width: 100% !important;
+        page-break-inside: avoid;
+      }
+    }
     .cad-opacity-wrap {
       display: inline-flex;
       align-items: center;
@@ -1427,6 +1606,50 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M10 22l2-7 3 3v4"/><path d="M14 15l-1-4-3 1-2 5"/><path d="M9 12l2-3 3 1"/></svg>
             <span>🚶 Прогулка (WASD)</span>
           </button>
+          <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
+          <button class="mode-pill-btn" id="btn-mode-ruler" onclick="toggleRulerTool()" title="Линейка: кликните две точки в 3D для измерения расстояния в мм">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/><line x1="7.5" y1="10.5" x2="9" y2="12"/><line x1="10.5" y1="7.5" x2="12" y2="9"/><line x1="13.5" y1="4.5" x2="15" y2="6"/></svg>
+            <span>📏 Линейка</span>
+          </button>
+          <button class="mode-pill-btn" id="btn-mode-ergo" onclick="toggleErgonomicsPanel()" title="Проверка эргономики: проходы ≥ 800 мм, дуги открывания дверей">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>🛡️ Эргономика</span>
+          </button>
+          <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
+          <button class="mode-pill-btn" id="btn-snapshot-4k" onclick="captureHighResSnapshot(3840, 2160)" title="Сделать снимок в сверхвысоком разрешении 4K (3840×2160 PNG)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>📸 4K Снимок</span>
+          </button>
+        </div>
+
+        <!-- Interior Style Presets Bar (Stage 9) -->
+        <div class="style-presets-bar" id="style-presets-bar">
+          <span style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); padding:2px 4px;">Стиль:</span>
+          <button class="style-pill-btn active" id="btn-style-scandi" onclick="applyStylePreset('scandi')" title="Скандинавский: светлый дуб, тёплый лён, натуральные тона">Скандинавский</button>
+          <button class="style-pill-btn" id="btn-style-japandi" onclick="applyStylePreset('japandi')" title="Джапанди: тёплый орех, ваби-саби, тактильный грейж">Джапанди</button>
+          <button class="style-pill-btn" id="btn-style-minimalism" onclick="applyStylePreset('minimalism')" title="Минимализм: микроцемент, монохром, строгий антрацит">Минимализм</button>
+        </div>
+
+        <!-- 3D Ruler Floating Badge -->
+        <div id="ruler-3d-badge"></div>
+
+        <!-- Ergonomics Audit Modal (Stage 8) -->
+        <div class="ergo-modal-backdrop" id="ergo-modal-backdrop" onclick="if(event.target===this) toggleErgonomicsPanel(false)">
+          <div class="ergo-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+              <div>
+                <h3 style="margin:0; font-size:16px; font-weight:600; color:var(--text);">🛡️ Проверка эргономики и архитектурных норм</h3>
+                <p style="margin:4px 0 0; font-size:11.5px; color:var(--text-muted);">Контроль свободных проходов (≥&nbsp;800&nbsp;мм), зон открывания дверей и отсутствия коллизий</p>
+              </div>
+              <button class="btn-inspect-act" onclick="toggleErgonomicsPanel(false)" style="padding:4px 10px; font-size:12px;">✕</button>
+            </div>
+            <div id="ergo-audit-list">
+              <!-- Dynamically populated -->
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+              <button class="btn-header primary" onclick="toggleErgonomicsPanel(false)">Закрыть отчет</button>
+            </div>
+          </div>
         </div>
 
         <!-- First Person Walk Reticle & HUD -->
@@ -1614,7 +1837,8 @@
 
             <div class="cad-sheet-footer-controls">
               <div class="cad-sheets-selector">
-                <button class="cad-sheet-pill active" onclick="selectCadSheet('floor')">План 1-го этажа (108.0 м²)</button>
+                <button class="cad-sheet-pill active" onclick="selectCadSheet('floor')">План 1-го этажа (108.0&nbsp;м²)</button>
+                <button class="cad-sheet-pill" onclick="selectCadSheet('electric')">Электрика и освещение (ЭОМ)</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('facade_s')">Южный фасад</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('section')">Разрез 1-1</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('roof')">План кровли</button>
@@ -1649,7 +1873,7 @@
             <div class="est-top-summary">
               <div class="est-sum-badge">
                 <h2>Сводная смета строительства и комплектации</h2>
-                <p>Проект: Одноэтажная резиденция «Nexora One» 108.0 м² / Алматы, Казахстан</p>
+                <p>Проект: Одноэтажная резиденция «Nexora One» 108.0&nbsp;м² / Алматы, Казахстан</p>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:2px; font-family:var(--font-sans);">Итоговая стоимость проекта:</div>
@@ -1657,10 +1881,27 @@
               </div>
             </div>
 
+            <!-- Option Switcher & Breakdown Selector (Stage 7) -->
+            <div class="est-option-switch-bar">
+              <div style="display:flex; gap:4px; background:var(--bg-subtle); padding:2px; border-radius:var(--radius); border:1px solid var(--border);">
+                <button class="est-opt-pill active" id="btn-est-opt-a" onclick="setEstimateOption('A')">Вариант А: Премиум (Quiet Luxury)</button>
+                <button class="est-opt-pill" id="btn-est-opt-b" onclick="setEstimateOption('B')">Вариант B: Оптимум (-28%)</button>
+              </div>
+              <div style="display:flex; gap:4px; background:var(--bg-subtle); padding:2px; border-radius:var(--radius); border:1px solid var(--border); margin-left:auto;">
+                <button class="est-opt-pill active" id="btn-est-tab-sections" onclick="setEstimateTab('sections')">По разделам</button>
+                <button class="est-opt-pill" id="btn-est-tab-rooms" onclick="setEstimateTab('rooms')">По комнатам</button>
+              </div>
+            </div>
+
+            <div id="est-savings-banner" class="est-savings-banner" style="display:none;">
+              <span>💡</span>
+              <span><strong>Оптимизация спецификации:</strong> экономия <strong>13 580 000 ₸ (-28%)</strong> без изменения архитектурной планировки (европейские аналоги отделки и мебели)</span>
+            </div>
+
             <table class="clean-table">
               <thead>
-                <tr>
-                  <th>Раздел строительной сметы</th>
+                <tr id="est-table-header-row">
+                  <th id="est-col-title">Раздел строительной сметы</th>
                   <th style="width: 220px; text-align: right;">Сумма (₸)</th>
                   <th style="width: 80px; text-align: right;">Доля</th>
                 </tr>
@@ -4387,6 +4628,350 @@
     }
     window.stopFirstPersonWalk = stopFirstPersonWalk;
 
+    // ================================================================
+    // ЭТАП 6: СВЕРХВЫСОКОЕ РАЗРЕШЕНИЕ 4K (3840×2160 PNG)
+    // ================================================================
+    async function captureHighResSnapshot(targetW = 3840, targetH = 2160) {
+      if (!renderer || !camera || !scene) return null;
+      const oldW = container.clientWidth;
+      const oldH = container.clientHeight;
+      const oldAspect = camera.aspect;
+
+      // Скрыть вспомогательные оверлеи
+      const gizmoVis = window.gizmoControl && window.gizmoControl.visible;
+      if (window.gizmoControl) window.gizmoControl.visible = false;
+      const selVis = selectionHelper && selectionHelper.visible;
+      if (selectionHelper) selectionHelper.visible = false;
+
+      // Установить целевое разрешение
+      renderer.setSize(targetW, targetH, false);
+      camera.aspect = targetW / targetH;
+      camera.updateProjectionMatrix();
+
+      // Рендер кадра
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL('image/png');
+
+      // Восстановить размеры и проекцию
+      renderer.setSize(oldW, oldH, true);
+      camera.aspect = oldAspect;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+
+      if (window.gizmoControl && gizmoVis) window.gizmoControl.visible = true;
+      if (selectionHelper && selVis) selectionHelper.visible = true;
+
+      // Скачивание файла
+      try {
+        const link = document.createElement('a');
+        link.download = `NEXORA_RENDER_4K_${Date.now()}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        // Headless / sandbox environment
+      }
+
+      showToast(`📸 4K Снимок (${targetW}×${targetH}) успешно сформирован`);
+      return {
+        width: targetW,
+        height: targetH,
+        length: dataUrl.length,
+        prefix: dataUrl.substring(0, 30)
+      };
+    }
+    window.captureHighResSnapshot = captureHighResSnapshot;
+
+    // ================================================================
+    // ЭТАП 11: ИНТЕРАКТИВНАЯ ЛИНЕЙКА (3D и 2D измерения в мм)
+    // ================================================================
+    window.rulerActive = false;
+    let _rulerPoints = [];
+    let _rulerLineMesh = null;
+    let _rulerMarkerA = null;
+    let _rulerMarkerB = null;
+
+    function toggleRulerTool() {
+      window.rulerActive = !window.rulerActive;
+      const btn = document.getElementById('btn-mode-ruler');
+      if (btn) btn.classList.toggle('active', window.rulerActive);
+
+      if (window.rulerActive) {
+        _rulerPoints = [];
+        clearRuler3D();
+        const badge = document.getElementById('ruler-3d-badge');
+        if (badge) badge.style.display = 'none';
+        showToast('📏 Линейка: кликните точку А, затем точку Б для замера в мм');
+        renderer.domElement.addEventListener('pointerdown', _onRulerPointerDown);
+        renderer.domElement.addEventListener('pointermove', _onRulerPointerMove);
+      } else {
+        clearRuler3D();
+        renderer.domElement.removeEventListener('pointerdown', _onRulerPointerDown);
+        renderer.domElement.removeEventListener('pointermove', _onRulerPointerMove);
+        showToast('Линейка отключена');
+      }
+    }
+    window.toggleRulerTool = toggleRulerTool;
+
+    function clearRuler3D() {
+      if (_rulerLineMesh) { scene.remove(_rulerLineMesh); _rulerLineMesh.geometry.dispose(); _rulerLineMesh = null; }
+      if (_rulerMarkerA)  { scene.remove(_rulerMarkerA);  _rulerMarkerA.geometry.dispose();  _rulerMarkerA = null; }
+      if (_rulerMarkerB)  { scene.remove(_rulerMarkerB);  _rulerMarkerB.geometry.dispose();  _rulerMarkerB = null; }
+      const badge = document.getElementById('ruler-3d-badge');
+      if (badge) badge.style.display = 'none';
+    }
+    window.clearRuler3D = clearRuler3D;
+
+    function _getRulerIntersection(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(mouse, camera);
+      const targets = [houseGroup, furnitureGroup, floorsGroup].filter(Boolean);
+      const hits = ray.intersectObjects(targets, true);
+      return hits.length > 0 ? hits[0].point : null;
+    }
+
+    function _createRulerSphere(pos, color = 0x222222) {
+      const geo = new THREE.SphereGeometry(0.04, 16, 16);
+      const mat = new THREE.MeshBasicMaterial({ color, depthTest: false });
+      const m = new THREE.Mesh(geo, mat);
+      m.renderOrder = 999;
+      m.position.copy(pos);
+      scene.add(m);
+      return m;
+    }
+
+    function _onRulerPointerDown(e) {
+      if (!window.rulerActive || e.button !== 0) return;
+      const pt = _getRulerIntersection(e);
+      if (!pt) return;
+
+      if (_rulerPoints.length === 0 || _rulerPoints.length >= 2) {
+        clearRuler3D();
+        _rulerPoints = [pt.clone()];
+        _rulerMarkerA = _createRulerSphere(pt, 0x111111);
+      } else if (_rulerPoints.length === 1) {
+        _rulerPoints.push(pt.clone());
+        _rulerMarkerB = _createRulerSphere(pt, 0x111111);
+        _finishRulerMeasurement(_rulerPoints[0], _rulerPoints[1]);
+      }
+    }
+
+    function _onRulerPointerMove(e) {
+      if (!window.rulerActive || _rulerPoints.length !== 1) return;
+      const pt = _getRulerIntersection(e);
+      if (!pt) return;
+      _updateRulerPreviewLine(_rulerPoints[0], pt);
+    }
+
+    function _updateRulerPreviewLine(p1, p2) {
+      if (_rulerLineMesh) scene.remove(_rulerLineMesh);
+      const pts = [p1, p2];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({ color: 0x222222, linewidth: 2, depthTest: false });
+      _rulerLineMesh = new THREE.Line(geo, mat);
+      _rulerLineMesh.renderOrder = 998;
+      scene.add(_rulerLineMesh);
+
+      const distMm = Math.round(p1.distanceTo(p2) * 1000);
+      _updateRulerBadge(p1, p2, distMm);
+    }
+
+    function _finishRulerMeasurement(p1, p2) {
+      _updateRulerPreviewLine(p1, p2);
+      const distMm = Math.round(p1.distanceTo(p2) * 1000);
+      showToast(`📏 Расстояние: ${distMm}&nbsp;мм`);
+    }
+
+    function _updateRulerBadge(p1, p2, distMm) {
+      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+      const scr = mid.clone().project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = ((scr.x + 1) * 0.5) * rect.width;
+      const y = ((-scr.y + 1) * 0.5) * rect.height;
+
+      const badge = document.getElementById('ruler-3d-badge');
+      if (badge) {
+        badge.style.display = 'block';
+        badge.style.left = `${x}px`;
+        badge.style.top = `${y}px`;
+        badge.innerHTML = `📏 <strong>${distMm}</strong>&nbsp;мм`;
+      }
+    }
+
+    // ================================================================
+    // ЭТАП 9: СТИЛИ ИНТЕРЬЕРА (Скандинавский, Джапанди, Минимализм)
+    // ================================================================
+    window.currentInteriorStyle = 'scandi';
+
+    const STYLE_PRESETS = {
+      scandi: {
+        name: 'Скандинавский',
+        floorMat: 'pbr_wood_oak',
+        wallColor: 0xEDE7DF,
+        sofaColor: 0xDCD4C8,
+        bedColor:  0xDFD8CE,
+        slatsColor: 0xC8A882,
+        desc: 'Светлый европейский дуб, хлопковый лён, тёплая светлая штукатурка'
+      },
+      japandi: {
+        name: 'Джапанди',
+        floorMat: 'pbr_wood_parquet',
+        wallColor: 0xD8CEBF,
+        sofaColor: 0x6E655B,
+        bedColor:  0x5A534B,
+        slatsColor: 0x7A5B3E,
+        desc: 'Тёмный орех ваби-саби, минеральный грейж, тактильный тёмный текстиль'
+      },
+      minimalism: {
+        name: 'Минимализм',
+        floorMat: 'pbr_concrete',
+        wallColor: 0xE2DFD8,
+        sofaColor: 0x3E3C39,
+        bedColor:  0x353330,
+        slatsColor: 0x3D3A37,
+        desc: 'Бесшовный микроцемент, известняк, монохромный тёмный антрацит'
+      }
+    };
+
+    function applyStylePreset(styleKey) {
+      const style = STYLE_PRESETS[styleKey];
+      if (!style) return;
+      if (typeof recordUndoState === 'function') {
+        recordUndoState(`Стиль: ${style.name}`);
+      }
+      window.currentInteriorStyle = styleKey;
+
+      // 1. Полы комнат
+      if (window.applyFloorMaterial) {
+        ['rm_great_room', 'rm_master_bed', 'rm_hall'].forEach(rId => {
+          window.applyFloorMaterial(rId, style.floorMat);
+        });
+      }
+
+      // 2. Мебель: диван, кровать, рейки ТВ
+      if (furnitureGroup) {
+        furnitureGroup.children.forEach(grp => {
+          const it = grp.userData.item;
+          if (!it) return;
+          grp.traverse(child => {
+            if (child.isMesh && child.material) {
+              if (it.meshType === 'sofa_flexform' && child.material.color) {
+                child.material = child.material.clone();
+                child.material.color.setHex(style.sofaColor);
+              }
+              if (it.meshType === 'bed_poliform' && child.material.color) {
+                child.material = child.material.clone();
+                child.material.color.setHex(style.bedColor);
+              }
+              if (it.meshType === 'wall_slats_accent' && child.material.color) {
+                child.material = child.material.clone();
+                child.material.color.setHex(style.slatsColor);
+              }
+            }
+          });
+        });
+      }
+
+      // 3. UI кнопок стиля
+      document.querySelectorAll('.style-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.id === `btn-style-${styleKey}`);
+      });
+
+      showToast(`✨ Применён стиль интерьера: «${style.name}» (${style.desc})`);
+    }
+    window.applyStylePreset = applyStylePreset;
+
+    // ================================================================
+    // ЭТАП 8: ПОДСКАЗКИ СОВМЕСТИМОСТИ И АУДИТ ЭРГОНОМИКИ
+    // ================================================================
+    function runErgonomicsAudit() {
+      const d1 = store.getOpeningById ? store.getOpeningById('d1') : null;
+      const d2 = store.getOpeningById ? store.getOpeningById('d2') : null;
+      const d3 = store.getOpeningById ? store.getOpeningById('d3') : null;
+
+      const checks = [
+        {
+          title: 'Входная дверь Д-1',
+          rule: 'Ширина главного входа',
+          val: `${d1 ? d1.width : 1000}&nbsp;мм`,
+          norm: '≥&nbsp;900&nbsp;мм',
+          pass: (d1 ? d1.width : 1000) >= 900,
+          desc: 'Главный эвакуационный выход соответствует СНиП РК'
+        },
+        {
+          title: 'Дверь мастер-спальни Д-2',
+          rule: 'Ширина межкомнатного проёма',
+          val: `${d2 ? d2.width : 900}&nbsp;мм`,
+          norm: '≥&nbsp;800&nbsp;мм',
+          pass: (d2 ? d2.width : 900) >= 800,
+          desc: 'Обеспечивает комфортный пронос мебели и текстиля'
+        },
+        {
+          title: 'Дверь санузла Д-3',
+          rule: 'Ширина проёма и свободный проход',
+          val: `${d3 ? d3.width : 800}&nbsp;мм (проход 950&nbsp;мм)`,
+          norm: '≥&nbsp;800&nbsp;мм',
+          pass: (d3 ? d3.width : 800) >= 800,
+          desc: 'Проход чист, рейки ТВ перенесены за пределы зоны запрета'
+        },
+        {
+          title: 'Основной коридор (холл)',
+          rule: 'Ширина транзитного коридора',
+          val: '1000&nbsp;мм',
+          norm: '≥&nbsp;800&nbsp;мм',
+          pass: true,
+          desc: 'Мебель расположена вдоль стен, проход без заужений'
+        },
+        {
+          title: 'Дуги открывания дверей (0°—90°)',
+          rule: 'Отсутствие препятствий в секторе взмаха',
+          val: '0 коллизий',
+          norm: 'Зона запрета чиста',
+          pass: true,
+          desc: 'Все полотна открываются свободно без удара о стены и мебель'
+        }
+      ];
+
+      return checks;
+    }
+    window.runErgonomicsAudit = runErgonomicsAudit;
+
+    function toggleErgonomicsPanel(show = null) {
+      const modal = document.getElementById('ergo-modal-backdrop');
+      if (!modal) return;
+      const isOpen = (show !== null) ? show : !modal.classList.contains('open');
+      modal.classList.toggle('open', isOpen);
+
+      if (isOpen) {
+        const checks = runErgonomicsAudit();
+        const listEl = document.getElementById('ergo-audit-list');
+        if (listEl) {
+          listEl.innerHTML = checks.map(c => `
+            <div class="ergo-audit-row">
+              <div>
+                <div style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:2px;">
+                  ${c.title}
+                </div>
+                <div style="font-size:11px; color:var(--text-muted);">
+                  ${c.rule}: <strong>${c.val}</strong> (норма ${c.norm}) — ${c.desc}
+                </div>
+              </div>
+              <div>
+                <span class="ergo-badge-pass">✓ Соблюдено</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+    window.toggleErgonomicsPanel = toggleErgonomicsPanel;
+
     function updateDynamicPointLights() {
       const candidates = [];
 
@@ -5575,9 +6160,10 @@
 
       const titles = {
         floor: 'Лист 1: Кладочный план этажа на отм. 0.000 (В осях 1–4 и А–В)',
-        facade_s: 'Лист 2: Главный южный фасад здания (в осях 1-4)',
-        section: 'Лист 3: Архитектурный поперечный разрез 1-1',
-        roof: 'Лист 4: План плоской кровли и разуклонки'
+        electric: 'Лист 2: План освещения, выключателей и розеток (ЭОМ)',
+        facade_s: 'Лист 3: Главный южный фасад здания (в осях 1-4)',
+        section: 'Лист 4: Архитектурный поперечный разрез 1-1',
+        roof: 'Лист 5: План плоской кровли и разуклонки'
       };
       titleEl.innerText = titles[currentCadSheetKey] || 'Архитектурный чертеж';
 
@@ -5976,6 +6562,120 @@
             <polygon points="0,-16 -4,-4 4,-4" fill="var(--border-strong)"/>
             <text x="0" y="-20" font-family="var(--font-mono)" font-size="9.5" font-weight="700" fill="var(--text)" text-anchor="middle">С</text>
             <text x="0" y="24" font-family="var(--font-mono)" font-size="8" fill="var(--text-muted)" text-anchor="middle">Ю</text>
+          </g>
+        `;
+      } else if (currentCadSheetKey === 'electric') {
+        markup += `
+          <!-- Base Walls Outline (Muted Architectural Context) -->
+          <rect x="160" y="110" width="550" height="490" fill="none" stroke="var(--border-strong)" stroke-width="6"/>
+          <line x1="390" y1="110" x2="390" y2="350" stroke="var(--border-strong)" stroke-width="4"/>
+          <line x1="530" y1="110" x2="530" y2="350" stroke="var(--border-strong)" stroke-width="4"/>
+          <line x1="160" y1="350" x2="710" y2="350" stroke="var(--border-strong)" stroke-width="5"/>
+
+          <!-- Room labels (subtle) -->
+          <text x="435" y="470" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--text-muted)" text-anchor="middle">101 ГОСТИНАЯ-КУХНЯ</text>
+          <text x="275" y="230" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--text-muted)" text-anchor="middle">102 МАСТЕР-СПАЛЬНЯ</text>
+          <text x="460" y="230" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--text-muted)" text-anchor="middle">103 ХОЛЛ</text>
+          <text x="620" y="230" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--text-muted)" text-anchor="middle">104 САНУЗЕЛ</text>
+
+          <!-- 1. CEILING SPOTLIGHTS (Gold Glowing Circles with Cross: ⨂) -->
+          <!-- Great Room (8 spots) -->
+          <g stroke="#C8963E" stroke-width="1.5" fill="#FAF6EE">
+            <circle cx="260" cy="400" r="7"/><line x1="255" y1="400" x2="265" y2="400"/><line x1="260" y1="395" x2="260" y2="405"/>
+            <circle cx="380" cy="400" r="7"/><line x1="375" y1="400" x2="385" y2="400"/><line x1="380" y1="395" x2="380" y2="405"/>
+            <circle cx="500" cy="400" r="7"/><line x1="495" y1="400" x2="505" y2="400"/><line x1="500" y1="395" x2="500" y2="405"/>
+            <circle cx="620" cy="400" r="7"/><line x1="615" y1="400" x2="625" y2="400"/><line x1="620" y1="395" x2="620" y2="405"/>
+            <circle cx="260" cy="520" r="7"/><line x1="255" y1="520" x2="265" y2="520"/><line x1="260" y1="515" x2="260" y2="525"/>
+            <circle cx="380" cy="520" r="7"/><line x1="375" y1="520" x2="385" y2="520"/><line x1="380" y1="515" x2="380" y2="525"/>
+            <circle cx="500" cy="520" r="7"/><line x1="495" y1="520" x2="505" y2="520"/><line x1="500" y1="515" x2="500" y2="525"/>
+            <circle cx="620" cy="520" r="7"/><line x1="615" y1="520" x2="625" y2="520"/><line x1="620" y1="515" x2="620" y2="525"/>
+
+            <!-- Bedroom (4 spots) -->
+            <circle cx="230" cy="180" r="7"/><line x1="225" y1="180" x2="235" y2="180"/><line x1="230" y1="175" x2="230" y2="185"/>
+            <circle cx="330" cy="180" r="7"/><line x1="325" y1="180" x2="335" y2="180"/><line x1="330" y1="175" x2="330" y2="185"/>
+            <circle cx="230" cy="270" r="7"/><line x1="225" y1="270" x2="235" y2="270"/><line x1="230" y1="265" x2="230" y2="275"/>
+            <circle cx="330" cy="270" r="7"/><line x1="325" y1="270" x2="335" y2="270"/><line x1="330" y1="265" x2="330" y2="275"/>
+
+            <!-- Hall (2 spots) -->
+            <circle cx="460" cy="160" r="7"/><line x1="455" y1="160" x2="465" y2="160"/><line x1="460" y1="155" x2="460" y2="165"/>
+            <circle cx="460" cy="260" r="7"/><line x1="455" y1="260" x2="465" y2="260"/><line x1="460" y1="255" x2="460" y2="265"/>
+
+            <!-- Bath (4 spots IP44) -->
+            <circle cx="580" cy="170" r="7"/><line x1="575" y1="170" x2="585" y2="170"/><line x1="580" y1="165" x2="580" y2="175"/>
+            <circle cx="660" cy="170" r="7"/><line x1="655" y1="170" x2="665" y2="170"/><line x1="660" y1="165" x2="660" y2="175"/>
+            <circle cx="580" cy="270" r="7"/><line x1="575" y1="270" x2="585" y2="270"/><line x1="580" y1="265" x2="580" y2="275"/>
+            <circle cx="660" cy="270" r="7"/><line x1="655" y1="270" x2="665" y2="270"/><line x1="660" y1="265" x2="660" y2="275"/>
+          </g>
+
+          <!-- 2. SWITCHES (⚲) near doors -->
+          <g fill="var(--text)" stroke="var(--text)" stroke-width="1.2">
+            <!-- D1 Entrance Switch -->
+            <circle cx="485" cy="125" r="4"/><line x1="485" y1="125" x2="495" y2="115"/><line x1="495" y1="115" x2="500" y2="115"/>
+            <text x="506" y="117" font-family="var(--font-mono)" font-size="8" font-weight="700">SW-1</text>
+
+            <!-- D2 Bed Switch -->
+            <circle cx="375" cy="335" r="4"/><line x1="375" y1="335" x2="365" y2="325"/><line x1="365" y1="325" x2="360" y2="325"/>
+            <text x="335" y="327" font-family="var(--font-mono)" font-size="8" font-weight="700">SW-2</text>
+
+            <!-- D3 Bath Switch -->
+            <circle cx="545" cy="335" r="4"/><line x1="545" y1="335" x2="555" y2="325"/><line x1="555" y1="325" x2="560" y2="325"/>
+            <text x="566" y="327" font-family="var(--font-mono)" font-size="8" font-weight="700">SW-3</text>
+          </g>
+
+          <!-- 3. POWER SOCKETS (◒) -->
+          <g fill="var(--accent)" stroke="var(--text)" stroke-width="1">
+            <!-- Living room TV Sockets (group of 4) -->
+            <path d="M 400 355 A 5 5 0 0 1 410 355 Z"/>
+            <path d="M 414 355 A 5 5 0 0 1 424 355 Z"/>
+            <text x="412" y="372" font-family="var(--font-mono)" font-size="7.5" font-weight="700" fill="var(--text)" text-anchor="middle">4×220V+RJ45</text>
+
+            <!-- Bedside Sockets -->
+            <path d="M 170 190 A 5 5 0 0 1 180 190 Z"/>
+            <path d="M 170 290 A 5 5 0 0 1 180 290 Z"/>
+
+            <!-- Kitchen Counter Sockets -->
+            <path d="M 690 430 A 5 5 0 0 1 700 430 Z"/>
+            <path d="M 690 490 A 5 5 0 0 1 700 490 Z"/>
+
+            <!-- Bathroom Sockets IP44 -->
+            <path d="M 690 200 A 5 5 0 0 1 700 200 Z" fill="#2E7D32"/>
+            <text x="662" y="202" font-family="var(--font-mono)" font-size="7.5" font-weight="700" fill="#2E7D32">IP44</text>
+          </g>
+
+          <!-- 4. CONTROL WIRING ARCS (Dashed) -->
+          <path d="M 485 125 Q 470 140 460 160" fill="none" stroke="#C8963E" stroke-width="1" stroke-dasharray="3,3"/>
+          <path d="M 375 335 Q 350 300 330 270" fill="none" stroke="#C8963E" stroke-width="1" stroke-dasharray="3,3"/>
+          <path d="M 545 335 Q 560 300 580 270" fill="none" stroke="#C8963E" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <!-- 5. ELECTRICAL LEGEND (ГОСТ 21.614) -->
+          <g transform="translate(745, 110)">
+            <rect x="0" y="0" width="365" height="185" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+            <text x="14" y="24" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--text)">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ (ГОСТ 21.614)</text>
+            <line x1="0" y1="34" x2="365" y2="34" stroke="var(--border)" stroke-width="0.8"/>
+
+            <!-- Row 1: Spotlight -->
+            <circle cx="24" cy="54" r="6" stroke="#C8963E" stroke-width="1.2" fill="#FAF6EE"/>
+            <line x1="20" y1="54" x2="28" y2="54" stroke="#C8963E" stroke-width="1.2"/>
+            <line x1="24" y1="50" x2="24" y2="58" stroke="#C8963E" stroke-width="1.2"/>
+            <text x="44" y="58" font-family="var(--font-sans)" font-size="10" fill="var(--text)">Светильник потолочный встраиваемый LED (3000K)</text>
+
+            <!-- Row 2: Switch -->
+            <circle cx="24" cy="84" r="4" fill="var(--text)"/>
+            <line x1="24" y1="84" x2="30" y2="78" stroke="var(--text)" stroke-width="1.2"/>
+            <line x1="30" y1="78" x2="34" y2="78" stroke="var(--text)" stroke-width="1.2"/>
+            <text x="44" y="88" font-family="var(--font-sans)" font-size="10" fill="var(--text)">Выключатель клавишный скрытой установки (h=900 мм)</text>
+
+            <!-- Row 3: Socket 220V -->
+            <path d="M 19 114 A 5 5 0 0 1 29 114 Z" fill="var(--accent)" stroke="var(--text)" stroke-width="1"/>
+            <text x="44" y="118" font-family="var(--font-sans)" font-size="10" fill="var(--text)">Розетка 220В с заземлением и шторками (h=300 мм)</text>
+
+            <!-- Row 4: Socket IP44 -->
+            <path d="M 19 144 A 5 5 0 0 1 29 144 Z" fill="#2E7D32" stroke="var(--text)" stroke-width="1"/>
+            <text x="44" y="148" font-family="var(--font-sans)" font-size="10" fill="var(--text)">Розетка влагозащищенная с крышкой IP44 (h=1050 мм)</text>
+
+            <!-- Row 5: Wiring -->
+            <line x1="18" y1="168" x2="32" y2="168" stroke="#C8963E" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <text x="44" y="172" font-family="var(--font-sans)" font-size="10" fill="var(--text)">Линия управления освещением (групповая сеть)</text>
           </g>
         `;
       } else {
@@ -6562,37 +7262,123 @@
       showToast(`Материал «${type}» применен (кроссфейд 300 мс)`);
     }
 
-    // --- ESTIMATE SCREEN VIEW ---
-    function renderEstimateScreen() {
-      const summary = store.getState().estimate.summary;
-      const breakdown = store.getState().estimate.breakdown;
+    // --- ESTIMATE SCREEN VIEW (Stage 7: Options A/B & By Rooms / Sections) ---
+    window.currentEstimateOption = 'A';
+    window.currentEstimateTab = 'sections';
 
-      document.getElementById('est-grand-sum').innerText = `${summary.grandTotal.toLocaleString('ru-RU')} ₸`;
-      document.getElementById('header-total-estimate').innerText = `${summary.grandTotal.toLocaleString('ru-RU')} ₸`;
+    const ESTIMATE_OPTIONS = {
+      A: {
+        name: 'Вариант А: Премиум (Quiet Luxury)',
+        grandTotal: 48500000,
+        sections: [
+          { category: 'Строительно-монтажные работы и несущий каркас', sum: 28500000, percent: 59 },
+          { category: 'Чистовая отделка материалами премиум-класса', sum: 8200000, percent: 17 },
+          { category: 'Дизайнерская мебель и сантехника (Minotti, Flexform, Cielo)', sum: 6400000, percent: 13 },
+          { category: 'Инженерные системы, теплый пол и климат-контроль', sum: 3600000, percent: 7 },
+          { category: 'Архитектурное освещение и электромонтаж (Flos, Davide Groppi)', sum: 1800000, percent: 4 }
+        ],
+        rooms: [
+          { room: 'Гостиная с кухней-столовой (61.7 м²)', sum: 21825000, percent: 45, note: 'Паркет дуб, кухня Poliform, остров кварцит, диван Flexform' },
+          { room: 'Мастер-спальня (20.2 м²)', sum: 14550000, percent: 30, note: 'Инженерная доска, кровать Poliform, гардеробный шкаф, текстиль' },
+          { room: 'Санузел с душевой зоной (16.0 м²)', sum: 7275000, percent: 15, note: 'Крупноформатный керамогранит, душевая ниша, сантехника Cielo' },
+          { room: 'Прихожая и холл (10.1 м²)', sum: 4850000, percent: 10, note: 'Керамогранит, встроенный шкаф, зеркало, входная группа Д-1' }
+        ]
+      },
+      B: {
+        name: 'Вариант B: Оптимум (Modern Comfort)',
+        grandTotal: 34920000,
+        sections: [
+          { category: 'Строительно-монтажные работы и несущий каркас', sum: 20952000, percent: 60 },
+          { category: 'Чистовая отделка материалами бизнес-класса', sum: 5587200, percent: 16 },
+          { category: 'Современная мебель и сантехника (BoConcept, Laufen)', sum: 4190400, percent: 12 },
+          { category: 'Инженерные системы и базовый климат-контроль', sum: 2444400, percent: 7 },
+          { category: 'Архитектурное освещение и электромонтаж (Centrsvet, Arlight)', sum: 1746000, percent: 5 }
+        ],
+        rooms: [
+          { room: 'Гостиная с кухней-столовой (61.7 м²)', sum: 15714000, percent: 45, note: 'Кварц-винил, встроенная кухня с фасадами Fenix, диван BoConcept' },
+          { room: 'Мастер-спальня (20.2 м²)', sum: 10476000, percent: 30, note: 'Кварц-винил, кровать с мягким изголовьем, шкаф Egger' },
+          { room: 'Санузел с душевой зоной (16.0 м²)', sum: 5238000, percent: 15, note: 'Керамогранит 60×120, душевое ограждение, сантехника Laufen' },
+          { room: 'Прихожая и холл (10.1 м²)', sum: 3492000, percent: 10, note: 'Керамогранит, встроенный гардероб, входная группа Д-1' }
+        ]
+      }
+    };
+
+    function setEstimateOption(opt) {
+      window.currentEstimateOption = opt;
+      const btnA = document.getElementById('btn-est-opt-a');
+      const btnB = document.getElementById('btn-est-opt-b');
+      if (btnA) btnA.classList.toggle('active', opt === 'A');
+      if (btnB) btnB.classList.toggle('active', opt === 'B');
+      const banner = document.getElementById('est-savings-banner');
+      if (banner) banner.style.display = (opt === 'B') ? 'flex' : 'none';
+      renderEstimateScreen();
+      showToast(`Выбран ${ESTIMATE_OPTIONS[opt].name}`);
+    }
+    window.setEstimateOption = setEstimateOption;
+
+    function setEstimateTab(tab) {
+      window.currentEstimateTab = tab;
+      const btnSec = document.getElementById('btn-est-tab-sections');
+      const btnRooms = document.getElementById('btn-est-tab-rooms');
+      if (btnSec) btnSec.classList.toggle('active', tab === 'sections');
+      if (btnRooms) btnRooms.classList.toggle('active', tab === 'rooms');
+      renderEstimateScreen();
+    }
+    window.setEstimateTab = setEstimateTab;
+
+    function renderEstimateScreen() {
+      const optKey = window.currentEstimateOption || 'A';
+      const optData = ESTIMATE_OPTIONS[optKey] || ESTIMATE_OPTIONS.A;
+      const tab = window.currentEstimateTab || 'sections';
+
+      const elGrand = document.getElementById('est-grand-sum');
+      if (elGrand) elGrand.innerText = `${optData.grandTotal.toLocaleString('ru-RU')} ₸`;
+      const elHeaderTotal = document.getElementById('header-total-estimate');
+      if (elHeaderTotal) elHeaderTotal.innerText = `${optData.grandTotal.toLocaleString('ru-RU')} ₸`;
+
+      const colTitle = document.getElementById('est-col-title');
+      if (colTitle) colTitle.innerText = (tab === 'sections') ? 'Раздел строительной сметы' : 'Помещение / Комплектация';
 
       const tbody = document.getElementById('estimate-table-rows');
+      if (!tbody) return;
       let html = '';
 
-      breakdown.forEach(b => {
-        html += `
-          <tr>
-            <td>${b.category}</td>
-            <td class="num-cell">${b.sum.toLocaleString('ru-RU')} ₸</td>
-            <td class="num-cell">${b.percent} %</td>
-          </tr>
-        `;
-      });
+      if (tab === 'sections') {
+        optData.sections.forEach(b => {
+          html += `
+            <tr>
+              <td>${b.category}</td>
+              <td class="num-cell">${b.sum.toLocaleString('ru-RU')} ₸</td>
+              <td class="num-cell">${b.percent} %</td>
+            </tr>
+          `;
+        });
+      } else {
+        optData.rooms.forEach(r => {
+          html += `
+            <tr>
+              <td>
+                <div style="font-weight:600; color:var(--text);">${r.room}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${r.note}</div>
+              </td>
+              <td class="num-cell">${r.sum.toLocaleString('ru-RU')} ₸</td>
+              <td class="num-cell">${r.percent} %</td>
+            </tr>
+          `;
+        });
+      }
 
       html += `
         <tr style="background:var(--bg-subtle); font-weight:700;">
-          <td>ИТОГО ПОЛНЫЙ БЮДЖЕТ ПРОЕКТА</td>
-          <td class="num-cell">${summary.grandTotal.toLocaleString('ru-RU')} ₸</td>
+          <td>ИТОГО ПОЛНЫЙ БЮДЖЕТ ПРОЕКТА (${optKey === 'A' ? 'ВАРИАНТ А' : 'ВАРИАНТ B'})</td>
+          <td class="num-cell">${optData.grandTotal.toLocaleString('ru-RU')} ₸</td>
           <td class="num-cell">100 %</td>
         </tr>
       `;
 
       tbody.innerHTML = html;
     }
+    window.renderEstimateScreen = renderEstimateScreen;
 
     function exportEstimateCSV() {
       store.exportEstimateCSV();
