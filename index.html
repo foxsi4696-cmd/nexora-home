@@ -463,17 +463,6 @@
       margin-bottom: 12px;
     }
 
-    .item-preview-frame {
-      width: 54px;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
     .item-preview-frame img {
       width: 100%;
       height: 100%;
@@ -1078,6 +1067,35 @@
     .toast-pill.show {
       opacity: 1;
     }
+
+    /* 3D Thumbnails Skeleton & Frame */
+    .skeleton-thumb {
+      background: linear-gradient(90deg, #EAE2D3 25%, #F4ECE0 50%, #EAE2D3 75%) !important;
+      background-size: 200% 100% !important;
+      animation: skeletonThumbPulse 1.4s infinite ease-in-out !important;
+    }
+    @keyframes skeletonThumbPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .item-preview-frame {
+      width: 72px;
+      height: 54px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .item-preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -1413,7 +1431,7 @@
         <div class="inspect-card">
           <div class="inspect-card-hero">
             <div class="item-preview-frame">
-              <img id="inspect-obj-img" src="assets/furniture/sofa_flexform.svg" alt="" onerror="this.onerror=null; this.src='assets/furniture/sofa_flexform.svg';">
+              <img id="inspect-obj-img" src="assets/thumbs/furn_sofa_flexform.jpg" alt="Preview" onerror="handleThumbError(this, 'furn_sofa_flexform')">
             </div>
             <div class="item-hero-titles">
               <div class="obj-title-text" id="inspect-obj-name">Диван Flexform Groundpiece</div>
@@ -1467,6 +1485,29 @@
             </button>
           </div>
 
+          <!-- TV Screen Media Customization (OLED 16:9) -->
+          <div class="inspect-tv-media-row" id="inspect-tv-media-wrap" style="display:none; margin-top:10px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border); flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:11px; font-weight:600; color:var(--text);">Изображение ТВ</span>
+              <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">16:9 OLED</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div style="width:68px; height:38px; border-radius:3px; overflow:hidden; border:1px solid var(--border); background:#000; flex-shrink:0;">
+                <img id="tv-screen-preview-thumb" src="assets/tv/screen.jpg" style="width:100%; height:100%; object-fit:contain;" alt="TV Preview">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:4px; flex:1;">
+                <button class="btn-inspect-act" style="width:100%; justify-content:center; padding:4px 6px;" onclick="document.getElementById('tv-image-file-input').click()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>Изменить фото</span>
+                </button>
+                <button class="btn-inspect-act" style="width:100%; justify-content:center; font-size:10px; padding:2px 4px; color:var(--text-muted);" onclick="resetTvScreenImage()">
+                  <span>По умолчанию</span>
+                </button>
+              </div>
+            </div>
+            <input type="file" id="tv-image-file-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleTvImageUpload(event)">
+          </div>
+
           <!-- Linear SVG 1.5px Action Buttons -->
           <div class="inspect-actions-row">
             <button class="btn-inspect-act" onclick="rotateSelectedObject()" title="Повернуть на 45°">
@@ -1518,6 +1559,7 @@
     }
 
     const store = window.NexoraStore;
+    window.store = store; // expose for make-thumbs.js CDP access
     let activeCatalogFilter = 'all';
     let currentCadSheetKey = 'floor';
     let selectedFurnitureId = 'furn_sofa_flexform';
@@ -1769,6 +1811,7 @@
     window.camera = camera;
     window.pbrSets = pbrSets;
     window.sharedMats = sharedMats;
+    // furnitureGroup exposed to window after creation below
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -1838,6 +1881,11 @@
     houseGroup.add(doorsGroup);
     houseGroup.add(furnitureGroup);
     scene.add(houseGroup);
+
+    // Expose groups to window for CDP tests and automation
+    window.furnitureGroup = furnitureGroup;
+    window.doorsGroup = doorsGroup;
+    window.houseGroup = houseGroup;
 
     let isCutaway = true;
 
@@ -2336,8 +2384,8 @@
           const marbleTop = createBox(item.w + 0.02, 0.025, item.d + 0.02, 0, credH + 0.0125, 0, sharedMats.marble);
           group.add(marbleTop);
 
-          // B&O Beovision OLED TV 77"
-          const tvW = 1.72, tvH = 0.98;
+          // B&O Beovision OLED TV 77" (16:9 ratio)
+          const tvW = 1.74, tvH = 0.98;
           const tvStand = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 12), sharedMats.blackTrim);
           tvStand.position.set(0, credH + 0.175, 0);
           group.add(tvStand);
@@ -2346,18 +2394,21 @@
           group.add(tvFrame);
 
           const screenMat = new THREE.MeshStandardMaterial({
-            map: pbrSets.plaster.color,
+            map: isItemOn ? (window.tvTexture || null) : null,
+            emissiveMap: isItemOn ? (window.tvTexture || null) : null,
             color: isItemOn ? new THREE.Color(0xFFFFFF) : new THREE.Color(0x141414),
-            emissive: isItemOn ? new THREE.Color(0xFFE8D6) : new THREE.Color(0x000000),
-            emissiveIntensity: isItemOn ? 0.95 : 0.0,
-            roughness: 0.2
+            emissive: isItemOn ? new THREE.Color(0xFFFFFF) : new THREE.Color(0x000000),
+            emissiveIntensity: isItemOn ? 0.90 : 0.0,
+            roughness: 0.15,
+            toneMapped: !isItemOn
           });
           const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(tvW, tvH), screenMat);
           screenMesh.position.set(0, credH + 0.35 + tvH/2, 0.025);
           group.add(screenMesh);
 
-          // Warm Ambient Screen Light
-          const tvLight = new THREE.PointLight(0xFFDFBA, isItemOn ? 1.6 : 0.0, 5.0);
+          // Warm Ambient Screen Light with dynamic color
+          const lightCol = window.tvAverageColor || new THREE.Color(0xFFE8D6);
+          const tvLight = new THREE.PointLight(lightCol, isItemOn ? 1.6 : 0.0, 5.0);
           tvLight.position.set(0, credH + 0.35 + tvH/2, 0.6);
           group.add(tvLight);
 
@@ -3093,13 +3144,15 @@
         if (activeCatalogFilter !== 'all' && item.category !== activeCatalogFilter) return;
         if (searchQuery && !item.name.toLowerCase().includes(searchQuery.toLowerCase()) && !item.brand.toLowerCase().includes(searchQuery.toLowerCase())) return;
 
-        const imgSrc = item.image || `assets/furniture/${item.id}.svg`;
+        const imgSrc = item.image || `assets/thumbs/${item.id}.jpg`;
 
         html += `
           <div class="catalog-product-card">
             <div class="product-card-visual-wrap">
               <span class="product-brand-tag">${item.brand}</span>
-              <img src="${imgSrc}" alt="" class="product-card-img" onerror="this.onerror=null; this.src='assets/furniture/${item.id}.svg';">
+              <img src="${imgSrc}" alt="" class="product-card-img skeleton-thumb"
+                   onload="this.classList.remove('skeleton-thumb')"
+                   onerror="handleThumbError(this, '${item.id}')">
             </div>
             <div class="product-card-content">
               <div>
@@ -3373,8 +3426,7 @@
     window.deselectFurnitureObject = deselectFurnitureObject;
 
     // --- STAGE 4: INTERACTIVE OBJECTS ON/OFF ENGINE ---
-    function toggleActiveInteractiveObject(targetId) {
-      const id = targetId || selectedFurnitureId;
+    function toggleActiveInteractiveObject(targetId) {      const id = targetId || selectedFurnitureId;
       const it = store.getFurnitureById(id);
       if (!it) return;
 
@@ -3401,13 +3453,34 @@
       // 1. TV OLED Screen & Light
       if (grp.userData.screenMesh) {
         const sm = grp.userData.screenMesh.material;
-        sm.color = isOn ? new THREE.Color(0xFFFFFF) : new THREE.Color(0x141414);
-        sm.emissive = isOn ? new THREE.Color(0xFFE8D6) : new THREE.Color(0x000000);
-        sm.emissiveIntensity = isOn ? 0.95 : 0.0;
+        if (isOn) {
+          sm.map = window.tvTexture || null;
+          sm.emissiveMap = window.tvTexture || null;
+          sm.emissive = new THREE.Color(0xFFFFFF);
+          sm.color = new THREE.Color(0xFFFFFF);
+          sm.toneMapped = false;
+          sm.needsUpdate = true;
+          new TWEEN.Tween(sm)
+            .to({ emissiveIntensity: 0.90 }, 350)
+            .start();
+        } else {
+          new TWEEN.Tween(sm)
+            .to({ emissiveIntensity: 0.0 }, 300)
+            .onComplete(() => {
+              sm.map = null;
+              sm.emissiveMap = null;
+              sm.color = new THREE.Color(0x141414);
+              sm.roughness = 0.15;
+              sm.toneMapped = true;
+              sm.needsUpdate = true;
+            })
+            .start();
+        }
       }
       if (grp.userData.tvLight) {
+        if (isOn && window.tvAverageColor) grp.userData.tvLight.color = window.tvAverageColor;
         new TWEEN.Tween(grp.userData.tvLight)
-          .to({ intensity: isOn ? 1.6 : 0.0 }, 400)
+          .to({ intensity: isOn ? 1.6 : 0.0 }, 350)
           .start();
       }
 
@@ -3631,10 +3704,19 @@
         roomEl.innerText = roomObj ? roomObj.name : 'Гостиная-кухня';
       }
 
-      // Image Preview
+      // Image Preview — use 3D-rendered thumbnail from assets/thumbs/
       const img = document.getElementById('inspect-obj-img');
-      img.src = item.image || `assets/furniture/${item.meshType}.svg`;
-      img.onerror = () => { img.src = 'assets/furniture/sofa_flexform.svg'; };
+      const thumbSrc = `assets/thumbs/${item.id}.jpg`;
+      img.classList.add('skeleton-thumb');
+      img.onload = () => img.classList.remove('skeleton-thumb');
+      img.onerror = () => handleThumbError(img, item.id);
+      img.src = thumbSrc;
+
+      // TV media row visibility
+      const tvMediaWrap = document.getElementById('inspect-tv-media-wrap');
+      if (tvMediaWrap) {
+        tvMediaWrap.style.display = item.meshType === 'media_credenza' ? 'flex' : 'none';
+      }
 
       // Interactive Toggle Switch Widget
       const interactiveWrap = document.getElementById('inspect-interactive-wrap');
@@ -3727,6 +3809,7 @@
     }
     window.switchNavScreen = switchNavScreen;
     window.applyMaterialToHouse = applyMaterialToHouse;
+    window.toggleActiveInteractiveObject = toggleActiveInteractiveObject;
 
     function setHouseViewMode(mode) {
       isCutaway = (mode === 'cutaway');
@@ -3774,6 +3857,260 @@
       renderer.render(scene, camera);
     }
 
+    // ================================================================
+    // TV SCREEN TEXTURE ENGINE (assets/tv/screen.jpg → CanvasTexture)
+    // ================================================================
+    window.tvTexture = null;
+    window.tvAverageColor = new THREE.Color(0xFFDFBA);
+
+    function buildTvCanvasTexture(imageSrc) {
+      return new Promise((resolve) => {
+        const W = 1920, H = 1080;
+        const cvs = document.createElement('canvas');
+        cvs.width = W; cvs.height = H;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          // Contain image, centered
+          const scale = Math.min(W / img.width, H / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          const dx = (W - dw) / 2;
+          const dy = (H - dh) / 2;
+          ctx.drawImage(img, dx, dy, dw, dh);
+
+          // Extract average color (sample 16x16 grid)
+          let r = 0, g = 0, b = 0, n = 0;
+          const step = Math.max(1, Math.floor(W / 16));
+          const d = ctx.getImageData(0, 0, W, H).data;
+          for (let y = 0; y < H; y += step) {
+            for (let x = 0; x < W; x += step) {
+              const i = (y * W + x) * 4;
+              r += d[i]; g += d[i+1]; b += d[i+2];
+              n++;
+            }
+          }
+          // Blend with warm white 50/50
+          const ar = Math.floor(r/n * 0.5 + 255 * 0.5);
+          const ag = Math.floor(g/n * 0.5 + 232 * 0.5);
+          const ab = Math.floor(b/n * 0.5 + 214 * 0.5);
+          window.tvAverageColor = new THREE.Color(ar/255, ag/255, ab/255);
+
+          const tex = new THREE.CanvasTexture(cvs);
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          tex.generateMipmaps = true;
+          resolve(tex);
+        };
+        img.onerror = () => {
+          // Black screen fallback
+          const tex = new THREE.CanvasTexture(cvs);
+          tex.encoding = THREE.sRGBEncoding;
+          resolve(tex);
+        };
+        img.src = imageSrc;
+      });
+    }
+
+    async function initTvTexture(imageSrc) {
+      if (window.tvTexture) {
+        window.tvTexture.dispose();
+        window.tvTexture = null;
+      }
+      window.tvTexture = await buildTvCanvasTexture(imageSrc || 'assets/tv/screen.jpg');
+      // Update all currently-ON TV screens
+      furnitureGroup.children.forEach(grp => {
+        const it = grp.userData.item;
+        if (it && it.meshType === 'media_credenza' && grp.userData.screenMesh) {
+          const isOn = getInteractiveState(it.id, it);
+          if (isOn) applyInteractiveVisualState(grp, true, it);
+        }
+      });
+    }
+
+    function handleTvImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        // Resize to max 1920 on long side
+        const imgEl = new Image();
+        imgEl.onload = async () => {
+          const maxSide = 1920;
+          let w = imgEl.naturalWidth, h = imgEl.naturalHeight;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const oc = document.createElement('canvas');
+          oc.width = w; oc.height = h;
+          oc.getContext('2d').drawImage(imgEl, 0, 0, w, h);
+          const dataUrl = oc.toDataURL('image/jpeg', 0.88);
+          // Store in IndexedDB
+          await saveTvImageToIDB(selectedFurnitureId || 'furn_tv_media', dataUrl);
+          // Update preview
+          const prev = document.getElementById('tv-screen-preview-thumb');
+          if (prev) prev.src = dataUrl;
+          // Build texture from dataURL
+          await initTvTexture(dataUrl);
+          showToast('Изображение ТВ обновлено');
+        };
+        imgEl.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetTvScreenImage() {
+      saveTvImageToIDB(selectedFurnitureId || 'furn_tv_media', null);
+      const prev = document.getElementById('tv-screen-preview-thumb');
+      if (prev) prev.src = 'assets/tv/screen.jpg';
+      initTvTexture('assets/tv/screen.jpg');
+      showToast('Изображение ТВ сброшено на дефолт');
+    }
+
+    // IndexedDB for TV screen images
+    let tvIDB = null;
+    function openTvIDB() {
+      return new Promise((resolve, reject) => {
+        if (tvIDB) return resolve(tvIDB);
+        const req = indexedDB.open('NexoraTV', 1);
+        req.onupgradeneeded = (e) => { e.target.result.createObjectStore('screens'); };
+        req.onsuccess = (e) => { tvIDB = e.target.result; resolve(tvIDB); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveTvImageToIDB(id, dataUrl) {
+      const db = await openTvIDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction('screens', 'readwrite');
+        if (dataUrl === null) tx.objectStore('screens').delete(id);
+        else tx.objectStore('screens').put(dataUrl, id);
+        tx.oncomplete = resolve;
+      });
+    }
+    async function loadTvImageFromIDB(id) {
+      const db = await openTvIDB();
+      return new Promise((resolve) => {
+        const req = db.transaction('screens', 'readonly').objectStore('screens').get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    // ================================================================
+    // 3D THUMBNAIL RENDERER — window.renderItemThumbnail(id) → Promise<dataURL>
+    // Creates an isolated offscreen scene with only this item rendered
+    // at 640×480, isometric angle, ivory background.
+    // ================================================================
+    const thumbCache = new Map();
+
+    async function renderItemThumbnail(id) {
+      if (thumbCache.has(id)) return thumbCache.get(id);
+
+      const allItems = [...store.getState().furnitureItems, ...store.getState().catalog];
+      const item = allItems.find(i => i.id === id);
+      if (!item) throw new Error('Item not found: ' + id);
+
+      const W = 640, H = 480;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = W; offCanvas.height = H;
+
+      const offRenderer = new THREE.WebGLRenderer({
+        canvas: offCanvas, antialias: true, alpha: false,
+        powerPreference: 'high-performance', preserveDrawingBuffer: true
+      });
+      offRenderer.setSize(W, H);
+      offRenderer.setPixelRatio(1);
+      offRenderer.shadowMap.enabled = false;
+      offRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      offRenderer.toneMappingExposure = 0.88;
+      offRenderer.outputEncoding = THREE.sRGBEncoding;
+
+      const offScene = new THREE.Scene();
+      offScene.background = new THREE.Color(0xEAE2D3); // ivory
+
+      // Reuse environment map if available
+      if (scene.environment) offScene.environment = scene.environment;
+
+      // Lights
+      const ambL = new THREE.AmbientLight(0xFFF5E0, 1.4);
+      offScene.add(ambL);
+      const dirL = new THREE.DirectionalLight(0xFFEDD8, 2.0);
+      dirL.position.set(3, 5, 4);
+      offScene.add(dirL);
+      const fillL = new THREE.DirectionalLight(0xD6E8FF, 0.5);
+      fillL.position.set(-3, 3, -2);
+      offScene.add(fillL);
+
+      // Build mesh
+      const mesh = buildFurnitureMesh(item);
+      mesh.position.set(0, 0, 0);
+      mesh.rotation.y = 0;
+      offScene.add(mesh);
+
+      // Floor contact shadow (thin disk)
+      const shadowDisk = new THREE.Mesh(
+        new THREE.CircleGeometry(Math.max(item.w, item.d) * 0.55, 64),
+        new THREE.MeshBasicMaterial({ color: 0xD4C8B4, transparent: true, opacity: 0.55, depthWrite: false })
+      );
+      shadowDisk.rotation.x = -Math.PI / 2;
+      shadowDisk.position.y = 0.002;
+      offScene.add(shadowDisk);
+
+      // Camera — isometric angle, fit bounding box
+      const bbox = new THREE.Box3().setFromObject(mesh);
+      const bSize = bbox.getSize(new THREE.Vector3());
+      const bCenter = bbox.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(bSize.x, bSize.y, bSize.z) || 1.5;
+
+      const offCam = new THREE.PerspectiveCamera(28, W / H, 0.01, 1000);
+      const dist = maxDim * 2.6;
+      offCam.position.set(bCenter.x + dist * 0.7, bCenter.y + dist * 0.65, bCenter.z + dist * 0.7);
+      offCam.lookAt(bCenter);
+
+      // Wait one frame for materials to settle
+      await new Promise(r => setTimeout(r, 50));
+
+      offRenderer.render(offScene, offCam);
+
+      const dataUrl = offCanvas.toDataURL('image/jpeg', 0.88);
+      thumbCache.set(id, dataUrl);
+
+      // Cleanup offscreen renderer (keep scene materials — they're shared)
+      offRenderer.dispose();
+      offScene.remove(mesh);
+      offScene.remove(ambL);
+      offScene.remove(dirL);
+      offScene.remove(fillL);
+      offScene.remove(shadowDisk);
+
+      return dataUrl;
+    }
+    window.renderItemThumbnail = renderItemThumbnail;
+
+    // ================================================================
+    // THUMBNAIL FALLBACK — handleThumbError(img, id)
+    // If static .jpg missing, render on-the-fly via renderItemThumbnail
+    // ================================================================
+    function handleThumbError(imgEl, id) {
+      imgEl.onerror = null;
+      imgEl.classList.add('skeleton-thumb');
+      renderItemThumbnail(id).then(dataUrl => {
+        imgEl.src = dataUrl;
+        imgEl.classList.remove('skeleton-thumb');
+      }).catch(() => {
+        imgEl.src = 'assets/thumbs/placeholder.jpg';
+        imgEl.classList.remove('skeleton-thumb');
+        console.warn('[THUMB] Failed to generate thumbnail for', id);
+      });
+    }
+    window.handleThumbError = handleThumbError;
+
     // --- SYNCHRONOUS INITIALIZATION ---
     store.init();
     buildArchitecture();
@@ -3797,6 +4134,15 @@
         applyInteractiveVisualState(grp, getInteractiveState(it.id, it), it);
       }
     });
+
+    // Load TV texture (from IndexedDB, or fall back to default)
+    window.tvTextureReady = false;
+    (async () => {
+      const tvId = 'furn_tv_media';
+      const stored = await loadTvImageFromIDB(tvId);
+      await initTvTexture(stored || 'assets/tv/screen.jpg');
+      window.tvTextureReady = true;
+    })();
 
     // Handle URL Parameter (?screen=...)
     const params = new URLSearchParams(window.location.search);

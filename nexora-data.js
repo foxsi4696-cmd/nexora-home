@@ -890,7 +890,7 @@
     "color": "var(--col-ivory)",
     "materials": "Ткань букле слоновая кость, массив термо-дуба",
     "dims": "2800 × 1100 × 750 мм",
-    "image": "assets/furniture/sofa_flexform.svg"
+    "image": "assets/thumbs/sofa_flexform.jpg"
   },
   {
     "id": "armchair_minotti",
@@ -905,7 +905,7 @@
     "color": "var(--col-ivory)",
     "materials": "Ткань букле, массив дуба, латунь",
     "dims": "950 × 900 × 780 мм",
-    "image": "assets/furniture/armchair_minotti.svg"
+    "image": "assets/thumbs/armchair_minotti.jpg"
   },
   {
     "id": "armchair_poltrona",
@@ -920,7 +920,7 @@
     "color": "var(--col-leather)",
     "materials": "Натуральная зернистая кожа Pelle Frau, сталь",
     "dims": "880 × 860 × 780 мм",
-    "image": "assets/furniture/armchair_poltrona.svg"
+    "image": "assets/thumbs/armchair_poltrona.jpg"
   },
   {
     "id": "coffee_table",
@@ -935,7 +935,7 @@
     "color": "var(--col-marble)",
     "materials": "Мрамор Calacatta Gold, матовая латунь",
     "dims": "1100 × 1100 × 380 мм",
-    "image": "assets/furniture/coffee_table.svg"
+    "image": "assets/thumbs/coffee_table.jpg"
   },
   {
     "id": "dining_table",
@@ -950,7 +950,7 @@
     "color": "var(--col-oak)",
     "materials": "Массив натурального дуба, фацетированная кромка",
     "dims": "2200 × 1050 × 760 мм",
-    "image": "assets/furniture/dining_table.svg"
+    "image": "assets/thumbs/dining_table.jpg"
   },
   {
     "id": "chairs_group",
@@ -965,7 +965,7 @@
     "color": "var(--col-ivory)",
     "materials": "Массив ясеня, натуральный бумажный корд",
     "dims": "Комплект из 4 стульев",
-    "image": "assets/furniture/chairs_group.svg"
+    "image": "assets/thumbs/chairs_group.jpg"
   },
   {
     "id": "kitchen_island",
@@ -980,7 +980,7 @@
     "color": "var(--col-graphite)",
     "materials": "Шлифованный травертин, матовый графитовый лак, дуб",
     "dims": "3200 × 1100 × 920 мм",
-    "image": "assets/furniture/kitchen_island.svg"
+    "image": "assets/thumbs/kitchen_island.jpg"
   },
   {
     "id": "kitchen_fridge",
@@ -995,7 +995,7 @@
     "color": "var(--col-graphite)",
     "materials": "Анодированный алюминий, шпон дуба, скрытая фурнитура",
     "dims": "1200 × 650 × 2400 мм",
-    "image": "assets/furniture/kitchen_fridge.svg"
+    "image": "assets/thumbs/kitchen_fridge.jpg"
   },
   {
     "id": "kitchen_cooktop_hood",
@@ -1010,7 +1010,7 @@
     "color": "var(--col-graphite)",
     "materials": "Стеклокерамика Schott Ceran, нержавеющая сталь",
     "dims": "850 × 520 × 80 мм",
-    "image": "assets/furniture/kitchen_cooktop_hood.svg"
+    "image": "assets/thumbs/kitchen_cooktop_hood.jpg"
   },
   {
     "id": "kitchen_sink",
@@ -1025,7 +1025,7 @@
     "color": "var(--col-steel)",
     "materials": "Композитный гранит Silgranit, хром",
     "dims": "700 × 450 × 350 мм",
-    "image": "assets/furniture/kitchen_sink.svg"
+    "image": "assets/thumbs/kitchen_sink.jpg"
   },
   {
     "id": "living_plants",
@@ -1040,7 +1040,7 @@
     "color": "var(--col-concrete)",
     "materials": "Керамическое кашпо, натуральный ствол, стабилизированная листва",
     "dims": "650 × 650 × 1850 мм",
-    "image": "assets/furniture/living_plants.svg"
+    "image": "assets/thumbs/living_plants.jpg"
   },
   {
     "id": "tv_media",
@@ -1055,7 +1055,7 @@
     "color": "var(--col-graphite)",
     "materials": "Шпон термо-дуба, OLED панель 77\", акустический гриль Kvadrat",
     "dims": "2600 × 480 × 1350 мм",
-    "image": "assets/furniture/tv_media.svg"
+    "image": "assets/thumbs/tv_media.jpg"
   },
   {
     "id": "floor_lamp",
@@ -1070,7 +1070,7 @@
     "color": "var(--col-oak)",
     "materials": "Каррарский мрамор, шлифованная матовая латунь",
     "dims": "380 × 380 × 1550 мм",
-    "image": "assets/furniture/floor_lamp.svg"
+    "image": "assets/thumbs/floor_lamp.jpg"
   },
   {
     "id": "bed_minotti",
@@ -1085,7 +1085,7 @@
     "color": "var(--col-ivory)",
     "materials": "Текстильная обивка слоновая кость, массив термо-дуба",
     "dims": "2100 × 2300 × 1100 мм",
-    "image": "assets/furniture/bed_minotti.svg"
+    "image": "assets/thumbs/bed_minotti.jpg"
   },
   {
     "id": "nightstand_left",
@@ -1100,7 +1100,7 @@
     "color": "var(--col-walnut)",
     "materials": "Массив ореха, кожаная отделка ящика",
     "dims": "600 × 450 × 450 мм",
-    "image": "assets/furniture/nightstand_left.svg"
+    "image": "assets/thumbs/nightstand_left.jpg"
   },
   {
     "id": "nightstand_right",
@@ -1115,7 +1115,7 @@
     "color": "var(--col-walnut)",
     "materials": "Массив ореха, кожаная отделка ящика",
     "dims": "600 × 450 × 450 мм",
-    "image": "assets/furniture/nightstand_right.svg"
+    "image": "assets/thumbs/nightstand_right.jpg"
   },
   {
     "id": "wardrobe_molteni",
@@ -1130,7 +1130,7 @@
     "color": "var(--col-walnut)",
     "materials": "Шпон термо-ясеня, алюминиевый анодированный профиль",
     "dims": "3200 × 650 × 2700 мм",
-    "image": "assets/furniture/wardrobe_molteni.svg"
+    "image": "assets/thumbs/wardrobe_molteni.jpg"
   },
   {
     "id": "bedroom_dresser",
@@ -1145,7 +1145,7 @@
     "color": "var(--col-walnut)",
     "materials": "Шпон термо-ясеня, алюминиевые ручки",
     "dims": "1600 × 500 × 850 мм",
-    "image": "assets/furniture/bedroom_dresser.svg"
+    "image": "assets/thumbs/bedroom_dresser.jpg"
   },
   {
     "id": "bedroom_carpet",
@@ -1160,7 +1160,7 @@
     "color": "var(--col-ivory)",
     "materials": "Натуральная шерсть ручного плетения",
     "dims": "2800 × 3200 × 20 мм",
-    "image": "assets/furniture/bedroom_carpet.svg"
+    "image": "assets/thumbs/bedroom_carpet.jpg"
   },
   {
     "id": "bedroom_lamp",
@@ -1175,7 +1175,7 @@
     "color": "var(--col-brass)",
     "materials": "Сатинированная латунь, регулируемый диммер",
     "dims": "350 × 350 × 1450 мм",
-    "image": "assets/furniture/bedroom_lamp.svg"
+    "image": "assets/thumbs/bedroom_lamp.jpg"
   },
   {
     "id": "hall_wardrobe",
@@ -1190,7 +1190,7 @@
     "color": "var(--col-oak)",
     "materials": "Массив светлого дуба, скрытые ручки",
     "dims": "1400 × 600 × 2700 мм",
-    "image": "assets/furniture/hall_wardrobe.svg"
+    "image": "assets/thumbs/hall_wardrobe.jpg"
   },
   {
     "id": "hall_console",
@@ -1205,7 +1205,7 @@
     "color": "var(--col-walnut)",
     "materials": "Массив ореха каналетто, кожа primo fiore",
     "dims": "1600 × 450 × 850 мм",
-    "image": "assets/furniture/hall_console.svg"
+    "image": "assets/thumbs/hall_console.jpg"
   },
   {
     "id": "hall_mirror",
@@ -1220,7 +1220,7 @@
     "color": "var(--col-graphite)",
     "materials": "Осветленное зеркало, графитовый алюминиевый багет",
     "dims": "850 × 50 × 2200 мм",
-    "image": "assets/furniture/hall_mirror.svg"
+    "image": "assets/thumbs/hall_mirror.jpg"
   },
   {
     "id": "bath_suite",
@@ -1235,7 +1235,7 @@
     "color": "var(--col-ivory)",
     "materials": "Композит Cristalplant, матовый сатин",
     "dims": "1800 × 850 × 620 мм",
-    "image": "assets/furniture/bath_suite.svg"
+    "image": "assets/thumbs/bath_suite.jpg"
   },
   {
     "id": "bath_faucet",
@@ -1250,7 +1250,7 @@
     "color": "var(--col-steel)",
     "materials": "Сатинированная нержавеющая сталь AISI 316L",
     "dims": "220 × 300 × 950 мм",
-    "image": "assets/furniture/bath_faucet.svg"
+    "image": "assets/thumbs/bath_faucet.jpg"
   },
   {
     "id": "shower_suite",
@@ -1265,7 +1265,7 @@
     "color": "var(--col-graphite)",
     "materials": "Закаленное стекло 10 мм, сатинированная нержавеющая сталь",
     "dims": "1200 × 1200 × 2400 мм",
-    "image": "assets/furniture/shower_suite.svg"
+    "image": "assets/thumbs/shower_suite.jpg"
   },
   {
     "id": "bath_vanity",
@@ -1280,7 +1280,7 @@
     "color": "var(--col-concrete)",
     "materials": "Микроцемент, чаша Cristalplant, смеситель сталь",
     "dims": "1400 × 500 × 850 мм",
-    "image": "assets/furniture/bath_vanity.svg"
+    "image": "assets/thumbs/bath_vanity.jpg"
   },
   {
     "id": "bath_mirror",
@@ -1295,7 +1295,7 @@
     "color": "var(--col-ivory)",
     "materials": "Осветленное стекло, контурная теплая LED-лента 3000K",
     "dims": "1200 × 60 × 1000 мм",
-    "image": "assets/furniture/bath_mirror.svg"
+    "image": "assets/thumbs/bath_mirror.jpg"
   },
   {
     "id": "bath_toilet",
@@ -1310,7 +1310,7 @@
     "color": "var(--col-ivory)",
     "materials": "Керамика Cataglaze, скрытая инсталляция Tece",
     "dims": "380 × 540 × 420 мм",
-    "image": "assets/furniture/bath_toilet.svg"
+    "image": "assets/thumbs/bath_toilet.jpg"
   },
   {
     "id": "bath_towel_rail",
@@ -1325,7 +1325,7 @@
     "color": "var(--col-graphite)",
     "materials": "Трубчатая сталь, порошковый матовый графит",
     "dims": "500 × 120 × 1400 мм",
-    "image": "assets/furniture/bath_towel_rail.svg"
+    "image": "assets/thumbs/bath_towel_rail.jpg"
   }
 ];
 

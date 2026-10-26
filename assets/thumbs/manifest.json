@@ -1,0 +1,302 @@
+{
+  "furn_tv_media": {
+    "file": "assets/thumbs/furn_tv_media.jpg",
+    "sha1": "3f70ec979272f82454e81618635e8343051e3ee4",
+    "sourceModelVersion": 1
+  },
+  "furn_sofa_flexform": {
+    "file": "assets/thumbs/furn_sofa_flexform.jpg",
+    "sha1": "ae72584216c273b642e2441e13eada705911b3dd",
+    "sourceModelVersion": 1
+  },
+  "furn_coffee_table": {
+    "file": "assets/thumbs/furn_coffee_table.jpg",
+    "sha1": "cc353ff6173afc3d03d9506ce3f360c254b85d11",
+    "sourceModelVersion": 1
+  },
+  "furn_armchair_minotti": {
+    "file": "assets/thumbs/furn_armchair_minotti.jpg",
+    "sha1": "ac1dde67290b52b969dff428b36370a763f126f1",
+    "sourceModelVersion": 1
+  },
+  "furn_armchair_poltrona": {
+    "file": "assets/thumbs/furn_armchair_poltrona.jpg",
+    "sha1": "9dfb0b59424fe057f7285bfc9d4bbea049ea4ae4",
+    "sourceModelVersion": 1
+  },
+  "furn_floor_lamp": {
+    "file": "assets/thumbs/furn_floor_lamp.jpg",
+    "sha1": "dc99df08be9490ca45b542db4f9c369a7606adaa",
+    "sourceModelVersion": 1
+  },
+  "furn_dining_table": {
+    "file": "assets/thumbs/furn_dining_table.jpg",
+    "sha1": "3f0637624dd680753f3ba442eec478867fe9368d",
+    "sourceModelVersion": 1
+  },
+  "furn_chairs_group": {
+    "file": "assets/thumbs/furn_chairs_group.jpg",
+    "sha1": "dae5bcfb42c1c77f7a084a23cf8895a0128a1fc5",
+    "sourceModelVersion": 1
+  },
+  "furn_kitchen_island": {
+    "file": "assets/thumbs/furn_kitchen_island.jpg",
+    "sha1": "be1542fc04a089bfadb22511fccbe8a8cd094a73",
+    "sourceModelVersion": 1
+  },
+  "furn_kitchen_fridge": {
+    "file": "assets/thumbs/furn_kitchen_fridge.jpg",
+    "sha1": "80937cc51d9c1fbb90833cc57ef5956be92a4752",
+    "sourceModelVersion": 1
+  },
+  "furn_kitchen_cooktop_hood": {
+    "file": "assets/thumbs/furn_kitchen_cooktop_hood.jpg",
+    "sha1": "b04338bd567b200730246c37460aa141cd6d2bcf",
+    "sourceModelVersion": 1
+  },
+  "furn_kitchen_sink": {
+    "file": "assets/thumbs/furn_kitchen_sink.jpg",
+    "sha1": "9540e8e88b4f2c34cbb5707f98066a6ccdcc53ef",
+    "sourceModelVersion": 1
+  },
+  "furn_living_plants": {
+    "file": "assets/thumbs/furn_living_plants.jpg",
+    "sha1": "0793b505049f1adc50a46b421ff440e559e4dd1d",
+    "sourceModelVersion": 1
+  },
+  "furn_hall_wardrobe": {
+    "file": "assets/thumbs/furn_hall_wardrobe.jpg",
+    "sha1": "0055ad31db9005561c9f5d212814865441685432",
+    "sourceModelVersion": 1
+  },
+  "furn_hall_console": {
+    "file": "assets/thumbs/furn_hall_console.jpg",
+    "sha1": "3520b98d8765db210db7dcff9f803d4150debf77",
+    "sourceModelVersion": 1
+  },
+  "furn_hall_mirror": {
+    "file": "assets/thumbs/furn_hall_mirror.jpg",
+    "sha1": "4788974f5435b98858da6c662c2b9e9f5058ca37",
+    "sourceModelVersion": 1
+  },
+  "furn_bed_minotti": {
+    "file": "assets/thumbs/furn_bed_minotti.jpg",
+    "sha1": "34fe68d52ebba42385371f787860d5402bdea268",
+    "sourceModelVersion": 1
+  },
+  "furn_bedroom_carpet": {
+    "file": "assets/thumbs/furn_bedroom_carpet.jpg",
+    "sha1": "8a3b8b08068974423429ce641c841125c4ce21c6",
+    "sourceModelVersion": 1
+  },
+  "furn_nightstand_left": {
+    "file": "assets/thumbs/furn_nightstand_left.jpg",
+    "sha1": "3df1ba6ab81b07bb9296d4386b501175cb87806f",
+    "sourceModelVersion": 1
+  },
+  "furn_nightstand_right": {
+    "file": "assets/thumbs/furn_nightstand_right.jpg",
+    "sha1": "3df1ba6ab81b07bb9296d4386b501175cb87806f",
+    "sourceModelVersion": 1
+  },
+  "furn_wardrobe_molteni": {
+    "file": "assets/thumbs/furn_wardrobe_molteni.jpg",
+    "sha1": "f344cd59e28cb363ee85aeb0de8b64368cbacb9d",
+    "sourceModelVersion": 1
+  },
+  "furn_bedroom_dresser": {
+    "file": "assets/thumbs/furn_bedroom_dresser.jpg",
+    "sha1": "f0025953851c56b9a94b307017eb6ea3dcab8277",
+    "sourceModelVersion": 1
+  },
+  "furn_bedroom_lamp": {
+    "file": "assets/thumbs/furn_bedroom_lamp.jpg",
+    "sha1": "92e94507279d19feea5f8cf8dc77910d8353daa8",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_vanity": {
+    "file": "assets/thumbs/furn_bath_vanity.jpg",
+    "sha1": "da4dfbf9f8402877010bbcea74e302a5ea22278e",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_mirror": {
+    "file": "assets/thumbs/furn_bath_mirror.jpg",
+    "sha1": "fe497e28df3201da35f3a70604db5daf8410c892",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_suite": {
+    "file": "assets/thumbs/furn_bath_suite.jpg",
+    "sha1": "a2404dd1bbf13b4fb91093d3bc05b352940de1dc",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_faucet": {
+    "file": "assets/thumbs/furn_bath_faucet.jpg",
+    "sha1": "fa298d66f19b5318b745c289d1a206c62a476139",
+    "sourceModelVersion": 1
+  },
+  "furn_shower_suite": {
+    "file": "assets/thumbs/furn_shower_suite.jpg",
+    "sha1": "6d6edff30fb809ae273a84fc27437859f23f364f",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_toilet": {
+    "file": "assets/thumbs/furn_bath_toilet.jpg",
+    "sha1": "e198f14c9d0206e176766c049683ac524619a289",
+    "sourceModelVersion": 1
+  },
+  "furn_bath_towel_rail": {
+    "file": "assets/thumbs/furn_bath_towel_rail.jpg",
+    "sha1": "86a1558be5ab242c92a459a9e4e4115167cf8612",
+    "sourceModelVersion": 1
+  },
+  "sofa_flexform": {
+    "file": "assets/thumbs/sofa_flexform.jpg",
+    "sha1": "ae72584216c273b642e2441e13eada705911b3dd",
+    "sourceModelVersion": 1
+  },
+  "armchair_minotti": {
+    "file": "assets/thumbs/armchair_minotti.jpg",
+    "sha1": "ac1dde67290b52b969dff428b36370a763f126f1",
+    "sourceModelVersion": 1
+  },
+  "armchair_poltrona": {
+    "file": "assets/thumbs/armchair_poltrona.jpg",
+    "sha1": "9dfb0b59424fe057f7285bfc9d4bbea049ea4ae4",
+    "sourceModelVersion": 1
+  },
+  "coffee_table": {
+    "file": "assets/thumbs/coffee_table.jpg",
+    "sha1": "cc353ff6173afc3d03d9506ce3f360c254b85d11",
+    "sourceModelVersion": 1
+  },
+  "dining_table": {
+    "file": "assets/thumbs/dining_table.jpg",
+    "sha1": "3f0637624dd680753f3ba442eec478867fe9368d",
+    "sourceModelVersion": 1
+  },
+  "chairs_group": {
+    "file": "assets/thumbs/chairs_group.jpg",
+    "sha1": "dae5bcfb42c1c77f7a084a23cf8895a0128a1fc5",
+    "sourceModelVersion": 1
+  },
+  "kitchen_island": {
+    "file": "assets/thumbs/kitchen_island.jpg",
+    "sha1": "be1542fc04a089bfadb22511fccbe8a8cd094a73",
+    "sourceModelVersion": 1
+  },
+  "kitchen_fridge": {
+    "file": "assets/thumbs/kitchen_fridge.jpg",
+    "sha1": "80937cc51d9c1fbb90833cc57ef5956be92a4752",
+    "sourceModelVersion": 1
+  },
+  "kitchen_cooktop_hood": {
+    "file": "assets/thumbs/kitchen_cooktop_hood.jpg",
+    "sha1": "b04338bd567b200730246c37460aa141cd6d2bcf",
+    "sourceModelVersion": 1
+  },
+  "kitchen_sink": {
+    "file": "assets/thumbs/kitchen_sink.jpg",
+    "sha1": "9540e8e88b4f2c34cbb5707f98066a6ccdcc53ef",
+    "sourceModelVersion": 1
+  },
+  "living_plants": {
+    "file": "assets/thumbs/living_plants.jpg",
+    "sha1": "0793b505049f1adc50a46b421ff440e559e4dd1d",
+    "sourceModelVersion": 1
+  },
+  "tv_media": {
+    "file": "assets/thumbs/tv_media.jpg",
+    "sha1": "3f70ec979272f82454e81618635e8343051e3ee4",
+    "sourceModelVersion": 1
+  },
+  "floor_lamp": {
+    "file": "assets/thumbs/floor_lamp.jpg",
+    "sha1": "dc99df08be9490ca45b542db4f9c369a7606adaa",
+    "sourceModelVersion": 1
+  },
+  "bed_minotti": {
+    "file": "assets/thumbs/bed_minotti.jpg",
+    "sha1": "34fe68d52ebba42385371f787860d5402bdea268",
+    "sourceModelVersion": 1
+  },
+  "nightstand_left": {
+    "file": "assets/thumbs/nightstand_left.jpg",
+    "sha1": "3df1ba6ab81b07bb9296d4386b501175cb87806f",
+    "sourceModelVersion": 1
+  },
+  "nightstand_right": {
+    "file": "assets/thumbs/nightstand_right.jpg",
+    "sha1": "3df1ba6ab81b07bb9296d4386b501175cb87806f",
+    "sourceModelVersion": 1
+  },
+  "wardrobe_molteni": {
+    "file": "assets/thumbs/wardrobe_molteni.jpg",
+    "sha1": "87f48c31703f9dbf2f0487a3846fa1ae3387edb6",
+    "sourceModelVersion": 1
+  },
+  "bedroom_dresser": {
+    "file": "assets/thumbs/bedroom_dresser.jpg",
+    "sha1": "f0025953851c56b9a94b307017eb6ea3dcab8277",
+    "sourceModelVersion": 1
+  },
+  "bedroom_carpet": {
+    "file": "assets/thumbs/bedroom_carpet.jpg",
+    "sha1": "df635768ec808d2eb6fa93686610562b15792c4b",
+    "sourceModelVersion": 1
+  },
+  "bedroom_lamp": {
+    "file": "assets/thumbs/bedroom_lamp.jpg",
+    "sha1": "475dbbb5d3814e3205c41f6aca904e205f13e01a",
+    "sourceModelVersion": 1
+  },
+  "hall_wardrobe": {
+    "file": "assets/thumbs/hall_wardrobe.jpg",
+    "sha1": "ac16b502e66861bcfc92c5ea1d48633e355eeef2",
+    "sourceModelVersion": 1
+  },
+  "hall_console": {
+    "file": "assets/thumbs/hall_console.jpg",
+    "sha1": "4fb8b2a88216c0ad31eef631251fc916697e02fb",
+    "sourceModelVersion": 1
+  },
+  "hall_mirror": {
+    "file": "assets/thumbs/hall_mirror.jpg",
+    "sha1": "7717b9d9c32cb13408d94652c36f7febc8f408cc",
+    "sourceModelVersion": 1
+  },
+  "bath_suite": {
+    "file": "assets/thumbs/bath_suite.jpg",
+    "sha1": "a2404dd1bbf13b4fb91093d3bc05b352940de1dc",
+    "sourceModelVersion": 1
+  },
+  "bath_faucet": {
+    "file": "assets/thumbs/bath_faucet.jpg",
+    "sha1": "fa298d66f19b5318b745c289d1a206c62a476139",
+    "sourceModelVersion": 1
+  },
+  "shower_suite": {
+    "file": "assets/thumbs/shower_suite.jpg",
+    "sha1": "6d6edff30fb809ae273a84fc27437859f23f364f",
+    "sourceModelVersion": 1
+  },
+  "bath_vanity": {
+    "file": "assets/thumbs/bath_vanity.jpg",
+    "sha1": "da4dfbf9f8402877010bbcea74e302a5ea22278e",
+    "sourceModelVersion": 1
+  },
+  "bath_mirror": {
+    "file": "assets/thumbs/bath_mirror.jpg",
+    "sha1": "fe497e28df3201da35f3a70604db5daf8410c892",
+    "sourceModelVersion": 1
+  },
+  "bath_toilet": {
+    "file": "assets/thumbs/bath_toilet.jpg",
+    "sha1": "e198f14c9d0206e176766c049683ac524619a289",
+    "sourceModelVersion": 1
+  },
+  "bath_towel_rail": {
+    "file": "assets/thumbs/bath_towel_rail.jpg",
+    "sha1": "86a1558be5ab242c92a459a9e4e4115167cf8612",
+    "sourceModelVersion": 1
+  }
+}
