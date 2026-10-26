@@ -1119,6 +1119,10 @@
     </div>
 
     <div class="header-actions">
+      <button class="btn-header" id="btn-night-mode" onclick="toggleNightMode()" title="Режим освещения (День / Ночь)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="night-mode-label">Ночь</span>
+      </button>
       <button class="btn-header" onclick="exportCadPDF()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Экспорт PDF</span>
@@ -1522,6 +1526,29 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               <span>Удалить</span>
             </button>
+          </div>
+
+          <!-- Doors & Drawers Toggle Row -->
+          <div id="inspect-doors-wrap" style="display:none; margin-top:10px;">
+            <button class="btn-inspect-act" id="btn-doors-all" style="width:100%; justify-content:center; padding:6px 10px;" onclick="toggleAllDoorsAndDrawersForSelected()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+              <span id="doors-all-label">Открыть всё</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="inspect-card" id="inspect-room-lighting-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div style="font-size:11.5px; font-weight:600;">Освещение комнаты</div>
+            <button class="btn-state-toggle" id="btn-room-light-toggle" onclick="toggleCurrentRoomLighting()">
+              <span class="toggle-indicator"></span>
+              <span id="room-light-status">ВКЛ</span>
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Яркость</span>
+            <input type="range" id="room-light-slider" min="0" max="150" value="100" style="flex:1; accent-color:var(--text);" oninput="setRoomLightBrightness(this.value)">
+            <span id="room-light-val" style="font-size:10px; font-family:var(--font-mono); width:32px; text-align:right;">100%</span>
           </div>
         </div>
 
@@ -2069,8 +2096,71 @@
       // 4) Solid bathroom partition: X from +2.70 to +5.50 (length 2.80m, center X = +4.10)
       createArchWall(2.80, wallH, 0.20, 4.10, halfH, 0.0, sharedMats.plaster);
 
+      // --- VISUAL VARIETY ELEMENTS (Accent Walls, Backsplash, Curtains, Skirting) ---
+      // 1. Acoustic Wood Slat Accent Wall behind TV Credenza (X: 2.8, Z: 0.11)
+      const tvSlatWall = createBox(3.2, wallH, 0.025, 2.8, halfH, 0.115, sharedMats.slats);
+      wallsGroup.add(tvSlatWall);
+
+      // 2. Terracotta Painted Accent Wall behind Bed in Master Bedroom (West Wall X: -5.28)
+      const bedAccentMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x8A6552),
+        roughness: 0.85,
+        metalness: 0.02
+      });
+      const bedAccentWall = createBox(0.025, wallH, 3.2, -5.28, halfH, -2.1, bedAccentMat);
+      wallsGroup.add(bedAccentWall);
+
+      // 3. Roman Travertine Backsplash in Kitchen area
+      const backsplashH = Math.min(0.65, wallH - 0.85);
+      const backsplashY = 0.85 + backsplashH / 2;
+      const kitchenBacksplash = createBox(3.2, backsplashH, 0.02, -2.8, backsplashY, 0.11, sharedMats.travertine);
+      wallsGroup.add(kitchenBacksplash);
+
+      // 4. Large-Format Calacatta Tile Panel in Bathroom (North Wall)
+      const bathTilePanel = createBox(3.6, wallH, 0.02, 3.6, halfH, -3.98, sharedMats.marble);
+      wallsGroup.add(bathTilePanel);
+
+      // 5. Architectural Window Curtains (South Panoramic Facade)
+      const curtainMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0xF0ECE1),
+        roughness: 0.88,
+        transparent: true,
+        opacity: 0.85
+      });
+      [
+        { x: -5.1, w: 0.55 },
+        { x: -2.0, w: 0.45 },
+        { x: 2.0, w: 0.45 },
+        { x: 5.1, w: 0.55 }
+      ].forEach(c => {
+        const curtain = createBox(c.w, wallH, 0.08, c.x, halfH, 5.42, curtainMat);
+        wallsGroup.add(curtain);
+      });
+
+      // 6. Perimeter Skirting Boards (80 mm high)
+      const skirtH = 0.08;
+      const skirtMat = sharedMats.blackTrim;
+      // South facade baseboard
+      wallsGroup.add(createBox(10.8, skirtH, 0.015, 0, skirtH / 2, 5.38, skirtMat));
+      // North walls baseboards
+      wallsGroup.add(createBox(4.6, skirtH, 0.015, -3.1, skirtH / 2, -3.98, skirtMat));
+      wallsGroup.add(createBox(3.6, skirtH, 0.015, 3.6, skirtH / 2, -3.98, skirtMat));
+      // West & East outer baseboards
+      wallsGroup.add(createBox(0.015, skirtH, 9.4, -5.28, skirtH / 2, 0.7, skirtMat));
+      wallsGroup.add(createBox(0.015, skirtH, 9.4, 5.28, skirtH / 2, 0.7, skirtMat));
+
+      // 7. White Matte Architectural Ceiling (when not cutaway)
+      if (!isCutaway) {
+        const ceilMat = new THREE.MeshStandardMaterial({ color: 0xF7F4ED, roughness: 0.95 });
+        const ceil = createBox(11.4, 0.02, 10.2, 0, 2.98, 0.7, ceilMat);
+        wallsGroup.add(ceil);
+      }
+
       // Build 3D hinged doors in openings
       buildDoors();
+
+      // Build Ceiling Lighting System & Wall Switches
+      buildCeilingLights();
 
       // Flat Architectural Roof
       const roofSlab = createBox(11.8, 0.35, 10.6, 0, 3.175, 0.7, sharedMats.plaster);
@@ -2211,6 +2301,457 @@
     }
     window.toggleDoor = toggleDoor;
 
+    // ================================================================
+    // CEILING LIGHTING & WALL SWITCHES SYSTEM
+    // ================================================================
+    const ceilingLightsGroup = new THREE.Group();
+    houseGroup.add(ceilingLightsGroup);
+    window.ceilingLightsGroup = ceilingLightsGroup;
+
+    window.ceilingSpots = {
+      rm_great_room: [],
+      rm_master_bed: [],
+      rm_hall: [],
+      rm_bath: []
+    };
+    window.ceilingPendants = [];
+    window.roomLightStates = {
+      rm_great_room: true,
+      rm_master_bed: true,
+      rm_hall: true,
+      rm_bath: true
+    };
+    window.roomBrightness = {
+      rm_great_room: 1.0,
+      rm_master_bed: 1.0,
+      rm_hall: 1.0,
+      rm_bath: 1.0
+    };
+    window.nightMode = false;
+
+    // Pool of max 6 active real PointLights simultaneously for performance
+    const pointLightPool = [];
+    for (let i = 0; i < 6; i++) {
+      const pl = new THREE.PointLight(0xFFE8D6, 0.0, 5.5);
+      scene.add(pl);
+      pointLightPool.push(pl);
+    }
+    window.pointLightPool = pointLightPool;
+
+    function buildCeilingLights() {
+      while (ceilingLightsGroup.children.length > 0) {
+        ceilingLightsGroup.remove(ceilingLightsGroup.children[0]);
+      }
+      Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
+      window.ceilingPendants = [];
+
+      const ceilY = isCutaway ? 1.18 : 2.96;
+      const spotGeom = new THREE.CylinderGeometry(0.045, 0.045, 0.012, 16);
+      if (spotGeom.attributes.uv) spotGeom.setAttribute('uv2', spotGeom.attributes.uv.clone());
+      const bezelGeom = new THREE.CylinderGeometry(0.065, 0.065, 0.008, 16);
+      if (bezelGeom.attributes.uv) bezelGeom.setAttribute('uv2', bezelGeom.attributes.uv.clone());
+
+      function createSpot(x, z, roomId) {
+        const spotGrp = new THREE.Group();
+        spotGrp.position.set(x, ceilY, z);
+
+        const bezel = new THREE.Mesh(bezelGeom, sharedMats.blackTrim);
+        bezel.position.y = 0.003;
+        spotGrp.add(bezel);
+
+        const spotMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(0xFFF0DC),
+          emissive: new THREE.Color(0xFFE2B8),
+          emissiveIntensity: window.roomLightStates[roomId] ? (window.nightMode ? 1.6 : 0.9) * (window.roomBrightness[roomId] || 1.0) : 0.0,
+          roughness: 0.25
+        });
+        const lens = new THREE.Mesh(spotGeom, spotMat);
+        spotGrp.add(lens);
+
+        spotGrp.userData = { isSpot: true, roomId, lensMat: spotMat };
+        ceilingLightsGroup.add(spotGrp);
+        window.ceilingSpots[roomId].push(spotGrp);
+      }
+
+      // 1. Great Room (8 spots in 2x4 grid)
+      [-3.6, -1.2, 1.2, 3.6].forEach(x => {
+        [1.5, 4.3].forEach(z => {
+          createSpot(x, z, 'rm_great_room');
+        });
+      });
+
+      // 2. Master Bedroom (6 spots in 2x3 grid)
+      [-4.4, -3.1, -1.8].forEach(x => {
+        [-3.2, -1.0].forEach(z => {
+          createSpot(x, z, 'rm_master_bed');
+        });
+      });
+
+      // 3. Hall (3 spots in 1x3 row)
+      [0.5].forEach(x => {
+        [-3.2, -2.1, -1.0].forEach(z => {
+          createSpot(x, z, 'rm_hall');
+        });
+      });
+
+      // 4. Bathroom (4 spots in 2x2 grid)
+      [2.7, 4.5].forEach(x => {
+        [-3.2, -1.0].forEach(z => {
+          createSpot(x, z, 'rm_bath');
+        });
+      });
+
+      // 5. Modern Ring Pendant above Dining Table (X: -2.8, Z: 3.6)
+      const diningPendant = new THREE.Group();
+      const pendY = isCutaway ? 1.05 : 1.95;
+      diningPendant.position.set(-2.8, pendY, 3.6);
+      const ringGeom = new THREE.TorusGeometry(0.35, 0.015, 12, 32);
+      if (ringGeom.attributes.uv) ringGeom.setAttribute('uv2', ringGeom.attributes.uv.clone());
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0xD4AF37),
+        emissive: new THREE.Color(0xFFE4B5),
+        emissiveIntensity: window.roomLightStates.rm_great_room ? 1.1 : 0.0,
+        roughness: 0.3
+      });
+      const ringMesh = new THREE.Mesh(ringGeom, ringMat);
+      ringMesh.rotation.x = Math.PI / 2;
+      diningPendant.add(ringMesh);
+      const cord = createBox(0.005, ceilY - pendY, 0.005, 0, (ceilY - pendY)/2, 0, sharedMats.blackTrim);
+      diningPendant.add(cord);
+      diningPendant.userData = { isPendant: true, roomId: 'rm_great_room', mat: ringMat };
+      ceilingLightsGroup.add(diningPendant);
+      window.ceilingPendants.push(diningPendant);
+
+      // 6. Linear Architectural Pendant Bar above Kitchen Suite (X: -2.8, Z: 1.4)
+      const islandPendant = new THREE.Group();
+      islandPendant.position.set(-2.8, pendY, 1.4);
+      const barMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x242422),
+        emissive: new THREE.Color(0xFFE6C8),
+        emissiveIntensity: window.roomLightStates.rm_great_room ? 0.95 : 0.0,
+        roughness: 0.3
+      });
+      const barMesh = createBox(2.2, 0.025, 0.025, 0, 0, 0, barMat);
+      islandPendant.add(barMesh);
+      [-0.8, 0.8].forEach(cx => {
+        islandPendant.add(createBox(0.004, ceilY - pendY, 0.004, cx, (ceilY - pendY)/2, 0, sharedMats.blackTrim));
+      });
+      islandPendant.userData = { isPendant: true, roomId: 'rm_great_room', mat: barMat };
+      ceilingLightsGroup.add(islandPendant);
+      window.ceilingPendants.push(islandPendant);
+
+      // 7. Clickable Wall Switches
+      const switchDefs = [
+        { id: 'sw_great_room', roomId: 'rm_great_room', x: 0.95, y: 1.0, z: 0.12, rotY: 0 },
+        { id: 'sw_master_bed', roomId: 'rm_master_bed', x: -1.95, y: 1.0, z: -0.12, rotY: Math.PI },
+        { id: 'sw_hall', roomId: 'rm_hall', x: 1.15, y: 1.0, z: -4.08, rotY: 0 },
+        { id: 'sw_bath', roomId: 'rm_bath', x: 2.85, y: 1.0, z: -0.12, rotY: Math.PI }
+      ];
+
+      switchDefs.forEach(sw => {
+        const swGrp = new THREE.Group();
+        swGrp.position.set(sw.x, sw.y, sw.z);
+        swGrp.rotation.y = sw.rotY;
+
+        const plate = createBox(0.08, 0.08, 0.012, 0, 0, 0, sharedMats.blackTrim);
+        swGrp.add(plate);
+
+        const rockerMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(0xDED9D0),
+          roughness: 0.4
+        });
+        const rocker = createBox(0.05, 0.05, 0.016, 0, 0, 0.005, rockerMat);
+        swGrp.add(rocker);
+
+        swGrp.userData = { isWallSwitch: true, roomId: sw.roomId, switchId: sw.id };
+        plate.userData = { isWallSwitchPart: true, switchGroup: swGrp };
+        rocker.userData = { isWallSwitchPart: true, switchGroup: swGrp };
+
+        wallsGroup.add(swGrp);
+      });
+    }
+
+    function toggleRoomLighting(roomId) {
+      window.roomLightStates[roomId] = !window.roomLightStates[roomId];
+      const isRoomOn = window.roomLightStates[roomId];
+      const bright = window.roomBrightness[roomId] || 1.0;
+
+      if (window.ceilingSpots[roomId]) {
+        window.ceilingSpots[roomId].forEach(spot => {
+          if (spot.userData && spot.userData.lensMat) {
+            spot.userData.lensMat.emissiveIntensity = isRoomOn ? (window.nightMode ? 1.6 : 0.9) * bright : 0.0;
+          }
+        });
+      }
+
+      window.ceilingPendants.forEach(pend => {
+        if (pend.userData && pend.userData.roomId === roomId && pend.userData.mat) {
+          pend.userData.mat.emissiveIntensity = isRoomOn ? (window.nightMode ? 1.8 : 1.0) * bright : 0.0;
+        }
+      });
+
+      updateRoomLightingUI(roomId);
+
+      const roomNames = {
+        rm_great_room: 'гостиной-кухне',
+        rm_master_bed: 'мастер-спальне',
+        rm_hall: 'холле',
+        rm_bath: 'санузле'
+      };
+      showToast(`Освещение в ${roomNames[roomId] || roomId}: ${isRoomOn ? 'включено' : 'выключено'}`);
+    }
+    window.toggleRoomLighting = toggleRoomLighting;
+
+    function toggleCurrentRoomLighting() {
+      const targetRoom = (activeRoomId && activeRoomId !== 'all') ? activeRoomId : 'rm_great_room';
+      toggleRoomLighting(targetRoom);
+    }
+    window.toggleCurrentRoomLighting = toggleCurrentRoomLighting;
+
+    function updateRoomLightingUI(roomId) {
+      const targetRoom = roomId || ((activeRoomId && activeRoomId !== 'all') ? activeRoomId : 'rm_great_room');
+      const isRoomOn = window.roomLightStates[targetRoom];
+      const btn = document.getElementById('btn-room-light-toggle');
+      const status = document.getElementById('room-light-status');
+      if (btn && status) {
+        btn.classList.toggle('active', !!isRoomOn);
+        status.innerText = isRoomOn ? 'ВКЛ' : 'ВЫКЛ';
+      }
+      const slider = document.getElementById('room-light-slider');
+      const valEl = document.getElementById('room-light-val');
+      if (slider && valEl) {
+        const bPct = Math.round((window.roomBrightness[targetRoom] || 1.0) * 100);
+        slider.value = bPct;
+        valEl.innerText = `${bPct}%`;
+      }
+    }
+
+    function setRoomLightBrightness(val) {
+      const bright = val / 100;
+      const targetRoom = activeRoomId && activeRoomId !== 'all' ? activeRoomId : 'rm_great_room';
+      window.roomBrightness[targetRoom] = bright;
+      const isRoomOn = window.roomLightStates[targetRoom];
+
+      if (window.ceilingSpots[targetRoom]) {
+        window.ceilingSpots[targetRoom].forEach(spot => {
+          if (spot.userData && spot.userData.lensMat) {
+            spot.userData.lensMat.emissiveIntensity = isRoomOn ? (window.nightMode ? 1.6 : 0.9) * bright : 0.0;
+          }
+        });
+      }
+      const valEl = document.getElementById('room-light-val');
+      if (valEl) valEl.innerText = `${Math.round(val)}%`;
+    }
+    window.setRoomLightBrightness = setRoomLightBrightness;
+
+    function toggleNightMode() {
+      window.nightMode = !window.nightMode;
+      const nm = window.nightMode;
+
+      scene.background = nm ? new THREE.Color(0x151413) : new THREE.Color(getCssColor('--col-3d-bg') || '#D9CFBD');
+      ambientLight.intensity = nm ? 0.12 : 0.75;
+      sunLight.intensity = nm ? 0.20 : 2.2;
+      fillLight.intensity = nm ? 0.08 : 0.65;
+
+      Object.keys(window.ceilingSpots).forEach(roomId => {
+        const isRoomOn = window.roomLightStates[roomId];
+        const bright = window.roomBrightness[roomId] || 1.0;
+        window.ceilingSpots[roomId].forEach(spot => {
+          if (spot.userData && spot.userData.lensMat) {
+            spot.userData.lensMat.emissiveIntensity = isRoomOn ? (nm ? 1.6 : 0.9) * bright : 0.0;
+          }
+        });
+      });
+
+      const btn = document.getElementById('btn-night-mode');
+      if (btn) btn.classList.toggle('active', nm);
+      const label = document.getElementById('night-mode-label');
+      if (label) label.innerText = nm ? 'День' : 'Ночь';
+
+      showToast(nm ? 'Ночной режим освещения включен' : 'Дневной режим освещения включен');
+    }
+    window.toggleNightMode = toggleNightMode;
+
+    function updateDynamicPointLights() {
+      const candidates = [];
+
+      furnitureGroup.children.forEach(grp => {
+        const it = grp.userData.item;
+        if (!it) return;
+        if (grp.userData.tvLight && grp.userData.tvLight.intensity > 0) {
+          const wp = new THREE.Vector3();
+          grp.userData.tvLight.getWorldPosition(wp);
+          candidates.push({ pos: wp, col: grp.userData.tvLight.color, intensity: 1.6, dist: wp.distanceToSquared(camera.position) });
+        }
+        if (grp.userData.lampLight && grp.userData.lampLight.intensity > 0) {
+          const wp = new THREE.Vector3();
+          grp.userData.lampLight.getWorldPosition(wp);
+          candidates.push({ pos: wp, col: grp.userData.lampLight.color, intensity: 1.8, dist: wp.distanceToSquared(camera.position) });
+        }
+        if (grp.userData.mirrorLight && grp.userData.mirrorLight.intensity > 0) {
+          const wp = new THREE.Vector3();
+          grp.userData.mirrorLight.getWorldPosition(wp);
+          candidates.push({ pos: wp, col: grp.userData.mirrorLight.color, intensity: 1.2, dist: wp.distanceToSquared(camera.position) });
+        }
+        if (grp.userData.interiorLight && grp.userData.interiorLight.intensity > 0) {
+          const wp = new THREE.Vector3();
+          grp.userData.interiorLight.getWorldPosition(wp);
+          candidates.push({ pos: wp, col: grp.userData.interiorLight.color, intensity: 1.2, dist: wp.distanceToSquared(camera.position) });
+        }
+      });
+
+      Object.keys(window.ceilingSpots).forEach(roomId => {
+        if (window.roomLightStates[roomId]) {
+          window.ceilingSpots[roomId].forEach(spot => {
+            const wp = new THREE.Vector3();
+            spot.getWorldPosition(wp);
+            candidates.push({
+              pos: wp,
+              col: new THREE.Color(0xFFE8D6),
+              intensity: (window.nightMode ? 1.4 : 0.8) * (window.roomBrightness[roomId] || 1.0),
+              dist: wp.distanceToSquared(camera.position)
+            });
+          });
+        }
+      });
+
+      candidates.sort((a, b) => a.dist - b.dist);
+
+      for (let i = 0; i < 6; i++) {
+        const pl = pointLightPool[i];
+        if (i < candidates.length) {
+          pl.position.copy(candidates[i].pos);
+          pl.color.copy(candidates[i].col);
+          pl.intensity = candidates[i].intensity;
+        } else {
+          pl.intensity = 0.0;
+        }
+      }
+    }
+
+    // ================================================================
+    // FURNITURE DOORS & DRAWERS ENGINE (400ms Smooth Animations)
+    // ================================================================
+    const furnitureDoorStates = {};
+    window.furnitureDoorStates = furnitureDoorStates;
+
+    function toggleDoorPivot(pivot, forceState) {
+      if (!pivot || !pivot.userData) return;
+      const curr = !!pivot.userData.isOpen;
+      const next = (forceState !== undefined) ? forceState : !curr;
+      pivot.userData.isOpen = next;
+
+      const targetAngle = next ? (pivot.userData.openAngle || 1.15) : 0;
+      new TWEEN.Tween(pivot.rotation)
+        .to({ y: targetAngle }, 400)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      const parentGrp = pivot.userData.parentGroup;
+      if (parentGrp && parentGrp.userData.interiorLight) {
+        const anyOpen = (parentGrp.userData.doors || []).some(d => d.userData && d.userData.isOpen);
+        new TWEEN.Tween(parentGrp.userData.interiorLight)
+          .to({ intensity: anyOpen ? 1.2 : 0.0 }, 300)
+          .start();
+      }
+
+      if (pivot.userData.parentItem) {
+        const item = pivot.userData.parentItem;
+        const key = `${item.id}_door_${pivot.userData.doorIdx || 0}`;
+        furnitureDoorStates[key] = next;
+        updateInspectorDoorsButton(item);
+      }
+    }
+    window.toggleDoorPivot = toggleDoorPivot;
+
+    function toggleDrawer(drawer, forceState) {
+      if (!drawer || !drawer.userData) return;
+      const curr = !!drawer.userData.isOpen;
+      const next = (forceState !== undefined) ? forceState : !curr;
+      drawer.userData.isOpen = next;
+
+      const baseZ = drawer.userData.baseZ || 0;
+      const dist = drawer.userData.openDist || 0.25;
+      const targetZ = next ? baseZ + dist : baseZ;
+
+      new TWEEN.Tween(drawer.position)
+        .to({ z: targetZ }, 400)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      if (drawer.userData.parentItem) {
+        const item = drawer.userData.parentItem;
+        const key = `${item.id}_drawer_${drawer.userData.drawerIdx || 0}`;
+        furnitureDoorStates[key] = next;
+        updateInspectorDoorsButton(item);
+      }
+    }
+    window.toggleDrawer = toggleDrawer;
+
+    function toggleAllDoorsAndDrawersForSelected() {
+      if (!selectedFurnitureId) return;
+      const grp = furnitureGroup.children.find(c => c.userData.id === selectedFurnitureId);
+      if (!grp) return;
+
+      const doors = grp.userData.doors || [];
+      const drawers = grp.userData.drawers || [];
+      const anyOpen = doors.some(d => d.userData && d.userData.isOpen) || drawers.some(dr => dr.userData && dr.userData.isOpen);
+      const targetState = !anyOpen;
+
+      doors.forEach(d => toggleDoorPivot(d, targetState));
+      drawers.forEach(dr => toggleDrawer(dr, targetState));
+
+      if (grp.userData.item) {
+        updateInspectorDoorsButton(grp.userData.item);
+        showToast(targetState ? 'Все створки и ящики открыты' : 'Все створки и ящики закрыты');
+      }
+    }
+    window.toggleAllDoorsAndDrawersForSelected = toggleAllDoorsAndDrawersForSelected;
+
+    function updateInspectorDoorsButton(item) {
+      const wrap = document.getElementById('inspect-doors-wrap');
+      const label = document.getElementById('doors-all-label');
+      if (!wrap || !label || !item) return;
+
+      const grp = furnitureGroup.children.find(c => c.userData.id === item.id);
+      if (!grp) {
+        wrap.style.display = 'none';
+        return;
+      }
+      const hasDoors = (grp.userData.doors && grp.userData.doors.length > 0);
+      const hasDrawers = (grp.userData.drawers && grp.userData.drawers.length > 0);
+
+      if (hasDoors || hasDrawers) {
+        wrap.style.display = 'block';
+        const doors = grp.userData.doors || [];
+        const drawers = grp.userData.drawers || [];
+        const anyOpen = doors.some(d => d.userData && d.userData.isOpen) || drawers.some(dr => dr.userData && dr.userData.isOpen);
+        label.innerText = anyOpen ? 'Закрыть всё' : 'Открыть всё';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    // ================================================================
+    // PER-ITEM MATERIAL & COLOR CUSTOMIZATION
+    // ================================================================
+    function applyItemColorToGroup(group, colorVal) {
+      if (!group || !colorVal) return;
+      const hex = resolveColor(colorVal);
+      const threeCol = new THREE.Color(hex);
+
+      group.traverse(child => {
+        if (child.isMesh && child.material) {
+          const mat = child.material;
+          if (mat.name?.includes('glass') || mat.name?.includes('chrome') || mat.name?.includes('screen') || child.userData?.isMirrorGlass || child.userData?.isDrain) return;
+          if (mat.color && !child.userData?.isBurner) {
+            mat.color.copy(threeCol);
+            mat.needsUpdate = true;
+          }
+        }
+      });
+    }
+
     // --- HIGH-FIDELITY COMPOUND FURNITURE BUILDER (Shared PBR Materials) ---
     function buildFurnitureMesh(item) {
       const group = new THREE.Group();
@@ -2313,6 +2854,45 @@
           const base = createBox(item.w, item.h - 0.06, item.d, 0, (item.h - 0.06) / 2, 0, sharedMats.blackTrim);
           group.add(base);
 
+          // Internal cabinet shelves
+          for (let s = 1; s <= 2; s++) {
+            const shelf = createBox(item.w * 0.96, 0.015, item.d * 0.85, 0, s * (item.h - 0.06) / 3, 0, sharedMats.oak);
+            group.add(shelf);
+          }
+
+          // 4 Lower Cabinet Doors with pivots
+          const suiteDoors = [];
+          const numDoors = 4;
+          const dW = (item.w - 0.04) / numDoors;
+          const doorH = item.h - 0.10;
+          for (let d = 0; d < numDoors; d++) {
+            const pivot = new THREE.Group();
+            const hingeSide = (d % 2 === 0) ? -1 : 1;
+            const hingeX = -item.w/2 + 0.02 + d * dW + (hingeSide === -1 ? 0 : dW);
+            pivot.position.set(hingeX, 0, item.d/2 + 0.008);
+
+            const doorMesh = createBox(dW - 0.01, doorH, 0.018, hingeSide === -1 ? dW/2 : -dW/2, doorH/2 + 0.02, 0, sharedMats.microcement);
+            doorMesh.castShadow = true;
+            doorMesh.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
+            pivot.add(doorMesh);
+
+            const handle = createBox(0.012, 0.22, 0.015, hingeSide === -1 ? dW - 0.03 : -dW + 0.03, doorH/2 + 0.02, 0.012, sharedMats.blackTrim);
+            pivot.add(handle);
+
+            pivot.userData = {
+              isDoorPivot: true,
+              doorIdx: d,
+              isOpen: false,
+              openAngle: hingeSide * 1.15,
+              parentItem: item,
+              parentGroup: group
+            };
+
+            group.add(pivot);
+            suiteDoors.push(pivot);
+          }
+          group.userData.doors = suiteDoors;
+
           const slab = createRoundedBox(item.w + 0.04, 0.06, item.d + 0.04, 0.01, sharedMats.travertine);
           slab.position.y = item.h - 0.03;
           group.add(slab);
@@ -2352,6 +2932,23 @@
           const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.walnut);
           group.add(body);
 
+          // Interior shelves visible when doors open
+          for (let s = 1; s <= 3; s++) {
+            const shelf = createBox(item.w * 0.95, 0.02, item.d * 0.88, 0, s * (item.h / 4), 0, sharedMats.walnut);
+            group.add(shelf);
+          }
+          // Interior chrome hanging rail
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, item.w * 0.92, 12), sharedMats.chrome);
+          rail.rotation.z = Math.PI / 2;
+          rail.position.set(0, item.h * 0.72, -item.d * 0.1);
+          group.add(rail);
+
+          // Interior LED auto-light strip
+          const wardrobeLight = new THREE.PointLight(0xFFE8D6, 0.0, 3.2);
+          wardrobeLight.position.set(0, item.h - 0.15, 0);
+          group.add(wardrobeLight);
+          group.userData.interiorLight = wardrobeLight;
+
           const doorCount = 4;
           const dW = item.w / doorCount;
           const doorPivots = [];
@@ -2362,9 +2959,25 @@
 
             const door = createBox(dW - 0.015, item.h - 0.04, 0.02, dW/2, item.h/2, 0, sharedMats.slats);
             door.castShadow = true;
+            door.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
             pivot.add(door);
+
+            const handle = createBox(0.015, 0.50, 0.02, (i % 2 === 0 ? dW - 0.04 : 0.04), item.h / 2, 0.015, sharedMats.blackTrim);
+            pivot.add(handle);
+
+            pivot.userData = {
+              isDoorPivot: true,
+              doorIdx: i,
+              isOpen: false,
+              openAngle: (i % 2 === 0 ? 1 : -1) * 1.15,
+              parentItem: item,
+              parentGroup: group
+            };
+
             if (isItemOn) {
-              pivot.rotation.y = (i % 2 === 0 ? 1 : -1) * 1.15;
+              pivot.rotation.y = pivot.userData.openAngle;
+              pivot.userData.isOpen = true;
+              wardrobeLight.intensity = 1.2;
             }
             group.add(pivot);
             doorPivots.push(pivot);
@@ -2383,6 +2996,34 @@
           // Calacatta Marble Credenza Top Slab
           const marbleTop = createBox(item.w + 0.02, 0.025, item.d + 0.02, 0, credH + 0.0125, 0, sharedMats.marble);
           group.add(marbleTop);
+
+          // 2 Front Cabinet Doors with pivots
+          const credDoors = [];
+          const cDoorW = (item.w - 0.04) / 2;
+          [-1, 1].forEach((side, idx) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(side * item.w/2, 0, item.d/2 + 0.008);
+
+            const doorMesh = createBox(cDoorW, credH - 0.04, 0.015, -side * cDoorW/2, credH/2, 0, sharedMats.walnut);
+            doorMesh.castShadow = true;
+            doorMesh.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
+            pivot.add(doorMesh);
+
+            const handle = createBox(0.12, 0.015, 0.015, -side * (cDoorW - 0.08), credH/2, 0.01, sharedMats.blackTrim);
+            pivot.add(handle);
+
+            pivot.userData = {
+              isDoorPivot: true,
+              doorIdx: idx,
+              isOpen: false,
+              openAngle: side * 1.1,
+              parentItem: item,
+              parentGroup: group
+            };
+            group.add(pivot);
+            credDoors.push(pivot);
+          });
+          group.userData.doors = credDoors;
 
           // B&O Beovision OLED TV 77" (16:9 ratio)
           const tvW = 1.74, tvH = 0.98;
@@ -2630,13 +3271,46 @@
         case 'kitchen_fridge_tall': {
           const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.microcement);
           group.add(body);
+
+          // Interior shelves visible when doors open
+          for (let sh = 1; sh <= 4; sh++) {
+            const shelf = createBox(item.w * 0.92, 0.012, item.d * 0.85, 0, sh * (item.h / 5), 0, sharedMats.chrome);
+            group.add(shelf);
+          }
+
+          // Interior cool-white LED auto-light
+          const fridgeLight = new THREE.PointLight(0xD6F0FF, 0.0, 2.5);
+          fridgeLight.position.set(0, item.h * 0.7, 0);
+          group.add(fridgeLight);
+          group.userData.interiorLight = fridgeLight;
+
           const dW = (item.w - 0.04) / 2;
-          [-dW/2 - 0.01, dW/2 + 0.01].forEach((dx, i) => {
-            const door = createBox(dW, item.h - 0.06, 0.02, dx, item.h / 2, item.d / 2 + 0.01, sharedMats.microcement);
-            group.add(door);
-            const handle = createBox(0.015, 0.40, 0.02, dx + (i === 0 ? dW * 0.4 : -dW * 0.4), item.h / 2, item.d / 2 + 0.025, sharedMats.blackTrim);
-            group.add(handle);
+          const fridgeDoors = [];
+          [-1, 1].forEach((side, i) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(side * item.w/2, 0, item.d/2 + 0.008);
+
+            const door = createBox(dW, item.h - 0.06, 0.02, -side * dW/2, item.h / 2, 0, sharedMats.microcement);
+            door.castShadow = true;
+            door.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
+            pivot.add(door);
+
+            const handle = createBox(0.015, 0.40, 0.02, -side * (dW - 0.05), item.h / 2, 0.015, sharedMats.blackTrim);
+            pivot.add(handle);
+
+            pivot.userData = {
+              isDoorPivot: true,
+              doorIdx: i,
+              isOpen: false,
+              openAngle: side * 1.25,
+              parentItem: item,
+              parentGroup: group
+            };
+
+            group.add(pivot);
+            fridgeDoors.push(pivot);
           });
+          group.userData.doors = fridgeDoors;
           break;
         }
 
@@ -2700,6 +3374,32 @@
           group.add(body);
           const topSlab = createBox(item.w + 0.02, 0.02, item.d + 0.02, 0, item.h + 0.01, 0, sharedMats.marble);
           group.add(topSlab);
+
+          // Sliding Nightstand Drawer
+          const drawerGroup = new THREE.Group();
+          const drawerH = item.h * 0.42;
+          drawerGroup.position.set(0, item.h * 0.45, item.d / 2);
+
+          const drawerFront = createBox(item.w * 0.88, drawerH, 0.015, 0, 0, 0.008, sharedMats.walnut);
+          drawerFront.castShadow = true;
+          drawerFront.userData = { isDrawerPart: true, drawer: drawerGroup, parentItem: item, parentGroup: group };
+          drawerGroup.add(drawerFront);
+
+          const handle = createBox(item.w * 0.35, 0.015, 0.018, 0, 0, 0.02, sharedMats.blackTrim);
+          drawerGroup.add(handle);
+
+          drawerGroup.userData = {
+            isDrawer: true,
+            drawerIdx: 0,
+            isOpen: false,
+            openDist: 0.22,
+            baseZ: item.d / 2,
+            parentItem: item,
+            parentGroup: group
+          };
+
+          group.add(drawerGroup);
+          group.userData.drawers = [drawerGroup];
           break;
         }
 
@@ -2708,10 +3408,36 @@
           group.add(body);
           const topSlab = createBox(item.w + 0.02, 0.03, item.d + 0.02, 0, item.h, 0, sharedMats.travertine);
           group.add(topSlab);
+
+          // 4 Real Sliding Drawers
+          const dresserDrawers = [];
           for (let i = 0; i < 4; i++) {
-            const dLine = createBox(item.w * 0.92, 0.005, 0.005, 0, 0.12 + i * 0.18, item.d / 2 + 0.005, sharedMats.blackTrim);
-            group.add(dLine);
+            const drawerGroup = new THREE.Group();
+            const dY = 0.12 + i * 0.18;
+            drawerGroup.position.set(0, dY, item.d / 2);
+
+            const drawerFront = createBox(item.w * 0.92, 0.16, 0.015, 0, 0, 0.008, sharedMats.walnut);
+            drawerFront.castShadow = true;
+            drawerFront.userData = { isDrawerPart: true, drawer: drawerGroup, parentItem: item, parentGroup: group };
+            drawerGroup.add(drawerFront);
+
+            const handle = createBox(item.w * 0.3, 0.012, 0.018, 0, 0, 0.02, sharedMats.blackTrim);
+            drawerGroup.add(handle);
+
+            drawerGroup.userData = {
+              isDrawer: true,
+              drawerIdx: i,
+              isOpen: false,
+              openDist: 0.26,
+              baseZ: item.d / 2,
+              parentItem: item,
+              parentGroup: group
+            };
+
+            group.add(drawerGroup);
+            dresserDrawers.push(drawerGroup);
           }
+          group.userData.drawers = dresserDrawers;
           break;
         }
 
@@ -2750,10 +3476,47 @@
         case 'hall_wardrobe_tall': {
           const body = createBox(item.w, item.h, item.d, 0, item.h / 2, 0, sharedMats.oak);
           group.add(body);
-          const facade = createBox(item.w - 0.02, item.h - 0.04, 0.015, 0, item.h / 2, item.d / 2 + 0.01, sharedMats.slats);
-          group.add(facade);
-          const handle = createBox(0.015, 0.60, 0.02, 0, item.h / 2, item.d / 2 + 0.025, sharedMats.blackTrim);
-          group.add(handle);
+
+          // Interior shelves
+          for (let s = 1; s <= 4; s++) {
+            const shelf = createBox(item.w * 0.94, 0.015, item.d * 0.88, 0, s * (item.h / 5), 0, sharedMats.oak);
+            group.add(shelf);
+          }
+          // Interior hanging rail
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, item.w * 0.9, 10), sharedMats.chrome);
+          rail.rotation.z = Math.PI / 2;
+          rail.position.set(0, item.h * 0.75, -item.d * 0.1);
+          group.add(rail);
+
+          // Interior LED auto-light
+          const hallLight = new THREE.PointLight(0xFFE8D6, 0.0, 2.5);
+          hallLight.position.set(0, item.h - 0.15, 0);
+          group.add(hallLight);
+          group.userData.interiorLight = hallLight;
+
+          // Tall Slat Door with pivot
+          const pivot = new THREE.Group();
+          pivot.position.set(-item.w / 2, 0, item.d / 2 + 0.008);
+
+          const facade = createBox(item.w - 0.02, item.h - 0.04, 0.015, (item.w - 0.02) / 2, item.h / 2, 0, sharedMats.slats);
+          facade.castShadow = true;
+          facade.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
+          pivot.add(facade);
+
+          const handle = createBox(0.015, 0.60, 0.02, item.w - 0.06, item.h / 2, 0.015, sharedMats.blackTrim);
+          pivot.add(handle);
+
+          pivot.userData = {
+            isDoorPivot: true,
+            doorIdx: 0,
+            isOpen: false,
+            openAngle: 1.25,
+            parentItem: item,
+            parentGroup: group
+          };
+
+          group.add(pivot);
+          group.userData.doors = [pivot];
           break;
         }
 
@@ -2773,6 +3536,41 @@
         case 'bath_vanity_unit': {
           const cabinet = createBox(item.w, item.h * 0.6, item.d, 0, item.h * 0.55, 0, sharedMats.microcement);
           group.add(cabinet);
+
+          // Internal cabinet shelf
+          const vShelf = createBox(item.w * 0.94, 0.015, item.d * 0.85, 0, item.h * 0.45, 0, sharedMats.oak);
+          group.add(vShelf);
+
+          // 2 Vanity Cabinet Doors under the sink
+          const vanityDoors = [];
+          const vDoorW = (item.w - 0.03) / 2;
+          const vDoorH = item.h * 0.55;
+          [-1, 1].forEach((side, idx) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(side * item.w / 2, 0, item.d / 2 + 0.008);
+
+            const doorMesh = createBox(vDoorW, vDoorH, 0.015, -side * vDoorW / 2, vDoorH / 2 + 0.08, 0, sharedMats.microcement);
+            doorMesh.castShadow = true;
+            doorMesh.userData = { isDoorPart: true, pivot, parentItem: item, parentGroup: group };
+            pivot.add(doorMesh);
+
+            const handle = createBox(0.012, 0.20, 0.015, -side * (vDoorW - 0.04), vDoorH / 2 + 0.08, 0.012, sharedMats.blackTrim);
+            pivot.add(handle);
+
+            pivot.userData = {
+              isDoorPivot: true,
+              doorIdx: idx,
+              isOpen: false,
+              openAngle: side * 1.15,
+              parentItem: item,
+              parentGroup: group
+            };
+
+            group.add(pivot);
+            vanityDoors.push(pivot);
+          });
+          group.userData.doors = vanityDoors;
+
           const top = createBox(item.w + 0.02, 0.03, item.d + 0.02, 0, item.h * 0.85 + 0.015, 0, sharedMats.marble);
           group.add(top);
           const basinG = new THREE.CylinderGeometry(0.24, 0.20, 0.14, 24);
@@ -2876,6 +3674,48 @@
       group.position.set(item.posX || 0, item.posY || 0.16, item.posZ || 0);
       if (item.rotY !== undefined) group.rotation.y = item.rotY;
       Object.assign(group.userData, { id: item.id, item: item, isInteractive: isObjectInteractive(item) });
+
+      // Clone materials per item instance to prevent shared material color leaks
+      group.traverse(child => {
+        if (child.isMesh && child.material) {
+          if (Array.isArray(child.material)) {
+            child.material = child.material.map(m => m.clone());
+          } else {
+            child.material = child.material.clone();
+          }
+        }
+      });
+
+      // Apply saved color customization
+      if (item.color) {
+        applyItemColorToGroup(group, item.color);
+      }
+
+      // Restore saved door/drawer states
+      if (group.userData.doors) {
+        group.userData.doors.forEach((pivot, i) => {
+          const key = `${item.id}_door_${pivot.userData.doorIdx || i}`;
+          if (furnitureDoorStates[key]) {
+            pivot.rotation.y = pivot.userData.openAngle || 1.15;
+            pivot.userData.isOpen = true;
+          }
+        });
+      }
+      if (group.userData.drawers) {
+        group.userData.drawers.forEach((drawer, i) => {
+          const key = `${item.id}_drawer_${drawer.userData.drawerIdx || i}`;
+          if (furnitureDoorStates[key]) {
+            drawer.position.z = (drawer.userData.baseZ || 0) + (drawer.userData.openDist || 0.25);
+            drawer.userData.isOpen = true;
+          }
+        });
+      }
+
+      // Update interior light if any doors are open
+      if (group.userData.interiorLight) {
+        const anyOpen = (group.userData.doors || []).some(d => d.userData && d.userData.isOpen);
+        group.userData.interiorLight.intensity = anyOpen ? 1.2 : 0.0;
+      }
 
       // Debug mode (?debug=1): Directional facing arrows
       if (window.location.search.includes('debug=1')) {
@@ -3584,21 +4424,32 @@
           .start();
       }
 
-      // 3. Wardrobe Doors Opening/Closing
+      // 3. Doors & Drawers Opening/Closing
       if (grp.userData.doors) {
-        grp.userData.doors.forEach((pivot, i) => {
-          const targetAngle = isOn ? (i % 2 === 0 ? 1 : -1) * 1.15 : 0;
-          new TWEEN.Tween(pivot.rotation)
-            .to({ y: targetAngle }, 600)
-            .easing(TWEEN.Easing.Cubic.Out)
-            .start();
+        grp.userData.doors.forEach((pivot) => {
+          if (typeof toggleDoorPivot === 'function') {
+            toggleDoorPivot(pivot, isOn);
+          }
+        });
+      }
+      if (grp.userData.drawers) {
+        grp.userData.drawers.forEach((drawer) => {
+          if (typeof toggleDrawer === 'function') {
+            toggleDrawer(drawer, isOn);
+          }
         });
       }
 
-      // 4. Shower Water Stream
+      // 4. Shower Water Stream, Particles & Steam
       if (grp.userData.waterStream) {
         grp.userData.waterStream.visible = isOn;
         grp.userData.waterStream.material.opacity = isOn ? 0.65 : 0.0;
+      }
+      if (grp.userData.waterParticles) {
+        grp.userData.waterParticles.forEach(wp => { wp.visible = isOn; });
+      }
+      if (grp.userData.steamParticles) {
+        grp.userData.steamParticles.forEach(sp => { sp.visible = isOn; });
       }
 
       // 5. Kitchen Hood
@@ -3606,6 +4457,11 @@
         new TWEEN.Tween(grp.userData.hoodLight)
           .to({ intensity: isOn ? 0.9 : 0.0 }, 400)
           .start();
+      }
+
+      // 6. Backlit Mirror Light
+      if (grp.userData.mirrorLight) {
+        grp.userData.mirrorLight.intensity = isOn ? 1.4 : 0.0;
       }
 
       if (selectionHelper && selectedFurnitureId === grp.userData.id) {
@@ -3710,7 +4566,7 @@
     function onSingleClickCanvas() {
       raycaster.setFromCamera(mousePos, camera);
 
-      // 1. Check doors
+      // 1. Check architectural opening doors (Д-1, Д-2, Д-3)
       const doorHits = raycaster.intersectObjects(doorsGroup.children, true);
       if (doorHits.length > 0) {
         const dGrp = getTopDoorGroup(doorHits[0].object);
@@ -3720,18 +4576,58 @@
         }
       }
 
-      // 2. Check furniture
+      // 2. Check wall switches
+      const wallHits = raycaster.intersectObjects(wallsGroup.children, true);
+      for (let i = 0; i < wallHits.length; i++) {
+        let cur = wallHits[i].object;
+        while (cur && cur !== scene) {
+          if (cur.userData && cur.userData.isWallSwitch && cur.userData.roomId) {
+            toggleRoomLighting(cur.userData.roomId);
+            return;
+          }
+          cur = cur.parent;
+        }
+      }
+
+      // 3. Check furniture and furniture doors/drawers
       const intersects = raycaster.intersectObjects(furnitureGroup.children, true);
       if (intersects.length > 0) {
         const topGrp = getTopFurnitureGroup(intersects[0].object);
+
+        // Check if specific door or drawer clicked
+        let cur = intersects[0].object;
+        let hitDoorPivot = null;
+        let hitDrawer = null;
+        while (cur && cur !== topGrp && cur !== scene) {
+          if (cur.userData && cur.userData.isDoorPart && cur.userData.pivot) {
+            hitDoorPivot = cur.userData.pivot;
+            break;
+          }
+          if (cur.userData && cur.userData.isDrawerPart && cur.userData.drawer) {
+            hitDrawer = cur.userData.drawer;
+            break;
+          }
+          cur = cur.parent;
+        }
+
+        if (hitDoorPivot) {
+          toggleDoorPivot(hitDoorPivot);
+          if (topGrp) selectFurnitureObject(topGrp, false);
+          return;
+        }
+        if (hitDrawer) {
+          toggleDrawer(hitDrawer);
+          if (topGrp) selectFurnitureObject(topGrp, false);
+          return;
+        }
+
         if (topGrp) {
           selectFurnitureObject(topGrp, true);
           return;
         }
       }
 
-      // 3. Clicked on empty floor or exterior:
-      // Deselect only if something is selected, leaving camera in place!
+      // 4. Clicked on empty floor or exterior:
       if (selectedFurnitureId !== null) {
         deselectFurnitureObject(false);
       }
@@ -3833,6 +4729,16 @@
       } else if (interactiveWrap) {
         interactiveWrap.style.display = 'none';
       }
+
+      // Doors & drawers inspector controls
+      if (typeof updateInspectorDoorsButton === 'function') {
+        updateInspectorDoorsButton(item);
+      }
+
+      // Room lighting inspector controls
+      if (typeof updateRoomLightingUI === 'function') {
+        updateRoomLightingUI(item.roomId);
+      }
     }
 
     function applyColorSwatch(colorVal) {
@@ -3841,7 +4747,18 @@
         it.color = colorVal;
         store.saveState();
         rebuildFurniture();
-        showToast('Цветовая отделка элемента изменена');
+
+        // Invalidate thumbCache and regenerate thumbnail within 2s
+        if (typeof renderItemThumbnail === 'function') {
+          thumbCache.delete(it.id);
+          renderItemThumbnail(it.id).then(dataUrl => {
+            const inspImg = document.getElementById('inspect-obj-img');
+            if (inspImg && selectedFurnitureId === it.id) {
+              inspImg.src = dataUrl;
+            }
+          });
+        }
+        showToast('Отделка предмета обновлена');
       }
     }
 
@@ -3938,10 +4855,49 @@
     window.addEventListener('resize', onWindowResize);
 
     // --- ANIMATION LOOP ---
+    let lastPointLightUpdate = 0;
     function animate(time) {
       requestAnimationFrame(animate);
       TWEEN.update(time);
       controls.update();
+
+      // Animated shower water particles & steam (when shower is ON)
+      if (furnitureGroup) {
+        for (let i = 0; i < furnitureGroup.children.length; i++) {
+          const grp = furnitureGroup.children[i];
+          if (grp.userData.item && grp.userData.item.meshType === 'shower_cabin_corner') {
+            const wp = grp.userData.waterParticles;
+            if (wp && wp[0] && wp[0].visible) {
+              for (let w = 0; w < wp.length; w++) {
+                wp[w].position.y -= 0.025;
+                if (wp[w].position.y < 0.15) {
+                  wp[w].position.y = 1.9 + (w % 5) * 0.06;
+                }
+              }
+              const sp = grp.userData.steamParticles;
+              if (sp) {
+                for (let s = 0; s < sp.length; s++) {
+                  sp[s].position.y += 0.003;
+                  sp[s].rotation.y += 0.01;
+                  if (sp[s].position.y > 2.3) {
+                    sp[s].position.y = 1.5 + (s % 3) * 0.1;
+                  }
+                }
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      // Dynamic PointLight manager: max 6 active PointLights nearest to camera
+      if (time - lastPointLightUpdate > 120) {
+        lastPointLightUpdate = time;
+        if (typeof updateDynamicPointLights === 'function') {
+          updateDynamicPointLights();
+        }
+      }
+
       renderer.render(scene, camera);
     }
 
