@@ -25,6 +25,8 @@
 
   <!-- Architectural Data Engine -->
   <script src="nexora-data.js"></script>
+  <script src="nexora-projects.js"></script>
+  <script src="nexora-builder.js"></script>
 
   <style>
     * {
@@ -923,6 +925,171 @@
       font-weight: 600;
     }
 
+    /* CAD Builder & Underlay Toolbar Styles */
+    .cad-builder-guide-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-x: auto;
+    }
+    .guide-step {
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+    .guide-step.active {
+      background: var(--bg-active);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .guide-arrow {
+      color: var(--border-strong);
+      user-select: none;
+    }
+    .cad-builder-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .cad-builder-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cad-toolbar-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .cad-tool-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text);
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cad-tool-btn:hover {
+      background: var(--bg-subtle);
+    }
+    .cad-tool-btn.active {
+      background: var(--bg-active);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+    .cad-opacity-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .cad-opacity-wrap input[type="range"] {
+      width: 60px;
+      cursor: pointer;
+    }
+    .cad-floors-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .cad-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--text);
+      padding: 4px 6px;
+      outline: none;
+    }
+    .project-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .project-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .project-card:hover {
+      border-color: var(--border-strong);
+    }
+    .project-card.active-project {
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+    }
+    .project-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .project-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+    .project-card-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-active);
+      color: var(--text);
+    }
+    .project-card-stats {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .project-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .project-tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .project-tab-btn.active {
+      background: var(--bg-active);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+
     /* Screen 5: Materials Collection */
     .materials-screen-view {
       padding: 24px 32px;
@@ -1341,6 +1508,53 @@
               <span class="cad-doc-scale">МАСШТАБ 1:100 / СТАДИЯ АР / ФОРМАТ А3 / ОБЩАЯ ПЛОЩАДЬ 108.0 м²</span>
             </div>
 
+            <!-- STEP GUIDANCE BANNER -->
+            <div class="cad-builder-guide-banner" id="cad-builder-guide-banner">
+              <span class="guide-step active" id="guide-step-1">1 Загрузите фото/план</span>
+              <span class="guide-arrow">→</span>
+              <span class="guide-step" id="guide-step-2">2 Калибруйте масштаб (2 клика)</span>
+              <span class="guide-arrow">→</span>
+              <span class="guide-step" id="guide-step-3">3 Обведите стены (Стена)</span>
+              <span class="guide-arrow">→</span>
+              <span class="guide-step" id="guide-step-4">4 Задайте комнаты (Комната)</span>
+              <span class="guide-arrow">→</span>
+              <span class="guide-step" id="guide-step-5">5 Поставьте мебель и двери</span>
+            </div>
+
+            <!-- CAD BUILDER & UNDERLAY TOOLBAR -->
+            <div class="cad-builder-toolbar">
+              <div class="cad-builder-group">
+                <span class="cad-toolbar-label">Инструменты:</span>
+                <button class="cad-tool-btn active" id="btn-cad-tool-select" onclick="setBuilderTool('select')" title="Выбор">🎯 Выбор</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-wall" onclick="setBuilderTool('wall')" title="Стена (Shift — ортогонально)">🧱 Стена</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-room" onclick="setBuilderTool('room')" title="Комната (клик по углам, замкните контур)">📐 Комната</button>
+              </div>
+
+              <div class="cad-builder-group">
+                <span class="cad-toolbar-label">Подложка плана:</span>
+                <input type="file" id="underlay-file-input" accept="image/*,.pdf" style="display:none;" onchange="handleUnderlayFileUpload(event)">
+                <button class="cad-tool-btn" onclick="document.getElementById('underlay-file-input').click()">📁 Загрузить план</button>
+                <button class="cad-tool-btn active" id="btn-toggle-underlay" onclick="toggleUnderlayVisibility()" title="Скрыть/Показать">👁</button>
+                <label class="cad-opacity-wrap" title="Прозрачность">
+                  <span id="underlay-opacity-label">50%</span>
+                  <input type="range" id="underlay-opacity-slider" min="0" max="100" value="50" oninput="setUnderlayOpacity(this.value)">
+                </label>
+                <button class="cad-tool-btn" id="btn-calibrate-underlay" onclick="startUnderlayCalibration()" title="Калибровка масштаба по 2 точкам">📏 Калибровка (2 клика)</button>
+                <button class="cad-tool-btn" onclick="startUnderlayAlignment()" title="Выравнивание плана по линии">🔄 Выровнять</button>
+              </div>
+
+              <div class="cad-builder-group">
+                <span class="cad-toolbar-label">Этаж:</span>
+                <div id="cad-floors-pills" class="cad-floors-pills"></div>
+                <button class="cad-tool-btn" onclick="addFloorFromUI()" title="Добавить этаж (до 6)">+ Этаж</button>
+                <select class="cad-select" id="cad-floor-view-mode" onchange="setFloorViewMode(this.value)">
+                  <option value="all">Все этажи</option>
+                  <option value="active">Только активный</option>
+                  <option value="ghost">С призраком нижних</option>
+                </select>
+              </div>
+            </div>
+
             <div class="cad-drawing-svg-wrap">
               <svg class="cad-render-svg-elem" id="cad-render-svg" viewBox="0 0 1150 720" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
@@ -1411,75 +1625,110 @@
         </div>
       </section>
 
-      <!-- SCREEN 1: PROJECT PASSPORT -->
+      <!-- SCREEN 1: PROJECT PASSPORT & PROJECTS MANAGER -->
       <section class="screen-panel" id="screen-view-project">
         <div class="estimate-screen-view">
           <div class="estimate-wrapper">
-            <div class="catalog-title-col" style="margin-bottom:20px;">
-              <h2>Паспорт архитектурного проекта NEXORA</h2>
-              <p>Технические характеристики, планировочные показатели и баланс площадей</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+              <div class="catalog-title-col">
+                <h2 id="project-view-heading">Мои проекты и шаблоны</h2>
+                <p id="project-view-subheading">Создание проектов с нуля, выбор шаблонов, сохранение в IndexedDB, экспорт и импорт .nexora.json</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="project-tab-btn active" id="tab-btn-projects" onclick="switchProjectSubTab('projects')">📁 Мои проекты</button>
+                <button class="project-tab-btn" id="tab-btn-passport" onclick="switchProjectSubTab('passport')">📋 Паспорт проекта</button>
+              </div>
             </div>
 
-            <table class="dims-table" style="font-size:13px; line-height:2.2;">
-              <tr>
-                <td>Наименование объекта</td>
-                <td class="val-sans">Одноэтажная резиденция «Nexora One»</td>
-              </tr>
-              <tr>
-                <td>Общая площадь здания</td>
-                <td class="val-mono">108.0 м²</td>
-              </tr>
-              <tr>
-                <td>Жилая площадь (Гостиная-кухня + Спальня)</td>
-                <td class="val-mono">81.9 м²</td>
-              </tr>
-              <tr>
-                <td>Вспомогательная площадь (Холл + Ванная)</td>
-                <td class="val-mono">26.1 м²</td>
-              </tr>
-              <tr>
-                <td>Количество этажей</td>
-                <td class="val-mono">1 этаж</td>
-              </tr>
-              <tr>
-                <td>Высота потолков в чистоте</td>
-                <td class="val-mono">3.00 м</td>
-              </tr>
-              <tr>
-                <td>Конструктивная схема</td>
-                <td class="val-sans">Монолитный железобетонный безригельный каркас</td>
-              </tr>
-              <tr>
-                <td>Наружные стены</td>
-                <td class="val-sans">Керамоблок 380 мм + минераловатный утеплитель 150 мм (толщина 400 мм)</td>
-              </tr>
-              <tr>
-                <td>Внутренние перегородки</td>
-                <td class="val-sans">Полнотелый кирпич / двойной ГКЛ с шумоизоляцией (толщина 200 мм)</td>
-              </tr>
-              <tr>
-                <td>Фасадная система</td>
-                <td class="val-sans">Вентилируемый фасад с панелями из известняка и термо-дуба</td>
-              </tr>
-              <tr>
-                <td>Светопрозрачные конструкции</td>
-                <td class="val-sans">Алюминиевый теплый профиль Reynaers MasterLine 8, тройной стеклопакет</td>
-              </tr>
-              <tr>
-                <td>Кровля</td>
-                <td class="val-sans">Плоская неэксплуатируемая с внутренним организованным водостоком</td>
-              </tr>
-              <tr>
-                <td>Итоговый бюджет проекта</td>
-                <td class="val-mono" style="font-weight:700;">48 500 000 ₸</td>
-              </tr>
-            </table>
+            <!-- SUB-TAB 1: PROJECTS GALLERY -->
+            <div id="subtab-view-projects">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+                <button class="btn-header primary" onclick="createNewProject('empty')">
+                  + Новый пустой проект
+                </button>
+                <button class="btn-header" onclick="createNewProject('villa108')">
+                  🏠 Шаблон: Вилла 108&nbsp;м²
+                </button>
+                <button class="btn-header" onclick="createNewProject('loft75')">
+                  🏙 Шаблон: Лофт 75&nbsp;м²
+                </button>
+                <input type="file" id="project-import-input" accept=".json" style="display:none;" onchange="handleProjectFileImport(event)">
+                <button class="btn-header" onclick="document.getElementById('project-import-input').click()">
+                  📥 Импорт .nexora.json
+                </button>
+                <button class="btn-header" onclick="exportCurrentProjectJSON()">
+                  📤 Экспорт .nexora.json
+                </button>
+              </div>
 
-            <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026</span>
-              <button class="btn-header primary" onclick="switchNavScreen('3d')">
-                Открыть 3D-модель
-              </button>
+              <div class="project-cards-grid" id="project-cards-grid">
+                <!-- Dynamically rendered project cards from IndexedDB -->
+              </div>
+            </div>
+
+            <!-- SUB-TAB 2: PROJECT PASSPORT -->
+            <div id="subtab-view-passport" style="display:none;">
+              <table class="dims-table" style="font-size:13px; line-height:2.2;" id="project-passport-table">
+                <tr>
+                  <td>Наименование объекта</td>
+                  <td class="val-sans" id="pass-name">Одноэтажная резиденция «Nexora One»</td>
+                </tr>
+                <tr>
+                  <td>Общая площадь здания</td>
+                  <td class="val-mono" id="pass-total-area">108.0&nbsp;м²</td>
+                </tr>
+                <tr>
+                  <td>Жилая площадь (Гостиная-кухня + Спальня)</td>
+                  <td class="val-mono" id="pass-living-area">81.9&nbsp;м²</td>
+                </tr>
+                <tr>
+                  <td>Вспомогательная площадь (Холл + Ванная)</td>
+                  <td class="val-mono" id="pass-aux-area">26.1&nbsp;м²</td>
+                </tr>
+                <tr>
+                  <td>Количество этажей</td>
+                  <td class="val-mono" id="pass-floors-count">1 этаж</td>
+                </tr>
+                <tr>
+                  <td>Высота потолков в чистоте</td>
+                  <td class="val-mono" id="pass-ceiling-height">3.00&nbsp;м</td>
+                </tr>
+                <tr>
+                  <td>Конструктивная схема</td>
+                  <td class="val-sans">Монолитный железобетонный безригельный каркас</td>
+                </tr>
+                <tr>
+                  <td>Наружные стены</td>
+                  <td class="val-sans">Керамоблок 380&nbsp;мм + минераловатный утеплитель 150&nbsp;мм (толщина 400&nbsp;мм)</td>
+                </tr>
+                <tr>
+                  <td>Внутренние перегородки</td>
+                  <td class="val-sans">Полнотелый кирпич / двойной ГКЛ с шумоизоляцией (толщина 200&nbsp;мм)</td>
+                </tr>
+                <tr>
+                  <td>Фасадная система</td>
+                  <td class="val-sans">Вентилируемый фасад с панелями из известняка и термо-дуба</td>
+                </tr>
+                <tr>
+                  <td>Светопрозрачные конструкции</td>
+                  <td class="val-sans">Алюминиевый теплый профиль Reynaers MasterLine 8, тройной стеклопакет</td>
+                </tr>
+                <tr>
+                  <td>Кровля</td>
+                  <td class="val-sans">Плоская неэксплуатируемая с внутренним организованным водостоком</td>
+                </tr>
+                <tr>
+                  <td>Итоговый бюджет проекта</td>
+                  <td class="val-mono" id="pass-budget" style="font-weight:700;">48 500 000 ₸</td>
+                </tr>
+              </table>
+
+              <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026</span>
+                <button class="btn-header primary" onclick="switchNavScreen('3d')">
+                  Открыть 3D-модель
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2470,12 +2719,21 @@
 
     // --- ARCHITECTURAL WALL GENERATION (Physical Real-World Repeats Per Room) ---
     function buildArchitecture() {
+      if (typeof transformControls !== 'undefined' && transformControls) {
+        transformControls.detach();
+      }
       while(wallsGroup.children.length > 0) wallsGroup.remove(wallsGroup.children[0]);
       while(roofGroup.children.length > 0) roofGroup.remove(roofGroup.children[0]);
+      for (let k in floorMeshes) delete floorMeshes[k];
 
-      const wallH = isCutaway ? 1.20 : 3.0;
+      const pState = store.getState();
+      const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+
+      const activeFloor = window.NexoraBuilder ? window.NexoraBuilder.getActiveFloor() : { height: 3.0 };
+      const wallH = isCutaway ? 1.20 : (activeFloor ? activeFloor.height : 3.0);
       const halfH = wallH / 2;
 
+      if (isDefaultVilla) {
       // 1. Great Room (61.7 m², 11.0 × 5.6 m) — Natural Oak Parquet (repeat: 11.0, 5.6)
       const greatGeom = new THREE.BoxGeometry(11.0, 0.1, 5.6);
       greatGeom.setAttribute('uv2', greatGeom.attributes.uv.clone());
@@ -2640,16 +2898,88 @@
         wallsGroup.add(ceil);
       }
 
-      // Build 3D hinged doors in openings
-      buildDoors();
+      }
 
-      // Build Ceiling Lighting System & Wall Switches
-      buildCeilingLights();
+      // Build any user-drawn custom walls in state.walls:
+      if (pState.walls && pState.walls.length > 0) {
+        pState.walls.forEach(w => {
+          const dx = w.end.x - w.start.x;
+          const dz = w.end.z - w.start.z;
+          const len = Math.sqrt(dx * dx + dz * dz);
+          if (len < 0.05) return;
+          const midX = (w.start.x + w.end.x) / 2;
+          const midZ = (w.start.z + w.end.z) / 2;
+          const angle = Math.atan2(dz, dx);
+          const h = w.height || wallH;
+          const t = w.thickness || 0.20;
+          const wGeom = new THREE.BoxGeometry(len, h, t);
+          wGeom.setAttribute('uv2', wGeom.attributes.uv.clone());
+          const wallMesh = new THREE.Mesh(wGeom, sharedMats.plaster);
+          wallMesh.position.set(midX, h / 2, midZ);
+          wallMesh.rotation.y = -angle;
+          wallMesh.castShadow = true;
+          wallMesh.receiveShadow = true;
+          wallMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+          wallsGroup.add(wallMesh);
+        });
+      }
 
-      // Flat Architectural Roof
-      const roofSlab = createBox(11.8, 0.35, 10.6, 0, 3.175, 0.7, sharedMats.plaster);
-      roofGroup.add(roofSlab);
-      roofGroup.visible = !isCutaway;
+      // Build any user-drawn custom rooms in state.rooms:
+      if (pState.rooms && pState.rooms.length > 0) {
+        pState.rooms.forEach(r => {
+          if (isDefaultVilla && (r.id === 'rm_great_room' || r.id === 'rm_master_bed' || r.id === 'rm_hall' || r.id === 'rm_bath')) return;
+          if (!r.points || r.points.length < 3) return;
+          const shape = new THREE.Shape();
+          shape.moveTo(r.points[0].x, r.points[0].z);
+          for (let i = 1; i < r.points.length; i++) {
+            shape.lineTo(r.points[i].x, r.points[i].z);
+          }
+          shape.closePath();
+          const geom = new THREE.ShapeGeometry(shape);
+          geom.rotateX(Math.PI / 2);
+          geom.setAttribute('uv2', geom.attributes.uv.clone());
+          const mat = (pbrSets && pbrSets[r.floorMatId]) ? createFloorPbrMaterial(pbrSets[r.floorMatId], 4.0, 4.0, 0.5) : sharedMats.oak;
+          const rMesh = new THREE.Mesh(geom, mat);
+          rMesh.position.y = 0.05;
+          rMesh.receiveShadow = true;
+          rMesh.userData = { isFloor: true, roomId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
+          floorMeshes[r.id] = rMesh;
+          wallsGroup.add(rMesh);
+        });
+      }
+
+      // Multi-floor stairs support:
+      const floors = window.NexoraBuilder ? window.NexoraBuilder.getFloors() : [];
+      if (floors && floors.length > 1) {
+        for (let fi = 1; fi < floors.length; fi++) {
+          const stairGroup = new THREE.Group();
+          const numSteps = 16;
+          const stHeight = floors[fi - 1].height || 3.0;
+          const stepRise = stHeight / numSteps;
+          const stepRun = 2.8 / numSteps;
+          for (let s = 0; s < numSteps; s++) {
+            const stepG = new THREE.BoxGeometry(1.0, stepRise, stepRun);
+            stepG.setAttribute('uv2', stepG.attributes.uv.clone());
+            const stepM = new THREE.Mesh(stepG, sharedMats.oak);
+            stepM.position.set(0, (s + 0.5) * stepRise, (s + 0.5) * stepRun - 1.4);
+            stepM.castShadow = true;
+            stepM.receiveShadow = true;
+            stairGroup.add(stepM);
+          }
+          stairGroup.position.set(0.5, floors[fi - 1].elevation, -2.1);
+          stairGroup.userData = { isStairs: true, floorId: floors[fi].id };
+          wallsGroup.add(stairGroup);
+        }
+      }
+
+      // Build 3D hinged doors in openings (for default villa)
+      if (isDefaultVilla) {
+        buildDoors();
+        buildCeilingLights();
+        const roofSlab = createBox(11.8, 0.35, 10.6, 0, 3.175, 0.7, sharedMats.plaster);
+        roofGroup.add(roofSlab);
+        roofGroup.visible = !isCutaway;
+      }
     }
 
     // --- 3D INTERACTIVE DOORS ENGINE (Physics, Swing Obstacle Detection & Inspector) ---
@@ -4597,6 +4927,116 @@
       `;
 
       if (currentCadSheetKey === 'floor') {
+        const pState = store.getState();
+        const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+
+        // 1. Floor Plan Underlay Image
+        if (window.NexoraBuilder && window.NexoraBuilder.underlay.imageSrc && window.NexoraBuilder.underlay.visible) {
+          const u = window.NexoraBuilder.underlay;
+          const cx = u.x + (u.renderWidth || 600) / 2;
+          const cy = u.y + (u.renderHeight || 450) / 2;
+          markup += `
+            <image href="${u.imageSrc}" x="${u.x}" y="${u.y}" width="${u.renderWidth || 600}" height="${u.renderHeight || 450}"
+                   opacity="${u.opacity}" transform="rotate(${u.rotationDeg || 0} ${cx} ${cy})"
+                   style="pointer-events:none;" id="cad-underlay-image"/>
+          `;
+
+          if (u.calibrating && u.calibrationPoints.length > 0) {
+            u.calibrationPoints.forEach((p, idx) => {
+              markup += `
+                <circle cx="${p.x}" cy="${p.y}" r="6" fill="#ff4444" stroke="var(--bg-surface)" stroke-width="2"/>
+                <text x="${p.x + 8}" y="${p.y - 8}" fill="#ff4444" font-family="var(--font-mono)" font-size="11" font-weight="700">
+                  ${idx === 0 ? 'A' : 'Б'}
+                </text>
+              `;
+            });
+            if (u.calibrationPoints.length === 1 && window.currentSvgMousePos) {
+              const p1 = u.calibrationPoints[0];
+              const p2 = window.currentSvgMousePos;
+              markup += `
+                <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#ff4444" stroke-width="1.5" stroke-dasharray="4,4"/>
+              `;
+            }
+          }
+        }
+
+        // 2. Custom User-Drawn Walls from state.walls
+        if (pState.walls && pState.walls.length > 0) {
+          pState.walls.forEach(w => {
+            const p1 = window.toSvgCoords(w.start.x, w.start.z);
+            const p2 = window.toSvgCoords(w.end.x, w.end.z);
+            const thick = (w.thickness || 0.20) * 50;
+            markup += `
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--border-strong)" stroke-width="${thick}" stroke-linecap="round"/>
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--bg-surface)" stroke-width="${Math.max(1, thick - 3)}" stroke-linecap="round"/>
+            `;
+          });
+        }
+
+        // 3. Custom User-Drawn Rooms with Gauss Area Formula Badge
+        if (pState.rooms && pState.rooms.length > 0) {
+          pState.rooms.forEach(r => {
+            if (isDefaultVilla && (r.id === 'rm_great_room' || r.id === 'rm_master_bed' || r.id === 'rm_hall' || r.id === 'rm_bath')) return;
+            if (!r.points || r.points.length < 3) return;
+            const ptsStr = r.points.map(p => {
+              const sp = window.toSvgCoords(p.x, p.z);
+              return `${sp.x},${sp.y}`;
+            }).join(' ');
+            let cx = 0, cy = 0;
+            r.points.forEach(p => {
+              const sp = window.toSvgCoords(p.x, p.z);
+              cx += sp.x;
+              cy += sp.y;
+            });
+            cx /= r.points.length;
+            cy /= r.points.length;
+            markup += `
+              <polygon points="${ptsStr}" fill="rgba(180, 160, 140, 0.15)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5,3"/>
+              <rect x="${cx - 50}" y="${cy - 20}" width="100" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1"/>
+              <text x="${cx}" y="${cy - 5}" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">${r.name}</text>
+              <text x="${cx}" y="${cy + 11}" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)" text-anchor="middle">${(r.area || 0).toFixed(2)}&nbsp;м²</text>
+            `;
+          });
+        }
+
+        // 4. Live Tool Drawing Previews
+        if (window.NexoraBuilder) {
+          if (window.NexoraBuilder.activeTool === 'wall' && window.NexoraBuilder.tempWallStart && window.currentSvgMousePos) {
+            const p1 = window.toSvgCoords(window.NexoraBuilder.tempWallStart.x, window.NexoraBuilder.tempWallStart.z);
+            let p2 = window.currentSvgMousePos;
+            if (window.NexoraBuilder.isShiftPressed) {
+              const dx = Math.abs(p2.x - p1.x);
+              const dy = Math.abs(p2.y - p1.y);
+              if (dx > dy) p2 = { x: p2.x, y: p1.y };
+              else p2 = { x: p1.x, y: p2.y };
+            }
+            const lenPx = Math.sqrt((p2.x - p1.x)**2 + (p2.y - p1.y)**2);
+            const lenMm = Math.round((lenPx / 50) * 1000);
+            markup += `
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--accent)" stroke-width="3" stroke-dasharray="4,4"/>
+              <circle cx="${p1.x}" cy="${p1.y}" r="4" fill="var(--accent)"/>
+              <circle cx="${p2.x}" cy="${p2.y}" r="4" fill="var(--accent)"/>
+              <rect x="${(p1.x+p2.x)/2 - 30}" y="${(p1.y+p2.y)/2 - 16}" width="60" height="20" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="0.8"/>
+              <text x="${(p1.x+p2.x)/2}" y="${(p1.y+p2.y)/2 - 2}" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="middle">${lenMm}&nbsp;мм</text>
+            `;
+          } else if (window.NexoraBuilder.activeTool === 'room' && window.NexoraBuilder.drawingPoints.length > 0) {
+            window.NexoraBuilder.drawingPoints.forEach((pt, idx) => {
+              const sp = window.toSvgCoords(pt.x, pt.z);
+              markup += `
+                <circle cx="${sp.x}" cy="${sp.y}" r="5" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.5"/>
+                <text x="${sp.x + 8}" y="${sp.y - 6}" font-family="var(--font-mono)" font-size="9" fill="var(--accent)">${idx + 1}</text>
+              `;
+            });
+            if (window.NexoraBuilder.drawingPoints.length > 1) {
+              const polyPts = window.NexoraBuilder.drawingPoints.map(pt => {
+                const sp = window.toSvgCoords(pt.x, pt.z);
+                return `${sp.x},${sp.y}`;
+              }).join(' ');
+              markup += `<polyline points="${polyPts}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+            }
+          }
+        }
+
         // Plan Coordinates: Building 550px wide x 490px deep
         // Top-left: (160, 110)
         markup += `
@@ -4904,6 +5344,313 @@
         window.print();
       }, 300);
     }
+
+    // --- BUILDER & PROJECTS MANAGER CONTROLLER ---
+    function switchProjectSubTab(tab) {
+      const isProj = (tab === 'projects');
+      const elProj = document.getElementById('subtab-view-projects');
+      const elPass = document.getElementById('subtab-view-passport');
+      if (elProj) elProj.style.display = isProj ? 'block' : 'none';
+      if (elPass) elPass.style.display = isProj ? 'none' : 'block';
+      const btnP = document.getElementById('tab-btn-projects');
+      const btnPass = document.getElementById('tab-btn-passport');
+      if (btnP) btnP.classList.toggle('active', isProj);
+      if (btnPass) btnPass.classList.toggle('active', !isProj);
+      if (isProj) renderProjectsGallery();
+      else updateProjectPassportTable();
+    }
+    window.switchProjectSubTab = switchProjectSubTab;
+
+    async function renderProjectsGallery() {
+      const grid = document.getElementById('project-cards-grid');
+      if (!grid || !window.NexoraProjectsDB) return;
+      const list = await window.NexoraProjectsDB.listProjects();
+      const curr = store.getState();
+      let html = '';
+      list.forEach(p => {
+        const isCurrent = (p.id === curr.id || (p.id === 'proj_villa_108' && curr.projectMeta && curr.projectMeta.totalArea === 108.0));
+        const totalArea = p.projectMeta ? p.projectMeta.totalArea : 0;
+        const floorsCount = p.floors ? p.floors.length : (p.projectMeta ? p.projectMeta.floorsCount : 1);
+        const name = p.projectMeta ? p.projectMeta.name : 'Без названия';
+        const type = p.projectMeta ? p.projectMeta.type : 'Проект';
+        const updated = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString('ru-RU') : '';
+
+        html += `
+          <div class="project-card ${isCurrent ? 'active-project' : ''}">
+            <div>
+              <div class="project-card-header">
+                <h3 class="project-card-title">${name}</h3>
+                ${isCurrent ? '<span class="project-card-badge">Активный</span>' : ''}
+              </div>
+              <div class="project-card-stats">
+                <div>Тип: <strong>${type}</strong></div>
+                <div>Площадь: <strong>${totalArea}&nbsp;м²</strong> • Этажей: <strong>${floorsCount}</strong></div>
+                <div style="font-size:10.5px; margin-top:4px; color:var(--text-muted);">Обновлен: ${updated}</div>
+              </div>
+            </div>
+            <div class="project-card-actions">
+              ${!isCurrent ? `<button class="btn-header primary" onclick="openProject('${p.id}')">Открыть</button>` : '<span style="font-size:11px; color:var(--text-muted); align-self:center;">Открыт в редакторе</span>'}
+              <button class="btn-header" onclick="duplicateProject('${p.id}')">Дублировать</button>
+              <button class="btn-header" onclick="renameProject('${p.id}')">Имя</button>
+              ${list.length > 1 ? `<button class="btn-header" onclick="deleteProject('${p.id}')">Удалить</button>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+    window.renderProjectsGallery = renderProjectsGallery;
+
+    async function openProject(id) {
+      if (!window.NexoraProjectsDB) return;
+      const proj = await window.NexoraProjectsDB.getProject(id);
+      if (!proj) return;
+      store.setState(proj);
+      rebuild3DArchitecture();
+      showToast(`Проект «${proj.projectMeta.name}» загружен`);
+      renderProjectsGallery();
+    }
+    window.openProject = openProject;
+
+    async function createNewProject(type) {
+      if (!window.NexoraProjectsDB) return;
+      let newProj = null;
+      if (type === 'empty') {
+        newProj = window.NexoraProjectsDB.getEmptyProjectTemplate();
+      } else if (type === 'loft75') {
+        newProj = window.NexoraProjectsDB.getLoft75Template();
+      } else if (type === 'villa108') {
+        store.resetToDefaults();
+        newProj = JSON.parse(JSON.stringify(store.getState()));
+        newProj.id = `proj_villa_${Date.now()}`;
+        newProj.projectMeta.name = 'Вилла 108&nbsp;м²';
+      }
+      if (newProj) {
+        await window.NexoraProjectsDB.saveProject(newProj);
+        store.setState(newProj);
+        rebuild3DArchitecture();
+        showToast(`Создан проект: ${newProj.projectMeta.name}`);
+        renderProjectsGallery();
+      }
+    }
+    window.createNewProject = createNewProject;
+
+    async function duplicateProject(id) {
+      if (!window.NexoraProjectsDB) return;
+      const copy = await window.NexoraProjectsDB.duplicateProject(id);
+      if (copy) {
+        showToast(`Создана копия: ${copy.projectMeta.name}`);
+        renderProjectsGallery();
+      }
+    }
+    window.duplicateProject = duplicateProject;
+
+    async function renameProject(id) {
+      if (!window.NexoraProjectsDB) return;
+      const proj = await window.NexoraProjectsDB.getProject(id);
+      if (!proj) return;
+      const newName = prompt('Введите новое название проекта:', proj.projectMeta.name);
+      if (newName && newName.trim()) {
+        await window.NexoraProjectsDB.renameProject(id, newName.trim());
+        const cur = store.getState();
+        if (cur.id === id) {
+          cur.projectMeta.name = newName.trim();
+          store.saveState();
+        }
+        showToast('Проект переименован');
+        renderProjectsGallery();
+      }
+    }
+    window.renameProject = renameProject;
+
+    async function deleteProject(id) {
+      if (!window.NexoraProjectsDB) return;
+      if (!confirm('Вы уверены, что хотите удалить этот проект?')) return;
+      await window.NexoraProjectsDB.deleteProject(id);
+      showToast('Проект удален');
+      const list = await window.NexoraProjectsDB.listProjects();
+      if (list.length > 0 && store.getState().id === id) {
+        openProject(list[0].id);
+      } else {
+        renderProjectsGallery();
+      }
+    }
+    window.deleteProject = deleteProject;
+
+    function handleProjectFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const success = store.importProjectJSON(e.target.result);
+        if (success) {
+          const state = store.getState();
+          state.id = `proj_imported_${Date.now()}`;
+          if (window.NexoraProjectsDB) {
+            await window.NexoraProjectsDB.saveProject(state);
+          }
+          rebuild3DArchitecture();
+          showToast('Проект .nexora.json успешно импортирован');
+          renderProjectsGallery();
+        } else {
+          alert('Ошибка при импорте: неверный формат файла .nexora.json');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+    window.handleProjectFileImport = handleProjectFileImport;
+
+    function exportCurrentProjectJSON() {
+      store.exportProjectJSON();
+    }
+    window.exportCurrentProjectJSON = exportCurrentProjectJSON;
+
+    function updateProjectPassportTable() {
+      const state = store.getState();
+      const meta = state.projectMeta || {};
+      const elName = document.getElementById('pass-name');
+      const elTot = document.getElementById('pass-total-area');
+      const elLiv = document.getElementById('pass-living-area');
+      const elAux = document.getElementById('pass-aux-area');
+      const elFloors = document.getElementById('pass-floors-count');
+      const elCeil = document.getElementById('pass-ceiling-height');
+      const elBudget = document.getElementById('pass-budget');
+
+      if (elName) elName.innerText = meta.name || 'Проект';
+      if (elTot) elTot.innerHTML = `${meta.totalArea || 0}&nbsp;м²`;
+      if (elLiv) elLiv.innerHTML = `${meta.livingArea || 0}&nbsp;м²`;
+      if (elAux) elAux.innerHTML = `${Math.max(0, (meta.totalArea || 0) - (meta.livingArea || 0)).toFixed(1)}&nbsp;м²`;
+      if (elFloors) elFloors.innerText = `${meta.floorsCount || 1} этаж(ей)`;
+      if (elCeil) elCeil.innerHTML = `${(meta.ceilingHeight || 3.0).toFixed(2)}&nbsp;м`;
+      if (elBudget && state.estimate && state.estimate.summary) {
+        elBudget.innerText = `${state.estimate.summary.grandTotal.toLocaleString('ru-RU')} ₸`;
+      }
+    }
+    window.updateProjectPassportTable = updateProjectPassportTable;
+
+    function setBuilderTool(tool) {
+      if (window.NexoraBuilder) window.NexoraBuilder.setTool(tool);
+      document.querySelectorAll('.cad-tool-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`btn-cad-tool-${tool}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderCADSheet();
+    }
+    window.setBuilderTool = setBuilderTool;
+
+    async function handleUnderlayFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (window.NexoraBuilder) {
+        await window.NexoraBuilder.loadUnderlayImageFile(file, store.getState().id || 'current');
+        renderCADSheet();
+      }
+      event.target.value = '';
+    }
+    window.handleUnderlayFileUpload = handleUnderlayFileUpload;
+
+    function toggleUnderlayVisibility() {
+      if (!window.NexoraBuilder) return;
+      window.NexoraBuilder.underlay.visible = !window.NexoraBuilder.underlay.visible;
+      const btn = document.getElementById('btn-toggle-underlay');
+      if (btn) btn.classList.toggle('active', window.NexoraBuilder.underlay.visible);
+      renderCADSheet();
+    }
+    window.toggleUnderlayVisibility = toggleUnderlayVisibility;
+
+    function setUnderlayOpacity(val) {
+      if (!window.NexoraBuilder) return;
+      const num = parseInt(val, 10) / 100.0;
+      window.NexoraBuilder.underlay.opacity = num;
+      const lbl = document.getElementById('underlay-opacity-label');
+      if (lbl) lbl.innerText = `${val}%`;
+      renderCADSheet();
+    }
+    window.setUnderlayOpacity = setUnderlayOpacity;
+
+    function startUnderlayCalibration() {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.startCalibration();
+        renderCADSheet();
+      }
+    }
+    window.startUnderlayCalibration = startUnderlayCalibration;
+
+    function startUnderlayAlignment() {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.startAlign();
+        renderCADSheet();
+      }
+    }
+    window.startUnderlayAlignment = startUnderlayAlignment;
+
+    function renderFloorsPills() {
+      const container = document.getElementById('cad-floors-pills');
+      if (!container || !window.NexoraBuilder) return;
+      const floors = window.NexoraBuilder.getFloors();
+      const activeId = window.NexoraBuilder.activeFloorId;
+      let html = '';
+      floors.forEach(f => {
+        html += `<button class="cad-tool-btn ${f.id === activeId ? 'active' : ''}" onclick="setActiveFloorFromUI('${f.id}')">${f.name}</button>`;
+      });
+      container.innerHTML = html;
+    }
+    window.renderFloorsPills = renderFloorsPills;
+
+    function addFloorFromUI() {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.addFloor();
+        renderFloorsPills();
+        rebuild3DArchitecture();
+      }
+    }
+    window.addFloorFromUI = addFloorFromUI;
+
+    function setActiveFloorFromUI(id) {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.setActiveFloor(id);
+        renderFloorsPills();
+        renderCADSheet();
+      }
+    }
+    window.setActiveFloorFromUI = setActiveFloorFromUI;
+
+    function setFloorViewMode(mode) {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.setFloorViewMode(mode);
+        renderCADSheet();
+      }
+    }
+    window.setFloorViewMode = setFloorViewMode;
+
+    function getSvgCoordinates(evt) {
+      const svg = document.getElementById('cad-render-svg');
+      if (!svg) return { x: 0, y: 0 };
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const ctm = svg.getScreenCTM();
+      if (ctm) {
+        return pt.matrixTransform(ctm.inverse());
+      }
+      const rect = svg.getBoundingClientRect();
+      const scaleX = 1150 / rect.width;
+      const scaleY = 720 / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+    window.getSvgCoordinates = getSvgCoordinates;
+
+    function rebuild3DArchitecture() {
+      buildArchitecture();
+      rebuildFurniture();
+      updateProjectPassportTable();
+      renderCADSheet();
+      renderEstimateScreen();
+    }
+    window.rebuild3DArchitecture = rebuild3DArchitecture;
 
     // --- CATALOG SCREEN VIEW ---
     function renderCatalogGrid(searchQuery = '') {
@@ -5661,6 +6408,10 @@
       if (screenId === 'blueprints') renderCADSheet();
       if (screenId === 'materials') renderMaterialsGrid();
       if (screenId === 'estimate') renderEstimateScreen();
+      if (screenId === 'project') {
+        renderProjectsGallery();
+        updateProjectPassportTable();
+      }
     }
     window.switchNavScreen = switchNavScreen;
     window.applyMaterialToHouse = applyMaterialToHouse;
@@ -6013,6 +6764,45 @@
     renderMaterialsGrid();
     renderEstimateScreen();
     renderCADSheet();
+
+    // Hook up CAD Drawing Interaction & Projects Engine
+    const svgElem = document.getElementById('cad-render-svg');
+    if (svgElem) {
+      svgElem.addEventListener('click', (e) => {
+        if (!window.NexoraBuilder) return;
+        const pt = getSvgCoordinates(e);
+        window.NexoraBuilder.handleSvgClick(pt.x, pt.y);
+        renderCADSheet();
+      });
+      svgElem.addEventListener('mousemove', (e) => {
+        window.currentSvgMousePos = getSvgCoordinates(e);
+        if (window.NexoraBuilder && (window.NexoraBuilder.tempWallStart || (window.NexoraBuilder.activeTool === 'room' && window.NexoraBuilder.drawingPoints.length > 0) || (window.NexoraBuilder.underlay.calibrating && window.NexoraBuilder.underlay.calibrationPoints.length === 1))) {
+          renderCADSheet();
+        }
+      });
+      svgElem.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (window.NexoraBuilder) {
+          window.NexoraBuilder.cancelCurrentDrawing();
+          renderCADSheet();
+        }
+      });
+    }
+
+    if (window.NexoraBuilder) {
+      window.NexoraBuilder.onChange(() => {
+        renderCADSheet();
+        renderFloorsPills();
+      });
+    }
+
+    if (window.NexoraProjectsDB) {
+      window.NexoraProjectsDB.init().then(() => {
+        renderProjectsGallery();
+      });
+    }
+    renderFloorsPills();
+    updateProjectPassportTable();
 
     const initialFurn = store.getFurnitureById('furn_sofa_flexform') || store.getFurniture()[0];
     if (initialFurn) {

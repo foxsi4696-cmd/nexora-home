@@ -1,0 +1,548 @@
+/**
+ * NEXORA HOME — Floor Plan Builder & Underlay Engine
+ * Provides tools for:
+ * 1. Underlay calibration (2-point distance, 2-point angle align, opacity, IndexedDB)
+ * 2. Multi-floor manager (1-6 floors, elevation, height, visibility modes)
+ * 3. Wall drawing with Shift ortho and 50 mm snapping
+ * 4. Room polygon creation with Gauss area calculation
+ * 5. Dynamic 3D and 2D synchronization with Store and Estimate
+ */
+(function(global) {
+  'use strict';
+
+  // 1 meter in 3D = 50 SVG pixels in CAD
+  const SVG_PPM = 50.0; 
+  const SVG_ORIGIN_X = 435.0;
+  const SVG_ORIGIN_Y = 355.0;
+
+  function toSvgCoords(mX, mZ) {
+    return {
+      x: SVG_ORIGIN_X + mX * SVG_PPM,
+      y: SVG_ORIGIN_Y + mZ * SVG_PPM
+    };
+  }
+
+  function toMetersCoords(svgX, svgY) {
+    return {
+      x: (svgX - SVG_ORIGIN_X) / SVG_PPM,
+      z: (svgY - SVG_ORIGIN_Y) / SVG_PPM
+    };
+  }
+
+  // Gauss Polygon Area formula: S = 0.5 * |sum(x_i * z_{i+1} - x_{i+1} * z_i)|
+  function calculateGaussArea(points) {
+    if (!points || points.length < 3) return 0;
+    let sum = 0;
+    const n = points.length;
+    for (let i = 0; i < n; i++) {
+      const p1 = points[i];
+      const p2 = points[(i + 1) % n];
+      sum += (p1.x * p2.z) - (p2.x * p1.z);
+    }
+    return Math.abs(sum) * 0.5;
+  }
+
+  class NexoraBuilder {
+    constructor() {
+      this.activeTool = 'select'; // 'select' | 'wall' | 'room' | 'door' | 'window' | 'stairs'
+      this.activeFloorId = 'floor_1';
+      this.floorViewMode = 'all'; // 'all' | 'active' | 'ghost'
+      this.wallThickness = 0.20; // 200 mm
+      this.wallHeight = 3.0; // 3000 mm
+
+      // Drawing state
+      this.drawingPoints = [];
+      this.tempWallStart = null;
+      this.isShiftPressed = false;
+      this.snapGrid = 0.05; // 50 mm in meters = 2.5 SVG px
+
+      // Underlay state
+      this.underlay = {
+        enabled: false,
+        visible: true,
+        opacity: 0.5,
+        imageSrc: null,
+        widthPx: 0,
+        heightPx: 0,
+        x: 160,
+        y: 110,
+        scaleX: 1.0,
+        scaleY: 1.0,
+        rotationDeg: 0,
+        calibrating: false,
+        calibrationStep: 0,
+        calibrationPoints: [],
+        aligning: false,
+        alignPoints: []
+      };
+
+      this.listeners = [];
+      this.initListeners();
+    }
+
+    initListeners() {
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Shift') this.isShiftPressed = true;
+        if (e.key === 'Escape') this.cancelCurrentDrawing();
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'Shift') this.isShiftPressed = false;
+      });
+    }
+
+    onChange(fn) {
+      this.listeners.push(fn);
+    }
+
+    notify() {
+      this.listeners.forEach(fn => fn());
+    }
+
+    // --- TOOL SELECTION ---
+    setTool(tool) {
+      this.activeTool = tool;
+      this.cancelCurrentDrawing();
+      this.notify();
+    }
+
+    cancelCurrentDrawing() {
+      this.drawingPoints = [];
+      this.tempWallStart = null;
+      this.underlay.calibrating = false;
+      this.underlay.calibrationPoints = [];
+      this.underlay.aligning = false;
+      this.underlay.alignPoints = [];
+      this.notify();
+    }
+
+    // --- MULTI-FLOOR MANAGEMENT ---
+    getFloors() {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state) return [];
+      if (!state.floors || !state.floors.length) {
+        state.floors = [
+          { id: 'floor_1', index: 1, name: '1-й этаж', elevation: 0.0, height: 3.0, visible: true, active: true }
+        ];
+      }
+      return state.floors;
+    }
+
+    getActiveFloor() {
+      const floors = this.getFloors();
+      return floors.find(f => f.id === this.activeFloorId) || floors[0];
+    }
+
+    setActiveFloor(floorId) {
+      const floors = this.getFloors();
+      floors.forEach(f => {
+        f.active = (f.id === floorId);
+      });
+      this.activeFloorId = floorId;
+      if (global.NexoraStore) {
+        global.NexoraStore.saveState();
+      }
+      this.notify();
+      if (window.sync3DFloorVisibility) {
+        window.sync3DFloorVisibility();
+      }
+    }
+
+    setFloorViewMode(mode) {
+      this.floorViewMode = mode;
+      this.notify();
+      if (window.sync3DFloorVisibility) {
+        window.sync3DFloorVisibility();
+      }
+    }
+
+    addFloor() {
+      const floors = this.getFloors();
+      if (floors.length >= 6) {
+        if (window.showToast) window.showToast('Максимум 6 этажей в проекте');
+        return null;
+      }
+      const prev = floors[floors.length - 1];
+      const newIdx = floors.length + 1;
+      const newElevation = prev ? prev.elevation + prev.height : 0.0;
+      const newFloor = {
+        id: `floor_${newIdx}`,
+        index: newIdx,
+        name: `${newIdx}-й этаж`,
+        elevation: Math.round(newElevation * 100) / 100,
+        height: 3.0,
+        visible: true,
+        active: true
+      };
+      floors.push(newFloor);
+      this.setActiveFloor(newFloor.id);
+      if (global.NexoraStore) {
+        const state = global.NexoraStore.getState();
+        state.projectMeta.floorsCount = floors.length;
+        global.NexoraStore.saveState();
+      }
+      if (window.showToast) window.showToast(`Добавлен ${newFloor.name} (отм. +${newFloor.elevation.toFixed(3)}&nbsp;м)`);
+      this.notify();
+      return newFloor;
+    }
+
+    deleteFloor(floorId) {
+      const floors = this.getFloors();
+      if (floors.length <= 1) {
+        if (window.showToast) window.showToast('Нельзя удалить единственный этаж');
+        return false;
+      }
+      const idx = floors.findIndex(f => f.id === floorId);
+      if (idx !== -1) {
+        floors.splice(idx, 1);
+        // reindex
+        floors.forEach((f, i) => {
+          f.index = i + 1;
+          f.elevation = i === 0 ? 0.0 : floors[i - 1].elevation + floors[i - 1].height;
+        });
+        this.setActiveFloor(floors[0].id);
+        if (global.NexoraStore) {
+          const state = global.NexoraStore.getState();
+          state.projectMeta.floorsCount = floors.length;
+          global.NexoraStore.saveState();
+        }
+        if (window.showToast) window.showToast('Этаж удалён');
+        this.notify();
+        return true;
+      }
+      return false;
+    }
+
+    duplicateFloor(floorId) {
+      const floors = this.getFloors();
+      if (floors.length >= 6) {
+        if (window.showToast) window.showToast('Максимум 6 этажей');
+        return null;
+      }
+      const target = floors.find(f => f.id === floorId);
+      if (!target) return null;
+      const added = this.addFloor();
+      // copy walls and rooms on this floor
+      const state = global.NexoraStore.getState();
+      if (state.walls) {
+        const floorWalls = state.walls.filter(w => w.floorId === floorId);
+        floorWalls.forEach(w => {
+          const wCopy = JSON.parse(JSON.stringify(w));
+          wCopy.id = `wall_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          wCopy.floorId = added.id;
+          state.walls.push(wCopy);
+        });
+      }
+      if (window.showToast) window.showToast(`Этаж дублирован как ${added.name}`);
+      this.notify();
+      return added;
+    }
+
+    setFloorHeight(floorId, heightM) {
+      const floors = this.getFloors();
+      const floor = floors.find(f => f.id === floorId);
+      if (floor) {
+        floor.height = Math.max(2.0, Math.min(6.0, heightM));
+        // Recalculate subsequent elevations
+        for (let i = 1; i < floors.length; i++) {
+          floors[i].elevation = floors[i - 1].elevation + floors[i - 1].height;
+        }
+        if (global.NexoraStore) {
+          global.NexoraStore.saveState();
+        }
+        this.notify();
+        if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+      }
+    }
+
+    // --- UNDERLAY FUNCTIONS ---
+    async loadUnderlayImageFile(file, projectId = 'current') {
+      if (!file) return;
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const dataUrl = e.target.result;
+          const img = new Image();
+          img.onload = async () => {
+            // Compress/downscale to max 4096 px
+            const maxDim = 4096;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedSrc = canvas.toDataURL('image/jpeg', 0.90);
+
+            // Compute default fit into SVG (e.g. 550x490 center)
+            const targetW = 600;
+            const targetH = (h / w) * targetW;
+
+            this.underlay = {
+              enabled: true,
+              visible: true,
+              opacity: 0.5,
+              imageSrc: compressedSrc,
+              widthPx: w,
+              heightPx: h,
+              x: SVG_ORIGIN_X - targetW / 2,
+              y: SVG_ORIGIN_Y - targetH / 2,
+              scaleX: targetW / w,
+              scaleY: targetH / h,
+              renderWidth: targetW,
+              renderHeight: targetH,
+              rotationDeg: 0,
+              calibrating: false,
+              calibrationStep: 0,
+              calibrationPoints: [],
+              aligning: false,
+              alignPoints: []
+            };
+
+            // Save to IndexedDB
+            if (global.NexoraProjectsDB) {
+              await global.NexoraProjectsDB.saveUnderlay(projectId, this.underlay);
+            }
+
+            if (window.showToast) {
+              window.showToast('План этажа загружен! Теперь откалибруйте масштаб по 2 точкам.');
+            }
+            this.notify();
+            resolve(this.underlay);
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    startCalibration() {
+      if (!this.underlay.imageSrc) {
+        if (window.showToast) window.showToast('Сначала загрузите изображение подложки');
+        return;
+      }
+      this.underlay.calibrating = true;
+      this.underlay.calibrationStep = 1;
+      this.underlay.calibrationPoints = [];
+      if (window.showToast) window.showToast('Кликните точку А на известном отрезке плана');
+      this.notify();
+    }
+
+    startAlign() {
+      if (!this.underlay.imageSrc) {
+        if (window.showToast) window.showToast('Сначала загрузите изображение подложки');
+        return;
+      }
+      this.underlay.aligning = true;
+      this.underlay.alignPoints = [];
+      if (window.showToast) window.showToast('Кликните 2 точки вдоль линии стены для горизонтального выравнивания');
+      this.notify();
+    }
+
+    handleCalibrationClick(svgX, svgY) {
+      this.underlay.calibrationPoints.push({ x: svgX, y: svgY });
+      if (this.underlay.calibrationPoints.length === 1) {
+        this.underlay.calibrationStep = 2;
+        if (window.showToast) window.showToast('Точка А зафиксирована. Кликните точку Б (второй конец отрезка)');
+        this.notify();
+      } else if (this.underlay.calibrationPoints.length === 2) {
+        const p1 = this.underlay.calibrationPoints[0];
+        const p2 = this.underlay.calibrationPoints[1];
+        const distPx = Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2);
+
+        const realDistMmStr = prompt('Введите реальное расстояние между точками в миллиметрах (например, 10000 для 10 метров):', '10000');
+        const realDistMm = parseFloat(realDistMmStr);
+        if (realDistMm && realDistMm > 0) {
+          const realMeters = realDistMm / 1000.0;
+          const targetSvgPixels = realMeters * SVG_PPM;
+          const factor = targetSvgPixels / distPx;
+
+          // Scale the underlay around point 1
+          this.underlay.scaleX *= factor;
+          this.underlay.scaleY *= factor;
+          this.underlay.renderWidth *= factor;
+          this.underlay.renderHeight *= factor;
+
+          this.underlay.x = p1.x - (p1.x - this.underlay.x) * factor;
+          this.underlay.y = p1.y - (p1.y - this.underlay.y) * factor;
+
+          if (window.showToast) {
+            window.showToast(`Масштаб откалиброван: 1&nbsp;м = ${SVG_PPM}&nbsp;px (${realDistMm}&nbsp;мм)`);
+          }
+        }
+        this.underlay.calibrating = false;
+        this.underlay.calibrationStep = 0;
+        this.notify();
+      }
+    }
+
+    handleAlignClick(svgX, svgY) {
+      this.underlay.alignPoints.push({ x: svgX, y: svgY });
+      if (this.underlay.alignPoints.length === 1) {
+        if (window.showToast) window.showToast('Точка 1 принята. Кликните вторую точку стены');
+        this.notify();
+      } else if (this.underlay.alignPoints.length === 2) {
+        const p1 = this.underlay.alignPoints[0];
+        const p2 = this.underlay.alignPoints[1];
+        const angleRad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        // Find nearest 90 deg axis
+        let targetAngle = 0;
+        if (Math.abs(angleRad) > Math.PI * 0.75) targetAngle = Math.PI;
+        else if (angleRad > Math.PI * 0.25) targetAngle = Math.PI / 2;
+        else if (angleRad < -Math.PI * 0.25) targetAngle = -Math.PI / 2;
+        const diffDeg = ((targetAngle - angleRad) * 180) / Math.PI;
+
+        this.underlay.rotationDeg = (this.underlay.rotationDeg + diffDeg) % 360;
+        this.underlay.aligning = false;
+        if (window.showToast) {
+          window.showToast(`Подложка выровнена (доворот на ${diffDeg.toFixed(1)}°)`);
+        }
+        this.notify();
+      }
+    }
+
+    // --- WALL & ROOM DRAWING ON CAD ---
+    handleSvgClick(svgX, svgY) {
+      if (this.underlay.calibrating) {
+        this.handleCalibrationClick(svgX, svgY);
+        return;
+      }
+      if (this.underlay.aligning) {
+        this.handleAlignClick(svgX, svgY);
+        return;
+      }
+
+      // Snapping to 50 mm grid in meters
+      let mCoords = toMetersCoords(svgX, svgY);
+      mCoords.x = Math.round(mCoords.x / this.snapGrid) * this.snapGrid;
+      mCoords.z = Math.round(mCoords.z / this.snapGrid) * this.snapGrid;
+
+      if (this.activeTool === 'wall') {
+        if (!this.tempWallStart) {
+          this.tempWallStart = mCoords;
+          if (window.showToast) window.showToast('Начало стены зафиксировано. Кликните конечную точку (Shift: прямо)');
+        } else {
+          let endCoords = { ...mCoords };
+          if (this.isShiftPressed) {
+            // Constrain ortho
+            const dx = Math.abs(endCoords.x - this.tempWallStart.x);
+            const dz = Math.abs(endCoords.z - this.tempWallStart.z);
+            if (dx > dz) endCoords.z = this.tempWallStart.z;
+            else endCoords.x = this.tempWallStart.x;
+          }
+
+          this.createWall(this.tempWallStart, endCoords);
+          this.tempWallStart = endCoords; // continue chain
+        }
+        this.notify();
+      } else if (this.activeTool === 'room') {
+        // If clicking close to start point (within 0.3m), close polygon
+        if (this.drawingPoints.length >= 3) {
+          const first = this.drawingPoints[0];
+          const dist = Math.sqrt((mCoords.x - first.x) ** 2 + (mCoords.z - first.z) ** 2);
+          if (dist < 0.35) {
+            this.finalizeRoom();
+            return;
+          }
+        }
+        this.drawingPoints.push(mCoords);
+        if (window.showToast) {
+          window.showToast(`Угол ${this.drawingPoints.length} добавлен. Кликните начальную точку для замыкания комнаты.`);
+        }
+        this.notify();
+      }
+    }
+
+    createWall(start, end) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state) return;
+      if (!state.walls) state.walls = [];
+
+      const wallId = `wall_${Date.now()}`;
+      const newWall = {
+        id: wallId,
+        floorId: this.activeFloorId,
+        start: { x: Math.round(start.x * 100) / 100, z: Math.round(start.z * 100) / 100 },
+        end: { x: Math.round(end.x * 100) / 100, z: Math.round(end.z * 100) / 100 },
+        thickness: this.wallThickness,
+        height: this.wallHeight,
+        matInner: 'plaster',
+        matOuter: 'facade'
+      };
+
+      state.walls.push(newWall);
+      global.NexoraStore.saveState();
+      if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+      if (window.showToast) {
+        const lenM = Math.sqrt((end.x - start.x) ** 2 + (end.z - start.z) ** 2);
+        window.showToast(`Стена построена (${(lenM * 1000).toFixed(0)}&nbsp;мм)`);
+      }
+    }
+
+    finalizeRoom(name = null) {
+      if (this.drawingPoints.length < 3) return;
+      const area = calculateGaussArea(this.drawingPoints);
+      const roundedArea = Math.round(area * 100) / 100;
+
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state) return;
+
+      const roomIdx = state.rooms.length + 1;
+      const roomName = name || `Помещение ${roomIdx}`;
+      const roomId = `rm_custom_${Date.now()}`;
+
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      this.drawingPoints.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.z < minZ) minZ = p.z;
+        if (p.z > maxZ) maxZ = p.z;
+      });
+
+      const newRoom = {
+        id: roomId,
+        name: roomName,
+        code: `${100 + roomIdx}`,
+        num: `${100 + roomIdx}`,
+        floorId: this.activeFloorId,
+        points: JSON.parse(JSON.stringify(this.drawingPoints)),
+        w: Math.round((maxX - minX) * 1000),
+        d: Math.round((maxZ - minZ) * 1000),
+        area: roundedArea,
+        floorMatId: 'oak',
+        ceilingMatId: 'matte_paint',
+        skirtingMatId: 'black_metal',
+        bounds: { minX, maxX, minZ, maxZ }
+      };
+
+      state.rooms.push(newRoom);
+      // Update project total area
+      const total = state.rooms.reduce((acc, r) => acc + (r.area || 0), 0);
+      state.projectMeta.totalArea = Math.round(total * 100) / 100;
+      state.projectMeta.livingArea = Math.round(total * 0.75 * 100) / 100;
+
+      global.NexoraStore.recalculateEstimate();
+      global.NexoraStore.saveState();
+
+      if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+      if (window.showToast) {
+        window.showToast(`Комната «${roomName}» создана: площадь ${roundedArea}&nbsp;м² (по формуле Гаусса)`);
+      }
+
+      this.drawingPoints = [];
+      this.notify();
+    }
+  }
+
+  global.NexoraBuilder = new NexoraBuilder();
+  global.calculateGaussArea = calculateGaussArea;
+  global.toSvgCoords = toSvgCoords;
+  global.toMetersCoords = toMetersCoords;
+})(window);
