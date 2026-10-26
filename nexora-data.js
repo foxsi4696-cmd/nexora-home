@@ -1572,19 +1572,20 @@
       const catItem = state.catalog.find(c => c.id === catId);
       if (!catItem) return null;
 
-      const room = this.getRoomById(roomId) || state.rooms[0];
+      const room = this.getRoomById(roomId) || (state.rooms && state.rooms.length > 0 ? state.rooms[0] : null);
+      const targetRoomId = room ? room.id : 'rm_default';
       const posX = customPos && typeof customPos.x === 'number'
         ? customPos.x
-        : (room.bounds.minX + room.bounds.maxX) / 2;
+        : (room && room.bounds ? (room.bounds.minX + room.bounds.maxX) / 2 : 0);
       const posZ = customPos && typeof customPos.z === 'number'
         ? customPos.z
-        : (room.bounds.minZ + room.bounds.maxZ) / 2;
+        : (room && room.bounds ? (room.bounds.minZ + room.bounds.maxZ) / 2 : 0);
 
       const newItem = {
         id: `furn_${catItem.meshType}_${Date.now()}`,
         name: catItem.name,
         category: catItem.category,
-        roomId: room.id,
+        roomId: targetRoomId,
         brand: catItem.brand,
         meshType: catItem.meshType,
         posX: Math.round(posX * 100) / 100,

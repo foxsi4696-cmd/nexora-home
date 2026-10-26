@@ -1528,6 +1528,8 @@
                 <button class="cad-tool-btn active" id="btn-cad-tool-select" onclick="setBuilderTool('select')" title="Выбор">🎯 Выбор</button>
                 <button class="cad-tool-btn" id="btn-cad-tool-wall" onclick="setBuilderTool('wall')" title="Стена (Shift — ортогонально)">🧱 Стена</button>
                 <button class="cad-tool-btn" id="btn-cad-tool-room" onclick="setBuilderTool('room')" title="Комната (клик по углам, замкните контур)">📐 Комната</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-door" onclick="setBuilderTool('door')" title="Дверь (клик на стену)">🚪 Дверь</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-window" onclick="setBuilderTool('window')" title="Окно (клик на стену)">🪟 Окно</button>
               </div>
 
               <div class="cad-builder-group">
@@ -1904,11 +1906,23 @@
           <table class="dims-table" style="margin-bottom:10px;">
             <tr>
               <td>Ширина проёма</td>
-              <td class="val-mono" id="inspect-door-w">800&nbsp;мм</td>
+              <td class="val-mono">
+                <input type="number" id="inp-opening-w" step="50" min="400" max="3000" style="width:75px; padding:2px 4px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" oninput="onOpeningDimChange('w', this.value)">
+                <span id="inspect-door-w" style="display:none;">800&nbsp;мм</span>
+              </td>
             </tr>
             <tr>
               <td>Высота полотна</td>
-              <td class="val-mono" id="inspect-door-h">2100&nbsp;мм</td>
+              <td class="val-mono">
+                <input type="number" id="inp-opening-h" step="50" min="500" max="3500" style="width:75px; padding:2px 4px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" oninput="onOpeningDimChange('h', this.value)">
+                <span id="inspect-door-h" style="display:none;">2100&nbsp;мм</span>
+              </td>
+            </tr>
+            <tr id="row-opening-sill" style="display:none;">
+              <td>Подоконник</td>
+              <td class="val-mono">
+                <input type="number" id="inp-opening-sill" step="50" min="0" max="2500" style="width:75px; padding:2px 4px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" oninput="onOpeningDimChange('sillHeight', this.value)">
+              </td>
             </tr>
             <tr>
               <td>Текущий статус</td>
@@ -1916,37 +1930,53 @@
             </tr>
           </table>
 
-          <div style="margin-top:10px;">
-            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Сторона петли:</div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-inspect-act" id="btn-door-hinge-left" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'left')">Левая</button>
-              <button class="btn-inspect-act" id="btn-door-hinge-right" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'right')">Правая</button>
-            </div>
+          <div id="wrap-opening-main" style="display:none; margin-top:8px; padding:6px 8px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
+            <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="chk-opening-main" onchange="onOpeningMainChange(this.checked)" style="accent-color:var(--accent);">
+              <span>⭐ Главный вход</span>
+            </label>
           </div>
 
-          <div style="margin-top:10px;">
-            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Направление открывания:</div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-inspect-act" id="btn-door-dir-in" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'in')">Внутрь</button>
-              <button class="btn-inspect-act" id="btn-door-dir-out" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'out')">Наружу</button>
+          <div id="wrap-door-swing-controls">
+            <div style="margin-top:10px;">
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Сторона петли:</div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-inspect-act" id="btn-door-hinge-left" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'left')">Левая</button>
+                <button class="btn-inspect-act" id="btn-door-hinge-right" style="flex:1; justify-content:center;" onclick="setDoorHingeSide(selectedDoorId, 'right')">Правая</button>
+              </div>
             </div>
+
+            <div style="margin-top:10px;">
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Направление открывания:</div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-inspect-act" id="btn-door-dir-in" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'in')">Внутрь</button>
+                <button class="btn-inspect-act" id="btn-door-dir-out" style="flex:1; justify-content:center;" onclick="setDoorOpenDirection(selectedDoorId, 'out')">Наружу</button>
+              </div>
+            </div>
+
+            <div style="margin-top:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:11px; color:var(--text-muted);">Угол распаха:</span>
+                <span style="font-size:11px; font-family:var(--font-mono);" id="inspect-door-angle-val">90°</span>
+              </div>
+              <input type="range" id="door-angle-slider" min="30" max="110" value="90" style="width:100%; accent-color:var(--text);" oninput="setDoorMaxAngle(selectedDoorId, this.value)">
+            </div>
+
+            <div style="margin-top:12px;">
+              <button class="btn-inspect-act" id="btn-door-toggle-main" style="width:100%; justify-content:center; padding:8px;" onclick="toggleDoor(selectedDoorId)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+                <span id="inspect-door-toggle-label">Открыть дверь</span>
+              </button>
+            </div>
+            <div id="inspect-door-obstacle-msg" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin-top:6px; text-align:center;"></div>
           </div>
 
-          <div style="margin-top:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-size:11px; color:var(--text-muted);">Угол распаха:</span>
-              <span style="font-size:11px; font-family:var(--font-mono);" id="inspect-door-angle-val">90°</span>
-            </div>
-            <input type="range" id="door-angle-slider" min="30" max="110" value="90" style="width:100%; accent-color:var(--text);" oninput="setDoorMaxAngle(selectedDoorId, this.value)">
-          </div>
-
-          <div style="margin-top:12px;">
-            <button class="btn-inspect-act" id="btn-door-toggle-main" style="width:100%; justify-content:center; padding:8px;" onclick="toggleDoor(selectedDoorId)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
-              <span id="inspect-door-toggle-label">Открыть дверь</span>
+          <div id="wrap-opening-delete" style="display:none; margin-top:12px;">
+            <button class="btn-inspect-act danger" id="btn-opening-delete" style="width:100%; justify-content:center; padding:6px;" onclick="deleteCurrentOpening()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Удалить проём</span>
             </button>
           </div>
-          <div id="inspect-door-obstacle-msg" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin-top:6px; text-align:center;"></div>
         </div>
 
         <div class="inspect-card" id="inspect-room-lighting-card">
@@ -2243,6 +2273,9 @@
     renderer.toneMappingExposure = 0.82;
     renderer.outputEncoding = THREE.sRGBEncoding;
     container.appendChild(renderer.domElement);
+
+    container.addEventListener('dragover', (e) => e.preventDefault());
+    container.addEventListener('drop', (e) => handleCatalogDrop(e));
 
     // Global references for diagnostics, inspection and automation
     window.scene = scene;
@@ -2902,25 +2935,185 @@
 
       // Build any user-drawn custom walls in state.walls:
       if (pState.walls && pState.walls.length > 0) {
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x2A2724, roughness: 0.6, metalness: 0.2 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x99B3C2, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.45 });
+
         pState.walls.forEach(w => {
           const dx = w.end.x - w.start.x;
           const dz = w.end.z - w.start.z;
           const len = Math.sqrt(dx * dx + dz * dz);
           if (len < 0.05) return;
-          const midX = (w.start.x + w.end.x) / 2;
-          const midZ = (w.start.z + w.end.z) / 2;
+          const ux = dx / len;
+          const uz = dz / len;
           const angle = Math.atan2(dz, dx);
           const h = w.height || wallH;
           const t = w.thickness || 0.20;
-          const wGeom = new THREE.BoxGeometry(len, h, t);
-          wGeom.setAttribute('uv2', wGeom.attributes.uv.clone());
-          const wallMesh = new THREE.Mesh(wGeom, sharedMats.plaster);
-          wallMesh.position.set(midX, h / 2, midZ);
-          wallMesh.rotation.y = -angle;
-          wallMesh.castShadow = true;
-          wallMesh.receiveShadow = true;
-          wallMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
-          wallsGroup.add(wallMesh);
+
+          // Openings on this wall
+          const wallOpenings = (pState.openings || []).filter(o => o.wallId === w.id);
+
+          if (wallOpenings.length === 0) {
+            const wGeom = new THREE.BoxGeometry(len, h, t);
+            wGeom.setAttribute('uv2', wGeom.attributes.uv.clone());
+            const wallMesh = new THREE.Mesh(wGeom, sharedMats.plaster);
+            wallMesh.position.set((w.start.x + w.end.x) / 2, h / 2, (w.start.z + w.end.z) / 2);
+            wallMesh.rotation.y = -angle;
+            wallMesh.castShadow = true;
+            wallMesh.receiveShadow = true;
+            wallMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+            wallsGroup.add(wallMesh);
+          } else {
+            // Sort openings along wall by offsetRatio
+            const sorted = [...wallOpenings].sort((a, b) => (a.offsetRatio || 0.5) - (b.offsetRatio || 0.5));
+            let curD = 0;
+
+            sorted.forEach(op => {
+              const opW = op.w || (op.type === 'door' ? 0.90 : 1.20);
+              const opH = op.h || (op.type === 'door' ? 2.10 : 1.50);
+              const sill = op.sillHeight || 0;
+              const centerD = (op.offsetRatio || 0.5) * len;
+              const startD = Math.max(curD, centerD - opW / 2);
+              const endD = Math.min(len, centerD + opW / 2);
+              const actualW = endD - startD;
+
+              // 1. Wall segment before opening
+              if (startD - curD > 0.03) {
+                const segLen = startD - curD;
+                const segMid = curD + segLen / 2;
+                const segGeom = new THREE.BoxGeometry(segLen, h, t);
+                segGeom.setAttribute('uv2', segGeom.attributes.uv.clone());
+                const segMesh = new THREE.Mesh(segGeom, sharedMats.plaster);
+                segMesh.position.set(w.start.x + ux * segMid, h / 2, w.start.z + uz * segMid);
+                segMesh.rotation.y = -angle;
+                segMesh.castShadow = true;
+                segMesh.receiveShadow = true;
+                segMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+                wallsGroup.add(segMesh);
+              }
+
+              const openMid = (startD + endD) / 2;
+              const openX = w.start.x + ux * openMid;
+              const openZ = w.start.z + uz * openMid;
+
+              // 2. Lintel / Header above opening
+              const headerBottom = sill + opH;
+              const headerH = h - headerBottom;
+              if (headerH > 0.03) {
+                const headGeom = new THREE.BoxGeometry(actualW, headerH, t);
+                headGeom.setAttribute('uv2', headGeom.attributes.uv.clone());
+                const headMesh = new THREE.Mesh(headGeom, sharedMats.plaster);
+                headMesh.position.set(openX, headerBottom + headerH / 2, openZ);
+                headMesh.rotation.y = -angle;
+                headMesh.castShadow = true;
+                headMesh.receiveShadow = true;
+                headMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+                wallsGroup.add(headMesh);
+              }
+
+              // 3. Wall segment below window sill
+              if (op.type === 'window' && sill > 0.03) {
+                const sillGeom = new THREE.BoxGeometry(actualW, sill, t);
+                sillGeom.setAttribute('uv2', sillGeom.attributes.uv.clone());
+                const sillMesh = new THREE.Mesh(sillGeom, sharedMats.plaster);
+                sillMesh.position.set(openX, sill / 2, openZ);
+                sillMesh.rotation.y = -angle;
+                sillMesh.castShadow = true;
+                sillMesh.receiveShadow = true;
+                sillMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+                wallsGroup.add(sillMesh);
+              }
+
+              // 4. 3D Door or Window object inside opening
+              if (op.type === 'door') {
+                const doorGroup = new THREE.Group();
+                doorGroup.position.set(openX, 0, openZ);
+                doorGroup.rotation.y = -angle;
+
+                const frameThick = 0.04;
+                const fLeft = createBox(frameThick, opH, t, -actualW / 2 + frameThick / 2, opH / 2, 0, frameMat);
+                const fRight = createBox(frameThick, opH, t, actualW / 2 - frameThick / 2, opH / 2, 0, frameMat);
+                const fTop = createBox(actualW, frameThick, t, 0, opH - frameThick / 2, 0, frameMat);
+                doorGroup.add(fLeft);
+                doorGroup.add(fRight);
+                doorGroup.add(fTop);
+
+                const pivot = new THREE.Group();
+                const hingeOnLeft = (op.hingeSide !== 'right');
+                const pivotX = hingeOnLeft ? (-actualW / 2 + frameThick) : (actualW / 2 - frameThick);
+                pivot.position.set(pivotX, 0, 0);
+
+                const leafW = actualW - frameThick * 2 - 0.01;
+                const leafH = opH - frameThick - 0.02;
+                const leafMat = op.isMainEntrance ? sharedMats.walnut : sharedMats.oak;
+                const leafGeom = new THREE.BoxGeometry(leafW, leafH, 0.04);
+                leafGeom.setAttribute('uv2', leafGeom.attributes.uv.clone());
+                const leafMesh = new THREE.Mesh(leafGeom, leafMat);
+                leafMesh.position.set(hingeOnLeft ? leafW / 2 : -leafW / 2, leafH / 2 + 0.01, 0);
+                leafMesh.castShadow = true;
+                leafMesh.receiveShadow = true;
+                pivot.add(leafMesh);
+
+                const handleMat = op.isMainEntrance
+                  ? new THREE.MeshStandardMaterial({ color: 0xC5A059, metalness: 0.8, roughness: 0.2 })
+                  : sharedMats.chrome;
+                const handleGeom = new THREE.BoxGeometry(0.12, 0.03, 0.08);
+                const handleMesh = new THREE.Mesh(handleGeom, handleMat);
+                handleMesh.position.set(hingeOnLeft ? leafW - 0.06 : -leafW + 0.06, 1.0, 0);
+                pivot.add(handleMesh);
+
+                if (op.isOpen) {
+                  pivot.rotation.y = hingeOnLeft ? -Math.PI / 2 : Math.PI / 2;
+                }
+
+                doorGroup.add(pivot);
+                doorGroup.userData = { isOpening: true, openingId: op.id, type: 'door', isMainEntrance: op.isMainEntrance };
+                wallsGroup.add(doorGroup);
+              } else if (op.type === 'window') {
+                const winGroup = new THREE.Group();
+                winGroup.position.set(openX, sill, openZ);
+                winGroup.rotation.y = -angle;
+
+                const fThick = 0.045;
+                const wfLeft = createBox(fThick, opH, t * 0.7, -actualW / 2 + fThick / 2, opH / 2, 0, frameMat);
+                const wfRight = createBox(fThick, opH, t * 0.7, actualW / 2 - fThick / 2, opH / 2, 0, frameMat);
+                const wfTop = createBox(actualW, fThick, t * 0.7, 0, opH - fThick / 2, 0, frameMat);
+                const wfBottom = createBox(actualW, fThick, t * 0.7, 0, fThick / 2, 0, frameMat);
+                const mullion = createBox(fThick, opH, t * 0.7, 0, opH / 2, 0, frameMat);
+                winGroup.add(wfLeft);
+                winGroup.add(wfRight);
+                winGroup.add(wfTop);
+                winGroup.add(wfBottom);
+                winGroup.add(mullion);
+
+                const paneW = (actualW - fThick * 3) / 2;
+                const paneH = opH - fThick * 2;
+                const g1 = createBox(paneW, paneH, 0.012, -actualW / 4, opH / 2, 0, glassMat);
+                const g2 = createBox(paneW, paneH, 0.012, actualW / 4, opH / 2, 0, glassMat);
+                winGroup.add(g1);
+                winGroup.add(g2);
+
+                winGroup.userData = { isOpening: true, openingId: op.id, type: 'window' };
+                wallsGroup.add(winGroup);
+              }
+
+              curD = endD;
+            });
+
+            // 5. Final wall segment
+            if (len - curD > 0.03) {
+              const segLen = len - curD;
+              const segMid = curD + segLen / 2;
+              const segGeom = new THREE.BoxGeometry(segLen, h, t);
+              segGeom.setAttribute('uv2', segGeom.attributes.uv.clone());
+              const segMesh = new THREE.Mesh(segGeom, sharedMats.plaster);
+              segMesh.position.set(w.start.x + ux * segMid, h / 2, w.start.z + uz * segMid);
+              segMesh.rotation.y = -angle;
+              segMesh.castShadow = true;
+              segMesh.receiveShadow = true;
+              segMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+              wallsGroup.add(segMesh);
+            }
+          }
         });
       }
 
@@ -3231,7 +3424,8 @@
       pivot.add(handleLever);
 
       // Initial state
-      const opStore = (store.getOpenings ? store.getOpenings() : []).find(o => o.id === def.id);
+      const opList = (store.getOpenings ? (store.getOpenings() || []) : (store.getState().openings || []));
+      const opStore = opList.find(o => o.id === def.id);
       const isOpen = opStore ? !!opStore.isOpen : false;
       const targetRad = isOpen ? getDoorTargetAngleRad(def) : 0;
       pivot.rotation.y = targetRad;
@@ -3271,6 +3465,17 @@
     }
 
     function toggleDoor(doorId, forceState) {
+      const pState = store.getState();
+      const customOp = (pState.openings || []).find(o => o.id === doorId);
+      if (customOp) {
+        customOp.isOpen = (forceState !== undefined) ? forceState : !customOp.isOpen;
+        store.saveState();
+        rebuild3DArchitecture();
+        updateInspectorForOpening(customOp);
+        renderCADSheet();
+        return;
+      }
+
       const pData = doorPivots[doorId];
       if (!pData) return;
       const def = pData.def;
@@ -3465,6 +3670,88 @@
       }
     }
     window.updateInspectorForDoor = updateInspectorForDoor;
+
+    function updateInspectorForOpening(op) {
+      if (!op) return;
+      const furnCard = document.getElementById('inspect-furniture-card');
+      const doorCard = document.getElementById('inspect-door-card');
+      if (furnCard) furnCard.style.display = 'none';
+      if (doorCard) doorCard.style.display = 'block';
+
+      selectedDoorId = op.id;
+
+      const nameEl = document.getElementById('inspect-door-name');
+      const subEl = document.getElementById('inspect-door-sub');
+      const inpW = document.getElementById('inp-opening-w');
+      const inpH = document.getElementById('inp-opening-h');
+      const inpSill = document.getElementById('inp-opening-sill');
+      const rowSill = document.getElementById('row-opening-sill');
+      const chkMain = document.getElementById('chk-opening-main');
+      const wrapMain = document.getElementById('wrap-opening-main');
+      const wrapSwing = document.getElementById('wrap-door-swing-controls');
+      const wrapDel = document.getElementById('wrap-opening-delete');
+      const stateEl = document.getElementById('inspect-door-state-text');
+      const labelToggle = document.getElementById('inspect-door-toggle-label');
+
+      if (nameEl) nameEl.innerText = op.name || (op.type === 'door' ? 'Дверь' : 'Окно');
+      if (subEl) subEl.innerText = `${op.type === 'door' ? (op.isMainEntrance ? '⭐ Главный вход' : 'Межкомнатная дверь') : 'Оконный проём'} • Привязка: ${op.wallId || 'Стена'}`;
+      if (inpW) inpW.value = Math.round((op.w || (op.type === 'door' ? 0.90 : 1.20)) * 1000);
+      if (inpH) inpH.value = Math.round((op.h || (op.type === 'door' ? 2.10 : 1.50)) * 1000);
+      if (inpSill) inpSill.value = Math.round((op.sillHeight || 0) * 1000);
+      if (rowSill) rowSill.style.display = (op.type === 'window') ? 'table-row' : 'none';
+      if (chkMain) chkMain.checked = !!op.isMainEntrance;
+      if (wrapMain) wrapMain.style.display = (op.type === 'door') ? 'block' : 'none';
+      if (wrapSwing) wrapSwing.style.display = (op.type === 'door') ? 'block' : 'none';
+      if (wrapDel) wrapDel.style.display = 'block';
+
+      if (stateEl) {
+        stateEl.innerText = (op.type === 'door')
+          ? (op.isOpen ? 'Открыта (90°)' : 'Закрыта (0°)')
+          : 'Смонтировано';
+      }
+      if (labelToggle) {
+        labelToggle.innerText = op.isOpen ? 'Закрыть дверь' : 'Открыть дверь';
+      }
+    }
+    window.updateInspectorForOpening = updateInspectorForOpening;
+
+    function onOpeningDimChange(dim, val) {
+      const num = parseFloat(val);
+      if (!num || num <= 0) return;
+      const meters = num / 1000.0;
+      if (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId) {
+        window.NexoraBuilder.updateOpening(window.NexoraBuilder.selectedOpeningId, { [dim]: meters });
+        renderCADSheet();
+      }
+    }
+    window.onOpeningDimChange = onOpeningDimChange;
+
+    function onOpeningMainChange(isMain) {
+      if (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId) {
+        window.NexoraBuilder.updateOpening(window.NexoraBuilder.selectedOpeningId, { isMainEntrance: isMain });
+        renderCADSheet();
+      }
+    }
+    window.onOpeningMainChange = onOpeningMainChange;
+
+    function deleteCurrentOpening() {
+      if (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId) {
+        window.NexoraBuilder.deleteOpening(window.NexoraBuilder.selectedOpeningId);
+        renderCADSheet();
+        const furnCard = document.getElementById('inspect-furniture-card');
+        const doorCard = document.getElementById('inspect-door-card');
+        if (doorCard) doorCard.style.display = 'none';
+        if (furnCard) furnCard.style.display = 'block';
+      }
+    }
+    window.deleteCurrentOpening = deleteCurrentOpening;
+
+    function selectOpeningFromCad(opId) {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.selectOpening(opId);
+      }
+    }
+    window.selectOpeningFromCad = selectOpeningFromCad;
 
     // ================================================================
     // CEILING LIGHTING & WALL SWITCHES SYSTEM
@@ -4892,6 +5179,17 @@
         group.add(arrowBack);
       }
 
+      // Clone materials for each item so individual material edits don't mutate shared state
+      group.traverse(child => {
+        if (child.isMesh && child.material) {
+          if (Array.isArray(child.material)) {
+            child.material = child.material.map(m => m.clone());
+          } else {
+            child.material = child.material.clone();
+          }
+        }
+      });
+
       return group;
     }
 
@@ -4970,6 +5268,45 @@
               <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--border-strong)" stroke-width="${thick}" stroke-linecap="round"/>
               <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--bg-surface)" stroke-width="${Math.max(1, thick - 3)}" stroke-linecap="round"/>
             `;
+          });
+        }
+
+        // 2b. Custom Openings (Doors & Windows) on 2D Plan
+        if (pState.openings && pState.openings.length > 0) {
+          pState.openings.forEach((op, opIdx) => {
+            const sp = window.toSvgCoords(op.x, op.z);
+            const opWMm = Math.round((op.w || 0.90) * 1000);
+            const opHMm = Math.round((op.h || 2.10) * 1000);
+            const isSelected = (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId === op.id);
+            const strokeColor = isSelected ? 'var(--accent)' : 'var(--text)';
+
+            if (op.type === 'door') {
+              const rPx = (op.w || 0.90) * 50;
+              const isMain = !!op.isMainEntrance;
+              markup += `
+                <g class="cad-opening-group" style="cursor:pointer;" onclick="selectOpeningFromCad('${op.id}')">
+                  <path d="M ${sp.x} ${sp.y} A ${rPx} ${rPx} 0 0 1 ${sp.x + rPx} ${sp.y - rPx}" fill="none" stroke="${strokeColor}" stroke-width="1.2" stroke-dasharray="3,3"/>
+                  <line x1="${sp.x}" y1="${sp.y}" x2="${sp.x + rPx}" y2="${sp.y}" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="${sp.x - 22}" y="${sp.y - 15}" width="${isMain ? 92 : 48}" height="15" rx="3" fill="var(--bg-surface)" stroke="${strokeColor}" stroke-width="0.8"/>
+                  <text x="${sp.x + (isMain ? 24 : 2)}" y="${sp.y - 4}" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="${isMain ? 'var(--accent)' : 'var(--text)'}" text-anchor="middle">
+                    ${isMain ? '⭐ ВХОД ' : ''}Д-${opIdx + 1}
+                  </text>
+                </g>
+              `;
+            } else if (op.type === 'window') {
+              const halfWPx = ((op.w || 1.20) * 50) / 2;
+              markup += `
+                <g class="cad-opening-group" style="cursor:pointer;" onclick="selectOpeningFromCad('${op.id}')">
+                  <line x1="${sp.x - halfWPx}" y1="${sp.y - 4}" x2="${sp.x + halfWPx}" y2="${sp.y - 4}" stroke="${strokeColor}" stroke-width="1"/>
+                  <line x1="${sp.x - halfWPx}" y1="${sp.y}" x2="${sp.x + halfWPx}" y2="${sp.y}" stroke="${strokeColor}" stroke-width="2"/>
+                  <line x1="${sp.x - halfWPx}" y1="${sp.y + 4}" x2="${sp.x + halfWPx}" y2="${sp.y + 4}" stroke="${strokeColor}" stroke-width="1"/>
+                  <rect x="${sp.x - 30}" y="${sp.y - 18}" width="60" height="14" rx="2" fill="var(--bg-surface)" stroke="${strokeColor}" stroke-width="0.8"/>
+                  <text x="${sp.x}" y="${sp.y - 7}" font-family="var(--font-mono)" font-size="8" font-weight="600" fill="var(--text)" text-anchor="middle">
+                    ОК-${opIdx + 1} ${opWMm}×${opHMm}
+                  </text>
+                </g>
+              `;
+            }
           });
         }
 
@@ -5419,7 +5756,7 @@
         newProj = window.NexoraProjectsDB.getEmptyProjectTemplate();
       } else if (type === 'loft75') {
         newProj = window.NexoraProjectsDB.getLoft75Template();
-      } else if (type === 'villa108') {
+      } else if (type === 'villa108' || type === 'villa') {
         store.resetToDefaults();
         newProj = JSON.parse(JSON.stringify(store.getState()));
         newProj.id = `proj_villa_${Date.now()}`;
@@ -5431,6 +5768,7 @@
         rebuild3DArchitecture();
         showToast(`Создан проект: ${newProj.projectMeta.name}`);
         renderProjectsGallery();
+        return newProj;
       }
     }
     window.createNewProject = createNewProject;
@@ -5665,7 +6003,7 @@
         const imgSrc = item.image || `assets/thumbs/${item.id}.jpg`;
 
         html += `
-          <div class="catalog-product-card">
+          <div class="catalog-product-card" draggable="true" ondragstart="handleCatalogDragStart(event, '${item.id}')">
             <div class="product-card-visual-wrap">
               <span class="product-brand-tag">${item.brand}</span>
               <img src="${imgSrc}" alt="" class="product-card-img skeleton-thumb"
@@ -5697,6 +6035,53 @@
       document.getElementById('cat-total-sum').innerText = `${sum.toLocaleString('ru-RU')} ₸`;
     }
 
+    function handleCatalogDragStart(e, catId) {
+      if (e.dataTransfer) {
+        e.dataTransfer.setData('text/plain', catId);
+        e.dataTransfer.effectAllowed = 'copy';
+      }
+    }
+    window.handleCatalogDragStart = handleCatalogDragStart;
+
+    function handleCatalogDrop(e) {
+      e.preventDefault();
+      const catId = e.dataTransfer ? e.dataTransfer.getData('text/plain') : null;
+      if (!catId) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const targetPoint = new THREE.Vector3();
+      raycaster.ray.intersectPlane(groundPlane, targetPoint);
+
+      let customPos = null;
+      if (targetPoint && !isNaN(targetPoint.x) && !isNaN(targetPoint.z)) {
+        customPos = { x: Math.round(targetPoint.x * 20) / 20, z: Math.round(targetPoint.z * 20) / 20 };
+      }
+
+      const pState = store.getState();
+      let targetRoom = (activeRoomId && activeRoomId !== 'all') ? activeRoomId : null;
+      if (!targetRoom && pState.rooms && pState.rooms.length > 0) {
+        if (customPos) {
+          const matched = pState.rooms.find(r => r.bounds && customPos.x >= r.bounds.minX && customPos.x <= r.bounds.maxX && customPos.z >= r.bounds.minZ && customPos.z <= r.bounds.maxZ);
+          if (matched) targetRoom = matched.id;
+        }
+        if (!targetRoom) targetRoom = pState.rooms[0].id;
+      }
+
+      const newItem = store.addFurnitureFromCatalog(catId, targetRoom || 'rm_default', customPos);
+      if (newItem) {
+        rebuildFurniture();
+        showToast(`«${newItem.name}» добавлен в сцену`);
+        const grp = furnitureGroup.children.find(c => c.userData.id === newItem.id);
+        if (grp) selectFurnitureObject(grp, false);
+      }
+    }
+    window.handleCatalogDrop = handleCatalogDrop;
+
     function filterCatalogByRoom(roomCategory, btn) {
       activeCatalogFilter = roomCategory;
       document.querySelectorAll('.cat-tab-btn').forEach(p => p.classList.remove('active'));
@@ -5710,16 +6095,21 @@
 
     function addFurnitureFromCatalogView(catId) {
       const catObj = store.getState().catalog.find(c => c.id === catId);
-      let targetRoom = (activeRoomId && activeRoomId !== 'all') ? activeRoomId : 'rm_great_room';
-      if (catObj && (!activeRoomId || activeRoomId === 'all')) {
+      const pState = store.getState();
+      let targetRoom = (activeRoomId && activeRoomId !== 'all') ? activeRoomId : null;
+      if (catObj && (!targetRoom)) {
         if (catObj.category === 'Спальня') targetRoom = 'rm_master_bed';
         else if (catObj.category === 'Ванная') targetRoom = 'rm_bath';
         else if (catObj.category === 'Холл') targetRoom = 'rm_hall';
+        else targetRoom = 'rm_great_room';
+      }
+      if (!pState.rooms.some(r => r.id === targetRoom)) {
+        targetRoom = (pState.rooms.length > 0) ? pState.rooms[0].id : 'rm_default';
       }
       const newItem = store.addFurnitureFromCatalog(catId, targetRoom);
       if (newItem) {
         rebuildFurniture();
-        showToast(`«${newItem.name}» добавлен в проект виллы`);
+        showToast(`«${newItem.name}» добавлен в проект`);
         renderCatalogGrid();
         const grp = furnitureGroup.children.find(c => c.userData.id === newItem.id);
         if (grp) selectFurnitureObject(grp, false);
@@ -6161,11 +6551,20 @@
         }
       }
 
-      // 2. Check wall switches
+      // 2. Check wall switches and custom openings
       const wallHits = raycaster.intersectObjects(wallsGroup.children, true);
       for (let i = 0; i < wallHits.length; i++) {
         let cur = wallHits[i].object;
         while (cur && cur !== scene) {
+          if (cur.userData && cur.userData.isOpening && cur.userData.openingId) {
+            const state = store.getState();
+            const op = (state.openings || []).find(o => o.id === cur.userData.openingId);
+            if (op) {
+              if (window.NexoraBuilder) window.NexoraBuilder.selectOpening(op.id);
+              if (op.type === 'door') toggleDoor(op.id);
+              return;
+            }
+          }
           if (cur.userData && cur.userData.isWallSwitch && cur.userData.roomId) {
             toggleRoomLighting(cur.userData.roomId);
             return;

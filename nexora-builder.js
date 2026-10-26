@@ -5,7 +5,9 @@
  * 2. Multi-floor manager (1-6 floors, elevation, height, visibility modes)
  * 3. Wall drawing with Shift ortho and 50 mm snapping
  * 4. Room polygon creation with Gauss area calculation
- * 5. Dynamic 3D and 2D synchronization with Store and Estimate
+ * 5. Door/window placement on walls by click with snapping and inspector
+ * 6. Furniture drag-drop into custom project scenes
+ * 7. Dynamic 3D and 2D synchronization with Store and Estimate
  */
 (function(global) {
   'use strict';
@@ -46,6 +48,9 @@
     constructor() {
       this.activeTool = 'select'; // 'select' | 'wall' | 'room' | 'door' | 'window' | 'stairs'
       this.activeFloorId = 'floor_1';
+      this.selectedOpeningId = null;
+      this.selectedWallId = null;
+      this.selectedRoomId = null;
       this.floorViewMode = 'all'; // 'all' | 'active' | 'ghost'
       this.wallThickness = 0.20; // 200 mm
       this.wallHeight = 3.0; // 3000 mm
@@ -424,6 +429,16 @@
       mCoords.x = Math.round(mCoords.x / this.snapGrid) * this.snapGrid;
       mCoords.z = Math.round(mCoords.z / this.snapGrid) * this.snapGrid;
 
+      if (this.activeTool === 'select') {
+        this.handleSelectClick(mCoords);
+        return;
+      }
+
+      if (this.activeTool === 'door' || this.activeTool === 'window') {
+        this.handleOpeningPlacement(mCoords);
+        return;
+      }
+
       if (this.activeTool === 'wall') {
         if (!this.tempWallStart) {
           this.tempWallStart = mCoords;
@@ -456,6 +471,201 @@
         if (window.showToast) {
           window.showToast(`Угол ${this.drawingPoints.length} добавлен. Кликните начальную точку для замыкания комнаты.`);
         }
+        this.notify();
+      }
+    }
+
+    handleSelectClick(mCoords) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state) return;
+
+      // 1. Check openings first
+      if (state.openings && state.openings.length > 0) {
+        const floorOpenings = state.openings.filter(o => !o.floorId || o.floorId === this.activeFloorId);
+        for (const op of floorOpenings) {
+          const dist = Math.sqrt((mCoords.x - op.x) ** 2 + (mCoords.z - op.z) ** 2);
+          if (dist <= 0.6) {
+            this.selectOpening(op.id);
+            return;
+          }
+        }
+      }
+
+      // 2. Check walls
+      if (state.walls && state.walls.length > 0) {
+        const floorWalls = state.walls.filter(w => !w.floorId || w.floorId === this.activeFloorId);
+        for (const w of floorWalls) {
+          const dx = w.end.x - w.start.x;
+          const dz = w.end.z - w.start.z;
+          const lenSq = dx * dx + dz * dz;
+          if (lenSq < 0.001) continue;
+          const t = Math.max(0, Math.min(1, ((mCoords.x - w.start.x) * dx + (mCoords.z - w.start.z) * dz) / lenSq));
+          const projX = w.start.x + t * dx;
+          const projZ = w.start.z + t * dz;
+          const dist = Math.sqrt((mCoords.x - projX) ** 2 + (mCoords.z - projZ) ** 2);
+          if (dist <= 0.35) {
+            this.selectWall(w.id);
+            return;
+          }
+        }
+      }
+
+      // 3. Check rooms
+      if (state.rooms && state.rooms.length > 0) {
+        for (const r of state.rooms) {
+          if (r.bounds && mCoords.x >= r.bounds.minX && mCoords.x <= r.bounds.maxX && mCoords.z >= r.bounds.minZ && mCoords.z <= r.bounds.maxZ) {
+            this.selectRoom(r.id);
+            return;
+          }
+        }
+      }
+    }
+
+    handleOpeningPlacement(mCoords) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state || !state.walls || state.walls.length === 0) {
+        if (window.showToast) window.showToast('Сначала постройте стены инструментом «Стена»');
+        return;
+      }
+
+      const floorWalls = state.walls.filter(w => !w.floorId || w.floorId === this.activeFloorId);
+      if (floorWalls.length === 0) {
+        if (window.showToast) window.showToast('На текущем этаже нет стен для установки проёма');
+        return;
+      }
+
+      let bestWall = null;
+      let bestDist = Infinity;
+      let bestT = 0.5;
+      let bestProj = null;
+
+      floorWalls.forEach(w => {
+        const dx = w.end.x - w.start.x;
+        const dz = w.end.z - w.start.z;
+        const lenSq = dx * dx + dz * dz;
+        if (lenSq < 0.001) return;
+        const t = ((mCoords.x - w.start.x) * dx + (mCoords.z - w.start.z) * dz) / lenSq;
+        const tClamped = Math.max(0.12, Math.min(0.88, t));
+        const projX = w.start.x + tClamped * dx;
+        const projZ = w.start.z + tClamped * dz;
+        const dist = Math.sqrt((mCoords.x - projX) ** 2 + (mCoords.z - projZ) ** 2);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestWall = w;
+          bestT = tClamped;
+          bestProj = { x: projX, z: projZ };
+        }
+      });
+
+      if (!bestWall || bestDist > 0.8) {
+        if (window.showToast) window.showToast('Кликните ближе к стене (в пределах 0.8&nbsp;м)');
+        return;
+      }
+
+      if (!state.openings) state.openings = [];
+      const isDoor = (this.activeTool === 'door');
+      const openingId = `${isDoor ? 'door' : 'win'}_${Date.now()}`;
+      const hasMain = state.openings.some(o => o.isMainEntrance);
+      const isMain = isDoor && !hasMain;
+
+      const newOpening = {
+        id: openingId,
+        type: isDoor ? 'door' : 'window',
+        wallId: bestWall.id,
+        floorId: this.activeFloorId,
+        offsetRatio: Math.round(bestT * 100) / 100,
+        x: Math.round(bestProj.x * 100) / 100,
+        z: Math.round(bestProj.z * 100) / 100,
+        w: isDoor ? 0.90 : 1.20,
+        h: isDoor ? 2.10 : 1.50,
+        sillHeight: isDoor ? 0.0 : 0.90,
+        isMainEntrance: isMain,
+        hingeSide: 'left',
+        openDirection: 'in',
+        isOpen: false,
+        name: isDoor ? (isMain ? 'Главный вход (Д-1)' : `Дверь межкомнатная ${state.openings.filter(o => o.type==='door').length + 1}`) : `Окно ${state.openings.filter(o => o.type==='window').length + 1}`
+      };
+
+      state.openings.push(newOpening);
+      global.NexoraStore.saveState();
+
+      if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+      if (window.showToast) {
+        window.showToast(isDoor
+          ? (isMain ? 'Главный вход (⭐) установлен на стену' : 'Дверь установлена на стену (ширина 900&nbsp;мм)')
+          : 'Окно установлено на стену (1200×1500&nbsp;мм, подоконник 900&nbsp;мм)'
+        );
+      }
+      this.selectOpening(openingId);
+      this.notify();
+    }
+
+    selectOpening(openingId) {
+      this.selectedOpeningId = openingId;
+      this.selectedWallId = null;
+      this.selectedRoomId = null;
+      this.notify();
+      if (window.updateInspectorForOpening) {
+        const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+        const op = state && state.openings ? state.openings.find(o => o.id === openingId) : null;
+        if (op) window.updateInspectorForOpening(op);
+      }
+    }
+
+    selectWall(wallId) {
+      this.selectedWallId = wallId;
+      this.selectedOpeningId = null;
+      this.selectedRoomId = null;
+      this.notify();
+      if (window.updateInspectorForWall) {
+        const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+        const w = state && state.walls ? state.walls.find(item => item.id === wallId) : null;
+        if (w) window.updateInspectorForWall(w);
+      }
+    }
+
+    selectRoom(roomId) {
+      this.selectedRoomId = roomId;
+      this.selectedOpeningId = null;
+      this.selectedWallId = null;
+      this.notify();
+      if (window.updateInspectorForRoom) {
+        const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+        const r = state && state.rooms ? state.rooms.find(item => item.id === roomId) : null;
+        if (r) window.updateInspectorForRoom(r);
+      }
+    }
+
+    updateOpening(openingId, patch) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state || !state.openings) return;
+      const op = state.openings.find(o => o.id === openingId);
+      if (!op) return;
+
+      Object.assign(op, patch);
+
+      // If set as main entrance, ensure others are false
+      if (patch.isMainEntrance) {
+        state.openings.forEach(o => {
+          if (o.id !== openingId && o.type === 'door') o.isMainEntrance = false;
+        });
+      }
+
+      global.NexoraStore.saveState();
+      if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+      this.notify();
+    }
+
+    deleteOpening(openingId) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state || !state.openings) return;
+      const idx = state.openings.findIndex(o => o.id === openingId);
+      if (idx !== -1) {
+        state.openings.splice(idx, 1);
+        this.selectedOpeningId = null;
+        global.NexoraStore.saveState();
+        if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
+        if (window.showToast) window.showToast('Проём удалён со стены');
         this.notify();
       }
     }
