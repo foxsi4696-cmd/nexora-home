@@ -1,8 +1,10 @@
 /**
  * NEXORA HOME — Supabase Cloud Sync & Authentication Module
- * Version: 2.0 (Multi-user Data Isolation, Underlay Cloud Sync & Security Hardened)
+ * Version: 2.1 (Multi-user Data Isolation, Underlays Sync & Password Recovery via Supabase Auth v2)
  * 
  * Features:
+ * - Password Reset Flow: resetPasswordForEmail + updateUser({ password })
+ * - Deep Link Recovery Handler: intercepts PASSWORD_RECOVERY event and recovery URLs
  * - Strict User Data Isolation (projects of different users never mix in IndexedDB or UI)
  * - Underlays Cloud Sync linked to project ownership
  * - Seamless integration with IndexedDB (offline-first architecture)
@@ -34,7 +36,7 @@
     return url.length > 0 && anonKey.length > 0;
   }
 
-  // Initialize client
+  // Initialize client (Single Shared Instance)
   function initClient() {
     const { url, anonKey } = getConfig();
     if (!url || !anonKey) {
@@ -43,13 +45,30 @@
     }
     if (global.supabase && typeof global.supabase.createClient === 'function') {
       try {
-        supabaseClient = global.supabase.createClient(url, anonKey, {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
-        });
+        if (!supabaseClient) {
+          supabaseClient = global.supabase.createClient(url, anonKey, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          });
+
+          // Listen to auth events including PASSWORD_RECOVERY and TOKEN_REFRESHED
+          supabaseClient.auth.onAuthStateChange(async (event, session) => {
+            console.log('[Supabase Auth Event]', event);
+            if (event === 'PASSWORD_RECOVERY') {
+              openCloudModal();
+              showResetPasswordView();
+            } else if (event === 'SIGNED_IN') {
+              currentUser = session ? session.user : null;
+              updateHeaderWidget();
+            } else if (event === 'SIGNED_OUT') {
+              currentUser = null;
+              updateHeaderWidget();
+            }
+          });
+        }
         return supabaseClient;
       } catch (err) {
         console.error('[Supabase] Init error:', err);
@@ -153,6 +172,41 @@
     if (typeof global.renderProjectsGallery === 'function') {
       global.renderProjectsGallery();
     }
+  }
+
+  // --- PASSWORD RECOVERY VIA SUPABASE AUTH V2 ---
+
+  /**
+   * Request password reset email
+   */
+  async function resetPasswordForEmail(email) {
+    if (!supabaseClient) initClient();
+    if (!supabaseClient) throw new Error('Supabase не настроен. Проверьте URL и ключ проекта.');
+
+    // Build absolute redirect URL for local or production deployment
+    const redirectUrl = window.location.origin + window.location.pathname;
+
+    const { data, error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: redirectUrl
+    });
+
+    if (error) throw error;
+    return data;
+  }
+
+  /**
+   * Update password for recovered user session
+   */
+  async function updateUserPassword(newPassword) {
+    if (!supabaseClient) initClient();
+    if (!supabaseClient) throw new Error('Supabase не настроен.');
+
+    const { data, error } = await supabaseClient.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+    return data;
   }
 
   // Sync State Helper
@@ -443,6 +497,57 @@
     };
   }
 
+  // --- UI VIEWS SWITCHING ---
+  function showLoginView(e) {
+    if (e) e.preventDefault();
+    const signedOut = document.getElementById('supa-signed-out-box');
+    const viewForgot = document.getElementById('supa-view-forgot');
+    const viewReset = document.getElementById('supa-view-reset');
+    const errBox = document.getElementById('supa-auth-error');
+
+    if (signedOut) signedOut.style.display = 'block';
+    if (viewForgot) viewForgot.style.display = 'none';
+    if (viewReset) viewReset.style.display = 'none';
+    if (errBox) errBox.style.display = 'none';
+  }
+
+  function showForgotView(e) {
+    if (e) e.preventDefault();
+    const signedOut = document.getElementById('supa-signed-out-box');
+    const viewForgot = document.getElementById('supa-view-forgot');
+    const viewReset = document.getElementById('supa-view-reset');
+    const inputEmail = document.getElementById('supa-input-email');
+    const forgotEmail = document.getElementById('supa-forgot-email');
+    const errBox = document.getElementById('supa-forgot-error');
+    const successBox = document.getElementById('supa-forgot-success');
+
+    // Pre-fill email if user already typed it in login form
+    if (forgotEmail && inputEmail && inputEmail.value) {
+      forgotEmail.value = inputEmail.value;
+    }
+    if (errBox) errBox.style.display = 'none';
+    if (successBox) successBox.style.display = 'none';
+
+    if (signedOut) signedOut.style.display = 'none';
+    if (viewForgot) viewForgot.style.display = 'block';
+    if (viewReset) viewReset.style.display = 'none';
+  }
+
+  function showResetPasswordView() {
+    const signedOut = document.getElementById('supa-signed-out-box');
+    const signedIn = document.getElementById('supa-signed-in-box');
+    const viewForgot = document.getElementById('supa-view-forgot');
+    const viewReset = document.getElementById('supa-view-reset');
+    const errBox = document.getElementById('supa-reset-error');
+
+    switchTab('auth');
+    if (signedOut) signedOut.style.display = 'none';
+    if (signedIn) signedIn.style.display = 'none';
+    if (viewForgot) viewForgot.style.display = 'none';
+    if (viewReset) viewReset.style.display = 'block';
+    if (errBox) errBox.style.display = 'none';
+  }
+
   // --- UI COMPONENTS & MODAL ---
   function createUI() {
     // 1. Inject Cloud Button in header-actions
@@ -513,7 +618,7 @@
               </div>
             </div>
 
-            <!-- If signed out -->
+            <!-- View 1: Default Sign In / Sign Up Form -->
             <div id="supa-signed-out-box">
               <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
                 Войдите с Email и паролем, чтобы сохранять ваши 3D-проекты в облако Supabase и иметь к ним доступ с любого устройства.
@@ -525,7 +630,10 @@
               </div>
 
               <div class="supa-input-group">
-                <label>Пароль</label>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label style="margin-bottom:0;">Пароль</label>
+                  <a href="#" class="supa-link" onclick="window.NexoraSupabase.showForgotView(event)">Забыли пароль?</a>
+                </div>
                 <input type="password" id="supa-input-password" placeholder="••••••••" autocomplete="current-password">
               </div>
 
@@ -537,6 +645,50 @@
                 </button>
                 <button class="btn-header" style="flex:1; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.handleSignUp()">
                   Создать аккаунт
+                </button>
+              </div>
+            </div>
+
+            <!-- View 2: Forgot Password Request Form -->
+            <div id="supa-view-forgot" style="display:none;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+                Укажите адрес электронной почты вашего аккаунта для сброса пароля.
+              </div>
+
+              <div class="supa-input-group">
+                <label>Email</label>
+                <input type="email" id="supa-forgot-email" placeholder="name@domain.com" autocomplete="email">
+              </div>
+
+              <div id="supa-forgot-error" class="supa-error-msg" style="display:none;"></div>
+              <div id="supa-forgot-success" class="supa-success-msg" style="display:none;"></div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn-header primary" style="flex:2; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.handleSendReset()">
+                  Сбросить пароль
+                </button>
+                <button class="btn-header" style="flex:1; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.showLoginView(event)">
+                  Назад
+                </button>
+              </div>
+            </div>
+
+            <!-- View 3: Set New Password Form (Arrived from email link) -->
+            <div id="supa-view-reset" style="display:none;">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+                Придумайте новый надёжный пароль для вашего аккаунта (не менее 6 символов).
+              </div>
+
+              <div class="supa-input-group">
+                <label>Новый пароль</label>
+                <input type="password" id="supa-reset-new-password" placeholder="••••••••" autocomplete="new-password">
+              </div>
+
+              <div id="supa-reset-error" class="supa-error-msg" style="display:none;"></div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn-header primary" style="flex:1; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.handleSaveNewPassword()">
+                  Сохранить новый пароль
                 </button>
               </div>
             </div>
@@ -591,6 +743,18 @@
       @keyframes supaPulse {
         from { opacity: 0.3; transform: scale(0.9); }
         to { opacity: 1; transform: scale(1.2); }
+      }
+
+      .supa-link {
+        color: var(--gold, #c8a876);
+        text-decoration: none;
+        font-size: 11px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .supa-link:hover {
+        text-decoration: underline;
+        opacity: 0.9;
       }
 
       .supa-modal-backdrop {
@@ -690,6 +854,16 @@
         font-size: 12px;
         margin-top: 10px;
       }
+      .supa-success-msg {
+        color: #4ade80;
+        background: rgba(74,222,128,0.1);
+        border: 1px solid rgba(74,222,128,0.25);
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.45;
+        margin-top: 10px;
+      }
       .supa-user-profile {
         display: flex;
         align-items: center;
@@ -783,15 +957,15 @@
     const viewConfig = document.getElementById('supa-view-config');
 
     if (tabName === 'auth') {
-      tabAuth.classList.add('active');
-      tabConfig.classList.remove('active');
-      viewAuth.style.display = 'block';
-      viewConfig.style.display = 'none';
+      if (tabAuth) tabAuth.classList.add('active');
+      if (tabConfig) tabConfig.classList.remove('active');
+      if (viewAuth) viewAuth.style.display = 'block';
+      if (viewConfig) viewConfig.style.display = 'none';
     } else {
-      tabAuth.classList.remove('active');
-      tabConfig.classList.add('active');
-      viewAuth.style.display = 'none';
-      viewConfig.style.display = 'block';
+      if (tabAuth) tabAuth.classList.remove('active');
+      if (tabConfig) tabConfig.classList.add('active');
+      if (viewAuth) viewAuth.style.display = 'none';
+      if (viewConfig) viewConfig.style.display = 'block';
     }
   }
 
@@ -799,11 +973,13 @@
     const email = document.getElementById('supa-input-email').value.trim();
     const pass = document.getElementById('supa-input-password').value;
     const errBox = document.getElementById('supa-auth-error');
-    errBox.style.display = 'none';
+    if (errBox) errBox.style.display = 'none';
 
     if (!email || !pass) {
-      errBox.innerText = 'Введите email и пароль';
-      errBox.style.display = 'block';
+      if (errBox) {
+        errBox.innerText = 'Введите email и пароль';
+        errBox.style.display = 'block';
+      }
       return;
     }
 
@@ -811,8 +987,10 @@
       await signIn(email, pass);
       closeModal();
     } catch (e) {
-      errBox.innerText = e.message || 'Ошибка входа';
-      errBox.style.display = 'block';
+      if (errBox) {
+        errBox.innerText = e.message || 'Ошибка входа';
+        errBox.style.display = 'block';
+      }
     }
   }
 
@@ -820,17 +998,21 @@
     const email = document.getElementById('supa-input-email').value.trim();
     const pass = document.getElementById('supa-input-password').value;
     const errBox = document.getElementById('supa-auth-error');
-    errBox.style.display = 'none';
+    if (errBox) errBox.style.display = 'none';
 
     if (!email || !pass) {
-      errBox.innerText = 'Введите email и пароль';
-      errBox.style.display = 'block';
+      if (errBox) {
+        errBox.innerText = 'Введите email и пароль';
+        errBox.style.display = 'block';
+      }
       return;
     }
 
     if (pass.length < 6) {
-      errBox.innerText = 'Пароль должен содержать не менее 6 символов';
-      errBox.style.display = 'block';
+      if (errBox) {
+        errBox.innerText = 'Пароль должен содержать не менее 6 символов';
+        errBox.style.display = 'block';
+      }
       return;
     }
 
@@ -838,8 +1020,73 @@
       await signUp(email, pass);
       closeModal();
     } catch (e) {
-      errBox.innerText = e.message || 'Ошибка регистрации';
-      errBox.style.display = 'block';
+      if (errBox) {
+        errBox.innerText = e.message || 'Ошибка регистрации';
+        errBox.style.display = 'block';
+      }
+    }
+  }
+
+  async function handleSendReset() {
+    const emailInput = document.getElementById('supa-forgot-email');
+    const errBox = document.getElementById('supa-forgot-error');
+    const successBox = document.getElementById('supa-forgot-success');
+    if (errBox) errBox.style.display = 'none';
+    if (successBox) successBox.style.display = 'none';
+
+    const email = emailInput ? emailInput.value.trim() : '';
+    if (!email) {
+      if (errBox) {
+        errBox.innerText = 'Введите адрес электронной почты';
+        errBox.style.display = 'block';
+      }
+      return;
+    }
+
+    try {
+      await (global.NexoraSupabase?.resetPasswordForEmail || resetPasswordForEmail)(email);
+      if (successBox) {
+        successBox.innerText = 'Если аккаунт с таким email существует, мы отправили инструкцию по восстановлению пароля.';
+        successBox.style.display = 'block';
+      }
+    } catch (e) {
+      if (errBox) {
+        errBox.innerText = e.message || 'Ошибка при отправке запроса';
+        errBox.style.display = 'block';
+      }
+    }
+  }
+
+  async function handleSaveNewPassword() {
+    const passInput = document.getElementById('supa-reset-new-password');
+    const errBox = document.getElementById('supa-reset-error');
+    if (errBox) errBox.style.display = 'none';
+
+    const newPassword = passInput ? passInput.value : '';
+    if (!newPassword || newPassword.length < 6) {
+      if (errBox) {
+        errBox.innerText = 'Пароль должен содержать не менее 6 символов';
+        errBox.style.display = 'block';
+      }
+      return;
+    }
+
+    try {
+      await (global.NexoraSupabase?.updateUserPassword || updateUserPassword)(newPassword);
+      showToast('Пароль успешно изменён! Войдите с новым паролем.');
+      
+      // Clean up recovery hash from URL if present
+      if (window.location.hash.includes('type=recovery')) {
+        window.history.replaceState(null, null, window.location.pathname + window.location.search);
+      }
+      
+      // Return user to normal login view
+      showLoginView();
+    } catch (e) {
+      if (errBox) {
+        errBox.innerText = e.message || 'Ошибка обновления пароля';
+        errBox.style.display = 'block';
+      }
     }
   }
 
@@ -875,6 +1122,17 @@
     }
   }
 
+  function checkUrlRecovery() {
+    const hash = window.location.hash || '';
+    const search = window.location.search || '';
+    if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+      setTimeout(() => {
+        openCloudModal();
+        showResetPasswordView();
+      }, 350);
+    }
+  }
+
   // Auto Bootstrap
   function bootstrap() {
     createUI();
@@ -882,6 +1140,7 @@
     patchSaveProjectSnapshot();
     initClient();
     checkSession();
+    checkUrlRecovery();
 
     // Listen to network status
     window.addEventListener('online', () => {
@@ -906,12 +1165,19 @@
     signIn,
     signUp,
     signOutUser: signOut,
+    resetPasswordForEmail,
+    updateUserPassword,
     syncNow: syncAllProjects,
     openModal: openCloudModal,
     closeModal,
     switchTab,
+    showLoginView,
+    showForgotView,
+    showResetPasswordView,
     handleSignIn,
     handleSignUp,
+    handleSendReset,
+    handleSaveNewPassword,
     saveConfig,
     getState: () => ({ currentUser, syncStatus, syncMessage })
   };
