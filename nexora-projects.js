@@ -58,6 +58,7 @@
       floors: [
         { id: 'floor_1', index: 1, name: '1-й этаж', elevation: 0.0, height: 3.0, visible: true, active: true }
       ],
+      objects: [],
       walls: [],
       wallNodes: [],
       rooms: [],

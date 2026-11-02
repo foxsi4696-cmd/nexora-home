@@ -1392,6 +1392,63 @@
     ]
   };
 
+  // --- UNIFIED PROJECT MODEL NORMALIZER ---
+  function normalizeProjectObject(item) {
+    if (!item) return null;
+    const id = item.id || `obj_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    const type = item.type || item['тип'] || 'wall';
+    const floor = item.floor !== undefined ? item.floor : (item['этаж'] !== undefined ? item['этаж'] : 1);
+    const position = item.position || item['позиция'] || {
+      x: item.posX !== undefined ? item.posX : (item.start && item.end ? (item.start.x + item.end.x) / 2 : 0),
+      y: item.posY !== undefined ? item.posY : (item.height ? item.height / 2 : 0),
+      z: item.posZ !== undefined ? item.posZ : (item.start && item.end ? (item.start.z + item.end.z) / 2 : 0)
+    };
+    const rotation = item.rotation || item['поворот'] || {
+      x: 0,
+      y: item.rotY !== undefined ? item.rotY : (item.angle !== undefined ? item.angle : 0),
+      z: 0
+    };
+    let length = item.length !== undefined ? item.length : (item['длина'] !== undefined ? item['длина'] : undefined);
+    if (length === undefined) {
+      if (item.start && item.end) {
+        length = Math.round(Math.sqrt((item.end.x - item.start.x)**2 + (item.end.z - item.start.z)**2) * 1000) / 1000;
+      } else if (item.w !== undefined) {
+        length = item.w;
+      } else {
+        length = 1.0;
+      }
+    }
+    const width = item.width !== undefined ? item.width : (item['ширина'] !== undefined ? item['ширина'] : (item.d !== undefined ? item.d : length));
+    const height = item.height !== undefined ? item.height : (item['высота'] !== undefined ? item['высота'] : (item.h !== undefined ? item.h : 3.0));
+    const thickness = item.thickness !== undefined ? item.thickness : (item['толщина'] !== undefined ? item['толщина'] : 0.20);
+    const material = item.material || item['материал'] || item.matInner || item.floorMatId || 'plaster';
+
+    const obj = {
+      ...item,
+      id: id,
+      type: type,
+      'тип': type,
+      floor: floor,
+      'этаж': floor,
+      position: position,
+      'позиция': position,
+      rotation: rotation,
+      'поворот': rotation,
+      length: length,
+      'длина': length,
+      width: width,
+      'ширина': width,
+      height: height,
+      'высота': height,
+      thickness: thickness,
+      'толщина': thickness,
+      material: material,
+      'материал': material
+    };
+    return obj;
+  }
+  global.normalizeProjectObject = normalizeProjectObject;
+
   // --- STATE CONTAINER ---
   let state = {
     projectMeta: {
@@ -1406,8 +1463,8 @@
       currency: '₸',
       version: '6.0'
     },
+    objects: [],
     rooms: JSON.parse(JSON.stringify(defaultRooms)),
-    openings: JSON.parse(JSON.stringify(defaultOpenings)),
     openings: JSON.parse(JSON.stringify(defaultOpenings)),
     furnitureItems: JSON.parse(JSON.stringify(defaultFurniture)),
     catalog: JSON.parse(JSON.stringify(defaultCatalog)),
@@ -1450,6 +1507,9 @@
       } catch (e) {
         console.warn('Storage read fallback:', e);
       }
+      if (!state.objects) state.objects = [];
+      this.syncCollectionsToObjects();
+      this.syncObjectsToCollections();
       this.recalculateEstimate();
       notify();
     },
@@ -1480,11 +1540,142 @@
         furnitureItems: JSON.parse(JSON.stringify(defaultFurniture)),
         catalog: JSON.parse(JSON.stringify(defaultCatalog)),
         materials: JSON.parse(JSON.stringify(defaultMaterials)),
-        estimate: JSON.parse(JSON.stringify(defaultEstimate))
+        estimate: JSON.parse(JSON.stringify(defaultEstimate)),
+        objects: [],
+        walls: [],
+        openings: [],
+        wallNodes: []
       };
       this.recalculateEstimate();
       this.saveState();
       notify();
+    },
+
+    getObjects() {
+      if (!state.objects) state.objects = [];
+      return state.objects;
+    },
+
+    getObjectById(id) {
+      return this.getObjects().find(o => o.id === id);
+    },
+
+    addProjectObject(item) {
+      const obj = normalizeProjectObject(item);
+      if (!state.objects) state.objects = [];
+      const existingIdx = state.objects.findIndex(o => o.id === obj.id);
+      if (existingIdx !== -1) {
+        state.objects[existingIdx] = obj;
+      } else {
+        state.objects.push(obj);
+      }
+      this.syncObjectsToCollections();
+      this.saveState();
+      notify();
+      return obj;
+    },
+
+    updateProjectObject(id, patch) {
+      if (!state.objects) state.objects = [];
+      const obj = state.objects.find(o => o.id === id);
+      if (obj) {
+        Object.assign(obj, patch);
+        if (patch.type) obj['тип'] = patch.type;
+        if (patch['тип']) obj.type = patch['тип'];
+        if (patch.floor !== undefined) obj['этаж'] = patch.floor;
+        if (patch['этаж'] !== undefined) obj.floor = patch['этаж'];
+        if (patch.position) obj['позиция'] = patch.position;
+        if (patch['позиция']) obj.position = patch['позиция'];
+        if (patch.rotation) obj['поворот'] = patch.rotation;
+        if (patch['поворот']) obj.rotation = patch['поворот'];
+        if (patch.length !== undefined) obj['длина'] = patch.length;
+        if (patch['длина'] !== undefined) obj.length = patch['длина'];
+        if (patch.width !== undefined) obj['ширина'] = patch.width;
+        if (patch['ширина'] !== undefined) obj.width = patch['ширина'];
+        if (patch.height !== undefined) obj['высота'] = patch.height;
+        if (patch['высота'] !== undefined) obj.height = patch['высота'];
+        if (patch.thickness !== undefined) obj['толщина'] = patch.thickness;
+        if (patch['толщина'] !== undefined) obj.thickness = patch['толщина'];
+        if (patch.material) obj['материал'] = patch.material;
+        if (patch['материал']) obj.material = patch['материал'];
+        this.syncObjectsToCollections();
+        this.saveState();
+        notify();
+      }
+      return obj;
+    },
+
+    deleteProjectObject(id) {
+      if (!state.objects) return false;
+      const idx = state.objects.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        state.objects.splice(idx, 1);
+        if (state.walls) {
+          const wIdx = state.walls.findIndex(w => w.id === id);
+          if (wIdx !== -1) state.walls.splice(wIdx, 1);
+        }
+        if (state.rooms) {
+          const rIdx = state.rooms.findIndex(r => r.id === id);
+          if (rIdx !== -1) state.rooms.splice(rIdx, 1);
+        }
+        if (state.openings) {
+          const oIdx = state.openings.findIndex(o => o.id === id);
+          if (oIdx !== -1) state.openings.splice(oIdx, 1);
+        }
+        this.saveState();
+        notify();
+        return true;
+      }
+      return false;
+    },
+
+    syncObjectsToCollections() {
+      if (!state.objects) return;
+      if (!state.walls) state.walls = [];
+      if (!state.rooms) state.rooms = [];
+      if (!state.openings) state.openings = [];
+
+      state.objects.forEach(obj => {
+        if (obj.type === 'wall' || obj['тип'] === 'wall' || obj['тип'] === 'стена') {
+          const existing = state.walls.find(w => w.id === obj.id);
+          if (!existing) state.walls.push(obj);
+          else Object.assign(existing, obj);
+        } else if (obj.type === 'floor' || obj['тип'] === 'floor' || obj['тип'] === 'пол') {
+          const existing = state.rooms.find(r => r.id === obj.id);
+          if (!existing) state.rooms.push(obj);
+          else Object.assign(existing, obj);
+        } else if (obj.type === 'door' || obj.type === 'window' || obj['тип'] === 'дверь' || obj['тип'] === 'окно') {
+          const existing = state.openings.find(o => o.id === obj.id);
+          if (!existing) state.openings.push(obj);
+          else Object.assign(existing, obj);
+        }
+      });
+    },
+
+    syncCollectionsToObjects() {
+      if (!state.objects) state.objects = [];
+      const existingIds = new Set(state.objects.map(o => o.id));
+      (state.walls || []).forEach(w => {
+        if (!existingIds.has(w.id)) {
+          const obj = normalizeProjectObject({ ...w, type: 'wall' });
+          state.objects.push(obj);
+          existingIds.add(w.id);
+        }
+      });
+      (state.rooms || []).forEach(r => {
+        if (!existingIds.has(r.id)) {
+          const obj = normalizeProjectObject({ ...r, type: 'floor' });
+          state.objects.push(obj);
+          existingIds.add(r.id);
+        }
+      });
+      (state.openings || []).forEach(op => {
+        if (!existingIds.has(op.id)) {
+          const obj = normalizeProjectObject({ ...op, type: op.type || 'door' });
+          state.objects.push(obj);
+          existingIds.add(op.id);
+        }
+      });
     },
 
     getOpenings() {
@@ -1700,6 +1891,9 @@
     setState(newState) {
       if (newState && typeof newState === 'object') {
         state = newState;
+        if (!state.objects) state.objects = [];
+        this.syncCollectionsToObjects();
+        this.syncObjectsToCollections();
         this.recalculateEstimate();
         this.saveState();
         notify();

@@ -1921,7 +1921,7 @@
             <div class="est-top-summary">
               <div class="est-sum-badge">
                 <h2>Сводная смета строительства и комплектации</h2>
-                <p>Проект: Одноэтажная резиденция «Nexora One» 108.0&nbsp;м² / Алматы, Казахстан</p>
+                <p id="est-proj-subtitle">Проект: Одноэтажная резиденция «Nexora One» 108.0&nbsp;м² / Алматы, Казахстан</p>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:2px; font-family:var(--font-sans);">Итоговая стоимость проекта:</div>
@@ -4069,6 +4069,41 @@
     }
     window.updateInspectorForOpening = updateInspectorForOpening;
 
+    function updateInspectorForWall(w) {
+      if (!w) return;
+      const fCard = document.getElementById('inspect-furniture-card');
+      const dCard = document.getElementById('inspect-door-card');
+      const eCard = document.getElementById('inspect-empty-card');
+      if (fCard) fCard.style.display = 'block';
+      if (dCard) dCard.style.display = 'none';
+      if (eCard) eCard.style.display = 'none';
+
+      const lenM = w.length || (w.start && w.end ? Math.sqrt((w.end.x - w.start.x)**2 + (w.end.z - w.start.z)**2) : 1);
+      const lenMm = Math.round(lenM * 1000);
+      const thickMm = Math.round((w.thickness || 0.20) * 1000);
+      const heightMm = Math.round((w.height || 3.0) * 1000);
+
+      const badgeId = document.getElementById('inspector-badge-id');
+      if (badgeId) badgeId.innerText = `ID: #${w.id}`;
+      const nameEl = document.getElementById('inspect-obj-name');
+      if (nameEl) nameEl.innerText = `Стена ${lenMm} мм`;
+      const brandEl = document.getElementById('inspect-obj-brand');
+      if (brandEl) brandEl.innerText = 'Архитектурная конструкция';
+      const dimsEl = document.getElementById('inspect-dims');
+      if (dimsEl) dimsEl.innerHTML = `${lenMm} × ${thickMm} × ${heightMm}&nbsp;мм`;
+      const matEl = document.getElementById('inspect-material');
+      if (matEl) matEl.innerText = w.material || 'Минеральная штукатурка';
+      const coordsEl = document.getElementById('inspect-coords');
+      if (coordsEl && w.start && w.end) {
+        coordsEl.innerText = `(${w.start.x.toFixed(2)}, ${w.start.z.toFixed(2)}) → (${w.end.x.toFixed(2)}, ${w.end.z.toFixed(2)})`;
+      }
+      const priceEl = document.getElementById('inspect-price');
+      if (priceEl) priceEl.innerText = 'Включено в смету АР';
+      const roomEl = document.getElementById('inspect-room-name');
+      if (roomEl) roomEl.innerText = 'Контур здания';
+    }
+    window.updateInspectorForWall = updateInspectorForWall;
+
     function onOpeningDimChange(dim, val) {
       const num = parseFloat(val);
       if (!num || num <= 0) return;
@@ -6214,6 +6249,15 @@
     function renderCADSheet() {
       const svg = document.getElementById('cad-render-svg');
       const titleEl = document.getElementById('cad-sheet-title');
+      if (window.NexoraBuilder && window.NexoraBuilder.updateAutoFit) {
+        window.NexoraBuilder.updateAutoFit();
+      }
+      const _pStateMeta = (store && store.getState && store.getState().projectMeta) || {};
+      const _stampName = _pStateMeta.name || 'Проект';
+      const _stampArea = (_pStateMeta.totalArea || 0).toFixed(1);
+      const _stampText = (_pStateMeta.totalArea && _pStateMeta.totalArea > 0)
+        ? `Объект: ${_stampName} (${_stampArea} м²)`
+        : `Объект: ${_stampName}`;
 
       const titles = {
         floor: 'Лист 1: Кладочный план этажа на отм. 0.000 (В осях 1–4 и А–В)',
@@ -6270,10 +6314,48 @@
             const p1 = window.toSvgCoords(w.start.x, w.start.z);
             const p2 = window.toSvgCoords(w.end.x, w.end.z);
             const thick = (w.thickness || 0.20) * 50;
+            // Wall body (double line — outer bold + inner surface color)
             markup += `
               <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--border-strong)" stroke-width="${thick}" stroke-linecap="round"/>
               <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--bg-surface)" stroke-width="${Math.max(1, thick - 3)}" stroke-linecap="round"/>
             `;
+            // ----  DIMENSION LINE  ----
+            const dx = p2.x - p1.x;
+            const dz = p2.y - p1.y;
+            const len = Math.sqrt(dx * dx + dz * dz);
+            if (len > 20) { // only draw dim if segment is long enough in px
+              const ux = dx / len, uz = dz / len;
+              const nx = -uz, nz = ux; // normal (perpendicular, offset direction)
+              const offset = thick / 2 + 14; // offset from wall centre
+              // Extension ticks
+              const e1x = p1.x + nx * offset, e1y = p1.y + nz * offset;
+              const e2x = p2.x + nx * offset, e2y = p2.y + nz * offset;
+              // Text at midpoint
+              const mx = (e1x + e2x) / 2, my = (e1y + e2y) / 2;
+              const lenMm = Math.round((len / 50) * 1000);
+              const angleDeg = Math.atan2(dz, dx) * 180 / Math.PI;
+              // Keep text readable (flip if pointing left-ish)
+              const textAngle = (angleDeg > 90 || angleDeg < -90) ? angleDeg + 180 : angleDeg;
+              markup += `
+                <g stroke="var(--text-muted)" stroke-width="0.8">
+                  <line x1="${e1x}" y1="${e1y}" x2="${e2x}" y2="${e2y}"/>
+                  <line x1="${p1.x + nx*(offset-5)}" y1="${p1.y + nz*(offset-5)}" x2="${e1x + nx*5}" y2="${e1y + nz*5}"/>
+                  <line x1="${p2.x + nx*(offset-5)}" y1="${p2.y + nz*(offset-5)}" x2="${e2x + nx*5}" y2="${e2y + nz*5}"/>
+                  <!-- Arrow ticks -->
+                  <line x1="${e1x}" y1="${e1y}" x2="${e1x + ux*4 + nx*3}" y2="${e1y + uz*4 + nz*3}"/>
+                  <line x1="${e1x}" y1="${e1y}" x2="${e1x + ux*4 - nx*3}" y2="${e1y + uz*4 - nz*3}"/>
+                  <line x1="${e2x}" y1="${e2y}" x2="${e2x - ux*4 + nx*3}" y2="${e2y - uz*4 + nz*3}"/>
+                  <line x1="${e2x}" y1="${e2y}" x2="${e2x - ux*4 - nx*3}" y2="${e2y - uz*4 - nz*3}"/>
+                </g>
+                <rect x="${mx - 22}" y="${my - 8}" width="44" height="12" rx="2"
+                      fill="var(--bg-surface)" stroke="none"
+                      transform="rotate(${textAngle} ${mx} ${my})"/>
+                <text x="${mx}" y="${my + 3.5}"
+                      font-family="var(--font-mono)" font-size="8" font-weight="600"
+                      fill="var(--text)" text-anchor="middle"
+                      transform="rotate(${textAngle} ${mx} ${my})">${lenMm} мм</text>
+              `;
+            }
           });
         }
 
@@ -6333,11 +6415,16 @@
             });
             cx /= r.points.length;
             cy /= r.points.length;
+            const rW = r.w || Math.round((r.length || 0) * 1000);
+            const rD = r.d || Math.round((r.width || 0) * 1000);
+            const dimLine = (rW && rD) ? `${rW}×${rD} мм` : '';
+            const badgeH = dimLine ? 54 : 40;
             markup += `
               <polygon points="${ptsStr}" fill="rgba(180, 160, 140, 0.15)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5,3"/>
-              <rect x="${cx - 50}" y="${cy - 20}" width="100" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1"/>
-              <text x="${cx}" y="${cy - 5}" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">${r.name}</text>
-              <text x="${cx}" y="${cy + 11}" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)" text-anchor="middle">${(r.area || 0).toFixed(2)}&nbsp;м²</text>
+              <rect x="${cx - 55}" y="${cy - badgeH/2}" width="110" height="${badgeH}" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1"/>
+              <text x="${cx}" y="${cy - badgeH/2 + 13}" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text)" text-anchor="middle">${r.name}</text>
+              <text x="${cx}" y="${cy - badgeH/2 + 27}" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)" text-anchor="middle">${(r.area || 0).toFixed(2)}&nbsp;м²</text>
+              ${dimLine ? `<text x="${cx}" y="${cy - badgeH/2 + 41}" font-family="var(--font-mono)" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">${dimLine}</text>` : ''}
             `;
           });
         }
@@ -6363,19 +6450,40 @@
               <text x="${(p1.x+p2.x)/2}" y="${(p1.y+p2.y)/2 - 2}" font-family="var(--font-mono)" font-size="9" font-weight="600" fill="var(--text)" text-anchor="middle">${lenMm}&nbsp;мм</text>
             `;
           } else if (window.NexoraBuilder.activeTool === 'room' && window.NexoraBuilder.drawingPoints.length > 0) {
-            window.NexoraBuilder.drawingPoints.forEach((pt, idx) => {
+            const pts = window.NexoraBuilder.drawingPoints;
+            pts.forEach((pt, idx) => {
               const sp = window.toSvgCoords(pt.x, pt.z);
+              const isFirst = (idx === 0);
+              const canClose = (isFirst && pts.length >= 3);
               markup += `
-                <circle cx="${sp.x}" cy="${sp.y}" r="5" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.5"/>
-                <text x="${sp.x + 8}" y="${sp.y - 6}" font-family="var(--font-mono)" font-size="9" fill="var(--accent)">${idx + 1}</text>
+                <circle cx="${sp.x}" cy="${sp.y}" r="${canClose ? 7 : 5}" fill="${canClose ? '#22c55e' : 'var(--accent)'}" stroke="var(--bg-surface)" stroke-width="1.5"/>
+                ${canClose ? `<circle cx="${sp.x}" cy="${sp.y}" r="12" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="3,3"/>` : ''}
+                <text x="${sp.x + 10}" y="${sp.y - 6}" font-family="var(--font-mono)" font-size="9" font-weight="${canClose ? '700' : '400'}" fill="${canClose ? '#22c55e' : 'var(--accent)'}">
+                  ${idx + 1}${canClose ? ' (Замкнуть)' : ''}
+                </text>
               `;
             });
-            if (window.NexoraBuilder.drawingPoints.length > 1) {
-              const polyPts = window.NexoraBuilder.drawingPoints.map(pt => {
+            if (pts.length > 1) {
+              const polyPts = pts.map(pt => {
                 const sp = window.toSvgCoords(pt.x, pt.z);
                 return `${sp.x},${sp.y}`;
               }).join(' ');
               markup += `<polyline points="${polyPts}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,4"/>`;
+            }
+            // Guide line from last point to cursor + floating status tooltip
+            if (window.currentSvgMousePos && pts.length > 0) {
+              const lastSp = window.toSvgCoords(pts[pts.length - 1].x, pts[pts.length - 1].z);
+              const curPos = window.currentSvgMousePos;
+              markup += `<line x1="${lastSp.x}" y1="${lastSp.y}" x2="${curPos.x}" y2="${curPos.y}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3"/>`;
+              const hintText = pts.length < 3
+                ? `Контур не замкнут (${pts.length} т.): добавьте ещё ${3 - pts.length} угол`
+                : `Кликните точку 1 или сделайте 2-й клик для замыкания`;
+              markup += `
+                <g transform="translate(${Math.min(curPos.x + 15, 900)}, ${Math.max(curPos.y - 25, 30)})" pointer-events="none">
+                  <rect x="0" y="0" width="${hintText.length * 6.5 + 16}" height="22" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1"/>
+                  <text x="8" y="15" font-family="var(--font-sans)" font-size="9.5" font-weight="600" fill="var(--text)">${hintText}</text>
+                </g>
+              `;
             }
           }
         }
@@ -6794,7 +6902,7 @@
           <text x="10" y="22" font-family="var(--font-sans)" font-size="11" font-weight="700" fill="var(--text)">NEXORA HOME STUDIO</text>
           <text x="190" y="22" font-family="var(--font-mono)" font-size="10" fill="var(--text)">Шифр: NX-2026-АР</text>
 
-          <text x="10" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Объект: Резиденция 108.0 м²</text>
+          <text x="10" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">${_stampText}</text>
           <text x="190" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Стадия</text>
           <text x="210" y="55" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--text)">АР</text>
           <text x="270" y="55" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Лист 1 из 8</text>
@@ -7631,6 +7739,12 @@
       if (elGrand) elGrand.innerText = `${grandVal.toLocaleString('ru-RU')} ₸`;
       const elHeaderTotal = document.getElementById('header-total-estimate');
       if (elHeaderTotal) elHeaderTotal.innerText = `${grandVal.toLocaleString('ru-RU')} ₸`;
+
+      const elSubtitle = document.getElementById('est-proj-subtitle');
+      const pMeta = (store && store.getState && store.getState().projectMeta) || {};
+      if (elSubtitle) {
+        elSubtitle.innerHTML = `Проект: ${pMeta.name || 'Новый проект'} ${(pMeta.totalArea || 0).toFixed(1)}&nbsp;м² / Алматы, Казахстан`;
+      }
 
       const colTitle = document.getElementById('est-col-title');
       if (colTitle) colTitle.innerText = (tab === 'sections') ? 'Раздел строительной сметы' : 'Помещение / Комплектация';
@@ -8656,6 +8770,12 @@
         if (!window.NexoraBuilder) return;
         const pt = getSvgCoordinates(e);
         window.NexoraBuilder.handleSvgClick(pt.x, pt.y);
+        renderCADSheet();
+      });
+      svgElem.addEventListener('dblclick', (e) => {
+        if (!window.NexoraBuilder) return;
+        const pt = getSvgCoordinates(e);
+        window.NexoraBuilder.handleDblClick(pt.x, pt.y);
         renderCADSheet();
       });
       svgElem.addEventListener('mousemove', (e) => {

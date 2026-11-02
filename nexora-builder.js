@@ -12,10 +12,53 @@
 (function(global) {
   'use strict';
 
-  // 1 meter in 3D = 50 SVG pixels in CAD
-  const SVG_PPM = 50.0; 
-  const SVG_ORIGIN_X = 435.0;
-  const SVG_ORIGIN_Y = 355.0;
+  // 1 meter in 3D = 50 SVG pixels in CAD (default scale)
+  let SVG_PPM = 50.0; 
+  let SVG_ORIGIN_X = 435.0;
+  let SVG_ORIGIN_Y = 355.0;
+
+  function updateAutoFit() {
+    const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+    if (!state) return;
+    const isDefaultVilla = state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
+    if (isDefaultVilla) {
+      SVG_PPM = 50.0;
+      SVG_ORIGIN_X = 435.0;
+      SVG_ORIGIN_Y = 355.0;
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    let hasGeom = false;
+    const check = (x, z) => {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      hasGeom = true;
+    };
+    (state.walls || []).forEach(w => {
+      if (w.start) check(w.start.x, w.start.z);
+      if (w.end) check(w.end.x, w.end.z);
+    });
+    (state.rooms || []).forEach(r => {
+      (r.points || []).forEach(p => check(p.x, p.z));
+    });
+    if (!hasGeom) {
+      SVG_PPM = 50.0;
+      SVG_ORIGIN_X = 435.0;
+      SVG_ORIGIN_Y = 355.0;
+      return;
+    }
+    const wM = Math.max(maxX - minX, 2.0);
+    const dM = Math.max(maxZ - minZ, 2.0);
+    const midX = (minX + maxX) / 2;
+    const midZ = (minZ + maxZ) / 2;
+    // CAD safe printable area (fits within sheet 1150x720, avoiding stamp 745..1110)
+    const availW = 680.0;
+    const availH = 560.0;
+    const scale = Math.min(availW / wM, availH / dM, 50.0);
+    SVG_PPM = Math.max(scale, 10.0);
+    SVG_ORIGIN_X = 400.0 - midX * SVG_PPM;
+    SVG_ORIGIN_Y = 340.0 - midZ * SVG_PPM;
+  }
 
   function toSvgCoords(mX, mZ) {
     return {
@@ -95,6 +138,25 @@
       });
     }
 
+    // Snap mCoords to nearest wall endpoint within snapRadius (default 0.25 m)
+    snapToWallEnds(mCoords, snapRadius = 0.25) {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state || !state.walls || state.walls.length === 0) return mCoords;
+      let best = null;
+      let bestDist = snapRadius;
+      for (const w of state.walls) {
+        if (!w.start || !w.end) continue;
+        for (const pt of [w.start, w.end]) {
+          const d = Math.sqrt((mCoords.x - pt.x) ** 2 + (mCoords.z - pt.z) ** 2);
+          if (d < bestDist) {
+            bestDist = d;
+            best = pt;
+          }
+        }
+      }
+      return best ? { x: best.x, z: best.z } : mCoords;
+    }
+
     onChange(fn) {
       this.listeners.push(fn);
     }
@@ -111,6 +173,11 @@
     }
 
     cancelCurrentDrawing() {
+      if (this.activeTool === 'room' && this.drawingPoints.length > 0) {
+        if (window.showToast) {
+          window.showToast('Контур не замкнут: построение комнаты отменено (требуется замкнуть на начальной точке)');
+        }
+      }
       this.drawingPoints = [];
       this.tempWallStart = null;
       this.underlay.calibrating = false;
@@ -428,6 +495,8 @@
       let mCoords = toMetersCoords(svgX, svgY);
       mCoords.x = Math.round(mCoords.x / this.snapGrid) * this.snapGrid;
       mCoords.z = Math.round(mCoords.z / this.snapGrid) * this.snapGrid;
+      // Also snap to wall endpoints
+      mCoords = this.snapToWallEnds(mCoords);
 
       if (this.activeTool === 'select') {
         this.handleSelectClick(mCoords);
@@ -458,7 +527,9 @@
         }
         this.notify();
       } else if (this.activeTool === 'room') {
-        // If clicking close to start point (within 0.3m), close polygon
+        // Snap to wall endpoints for room tool too
+        mCoords = this.snapToWallEnds(mCoords);
+        // If clicking close to start point (within 0.35m), close polygon
         if (this.drawingPoints.length >= 3) {
           const first = this.drawingPoints[0];
           const dist = Math.sqrt((mCoords.x - first.x) ** 2 + (mCoords.z - first.z) ** 2);
@@ -468,8 +539,14 @@
           }
         }
         this.drawingPoints.push(mCoords);
-        if (window.showToast) {
-          window.showToast(`Угол ${this.drawingPoints.length} добавлен. Кликните начальную точку для замыкания комнаты.`);
+        if (this.drawingPoints.length < 3) {
+          if (window.showToast) {
+            window.showToast(`Точка ${this.drawingPoints.length} добавлена. Нужно минимум 3 угла для создания комнаты.`);
+          }
+        } else {
+          if (window.showToast) {
+            window.showToast(`Угол ${this.drawingPoints.length} добавлен. Кликните начальную точку (или двойной клик) для замыкания комнаты.`);
+          }
         }
         this.notify();
       }
@@ -571,13 +648,26 @@
       const newOpening = {
         id: openingId,
         type: isDoor ? 'door' : 'window',
+        'тип': isDoor ? 'door' : 'window',
+        floor: 1,
+        'этаж': 1,
         wallId: bestWall.id,
         floorId: this.activeFloorId,
         offsetRatio: Math.round(bestT * 100) / 100,
         x: Math.round(bestProj.x * 100) / 100,
         z: Math.round(bestProj.z * 100) / 100,
+        position: { x: Math.round(bestProj.x * 100) / 100, y: isDoor ? 1.05 : 1.65, z: Math.round(bestProj.z * 100) / 100 },
+        'позиция': { x: Math.round(bestProj.x * 100) / 100, y: isDoor ? 1.05 : 1.65, z: Math.round(bestProj.z * 100) / 100 },
         w: isDoor ? 0.90 : 1.20,
         h: isDoor ? 2.10 : 1.50,
+        length: isDoor ? 0.90 : 1.20,
+        'длина': isDoor ? 0.90 : 1.20,
+        height: isDoor ? 2.10 : 1.50,
+        'высота': isDoor ? 2.10 : 1.50,
+        thickness: 0.20,
+        'толщина': 0.20,
+        material: isDoor ? 'oak' : 'glass',
+        'материал': isDoor ? 'oak' : 'glass',
         sillHeight: isDoor ? 0.0 : 0.90,
         isMainEntrance: isMain,
         hingeSide: 'left',
@@ -675,23 +765,50 @@
       if (!state) return;
       if (!state.walls) state.walls = [];
 
+      const lenM = Math.sqrt((end.x - start.x) ** 2 + (end.z - start.z) ** 2);
+      const midX = (start.x + end.x) / 2;
+      const midZ = (start.z + end.z) / 2;
+      const angle = Math.atan2(end.z - start.z, end.x - start.x);
+
       const wallId = `wall_${Date.now()}`;
       const newWall = {
         id: wallId,
+        type: 'wall',
+        'тип': 'wall',
+        floor: 1,
+        'этаж': 1,
         floorId: this.activeFloorId,
         start: { x: Math.round(start.x * 100) / 100, z: Math.round(start.z * 100) / 100 },
         end: { x: Math.round(end.x * 100) / 100, z: Math.round(end.z * 100) / 100 },
-        thickness: this.wallThickness,
+        position: { x: Math.round(midX * 100) / 100, y: this.wallHeight / 2, z: Math.round(midZ * 100) / 100 },
+        'позиция': { x: Math.round(midX * 100) / 100, y: this.wallHeight / 2, z: Math.round(midZ * 100) / 100 },
+        rotation: { x: 0, y: angle, z: 0 },
+        'поворот': { x: 0, y: angle, z: 0 },
+        length: Math.round(lenM * 1000) / 1000,
+        'длина': Math.round(lenM * 1000) / 1000,
+        width: this.wallThickness,
+        'ширина': this.wallThickness,
         height: this.wallHeight,
+        'высота': this.wallHeight,
+        thickness: this.wallThickness,
+        'толщина': this.wallThickness,
+        material: 'plaster',
+        'материал': 'plaster',
         matInner: 'plaster',
         matOuter: 'facade'
       };
 
       state.walls.push(newWall);
+      // Also register in unified objects list
+      if (global.NexoraStore && global.NexoraStore.addProjectObject) {
+        if (!state.objects) state.objects = [];
+        const existingIdx = state.objects.findIndex(o => o.id === wallId);
+        if (existingIdx === -1) state.objects.push(newWall);
+      }
+
       global.NexoraStore.saveState();
       if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
       if (window.showToast) {
-        const lenM = Math.sqrt((end.x - start.x) ** 2 + (end.z - start.z) ** 2);
         window.showToast(`Стена построена (${(lenM * 1000).toFixed(0)}&nbsp;мм)`);
       }
     }
@@ -709,22 +826,48 @@
       const roomId = `rm_custom_${Date.now()}`;
 
       let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      let cx = 0, cy = 0;
       this.drawingPoints.forEach(p => {
         if (p.x < minX) minX = p.x;
         if (p.x > maxX) maxX = p.x;
         if (p.z < minZ) minZ = p.z;
         if (p.z > maxZ) maxZ = p.z;
+        cx += p.x;
+        cy += p.z;
       });
+      cx /= this.drawingPoints.length;
+      cy /= this.drawingPoints.length;
+
+      const widthMm = Math.round((maxX - minX) * 1000);
+      const depthMm = Math.round((maxZ - minZ) * 1000);
 
       const newRoom = {
         id: roomId,
+        type: 'floor',
+        'тип': 'floor',
+        floor: 1,
+        'этаж': 1,
         name: roomName,
         code: `${100 + roomIdx}`,
         num: `${100 + roomIdx}`,
         floorId: this.activeFloorId,
         points: JSON.parse(JSON.stringify(this.drawingPoints)),
-        w: Math.round((maxX - minX) * 1000),
-        d: Math.round((maxZ - minZ) * 1000),
+        position: { x: Math.round(cx * 100) / 100, y: 0, z: Math.round(cy * 100) / 100 },
+        'позиция': { x: Math.round(cx * 100) / 100, y: 0, z: Math.round(cy * 100) / 100 },
+        rotation: { x: 0, y: 0, z: 0 },
+        'поворот': { x: 0, y: 0, z: 0 },
+        length: widthMm / 1000,
+        'длина': widthMm / 1000,
+        width: depthMm / 1000,
+        'ширина': depthMm / 1000,
+        height: 0.05,
+        'высота': 0.05,
+        thickness: 0.05,
+        'толщина': 0.05,
+        material: 'oak',
+        'материал': 'oak',
+        w: widthMm,
+        d: depthMm,
         area: roundedArea,
         floorMatId: 'oak',
         ceilingMatId: 'matte_paint',
@@ -733,6 +876,10 @@
       };
 
       state.rooms.push(newRoom);
+      // Register in unified objects list
+      if (!state.objects) state.objects = [];
+      state.objects.push(newRoom);
+
       // Update project total area
       const total = state.rooms.reduce((acc, r) => acc + (r.area || 0), 0);
       state.projectMeta.totalArea = Math.round(total * 100) / 100;
@@ -743,11 +890,51 @@
 
       if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
       if (window.showToast) {
-        window.showToast(`Комната «${roomName}» создана: площадь ${roundedArea}&nbsp;м² (по формуле Гаусса)`);
+        window.showToast(`Комната «${roomName}» создана: ${widthMm}\u00d7${depthMm}\u00a0мм = ${roundedArea}\u00a0м² (формула Гаусса)`);
       }
 
       this.drawingPoints = [];
       this.notify();
+    }
+
+    updateAutoFit() {
+      updateAutoFit();
+    }
+
+    // Double-click closes the room polygon (if >= 3 points drawn)
+    handleDblClick(svgX, svgY) {
+      if (this.activeTool === 'room' && this.drawingPoints.length >= 3) {
+        this.finalizeRoom();
+      }
+    }
+
+    // Auto-fit SVG viewBox so all walls and rooms are visible with 5% padding
+    getAutoViewBox() {
+      const state = global.NexoraStore ? global.NexoraStore.getState() : null;
+      if (!state) return null;
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      let hasGeometry = false;
+      const check = (x, z) => {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+        hasGeometry = true;
+      };
+      (state.walls || []).forEach(w => {
+        if (w.start) check(w.start.x, w.start.z);
+        if (w.end) check(w.end.x, w.end.z);
+      });
+      (state.rooms || []).forEach(r => {
+        (r.points || []).forEach(p => check(p.x, p.z));
+      });
+      if (!hasGeometry) return null;
+      const padM = Math.max((maxX - minX) * 0.08, (maxZ - minZ) * 0.08, 1.0);
+      minX -= padM; maxX += padM; minZ -= padM; maxZ += padM;
+      const SVG_W = 1150, SVG_H = 720;
+      const scaleX = SVG_W * 0.65 / ((maxX - minX) * 50 || 1);
+      const scaleZ = SVG_H * 0.65 / ((maxZ - minZ) * 50 || 1);
+      const scale = Math.min(scaleX, scaleZ);
+      // Return adjusted origin for this scale
+      return { minX, maxX, minZ, maxZ, scale };
     }
   }
 
