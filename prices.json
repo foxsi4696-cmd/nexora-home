@@ -7,7 +7,10 @@
     "priceKzt": 1450000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_sofa_flexform"
+    ]
   },
   {
     "id": "armchair_minotti",
@@ -17,7 +20,10 @@
     "priceKzt": 940000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_armchair_minotti"
+    ]
   },
   {
     "id": "armchair_poltrona",
@@ -27,7 +33,10 @@
     "priceKzt": 1150000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_armchair_poltrona"
+    ]
   },
   {
     "id": "coffee_table",
@@ -37,7 +46,10 @@
     "priceKzt": 520000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_coffee_table"
+    ]
   },
   {
     "id": "dining_table",
@@ -47,7 +59,10 @@
     "priceKzt": 980000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_dining_table"
+    ]
   },
   {
     "id": "chairs_group",
@@ -57,7 +72,10 @@
     "priceKzt": 420000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_chairs_group"
+    ]
   },
   {
     "id": "kitchen_island",
@@ -67,7 +85,10 @@
     "priceKzt": 1850000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_kitchen_island"
+    ]
   },
   {
     "id": "kitchen_fridge",
@@ -77,7 +98,10 @@
     "priceKzt": 1450000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_kitchen_fridge"
+    ]
   },
   {
     "id": "kitchen_cooktop_hood",
@@ -87,7 +111,10 @@
     "priceKzt": 890000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_kitchen_cooktop_hood"
+    ]
   },
   {
     "id": "kitchen_sink",
@@ -97,7 +124,10 @@
     "priceKzt": 380000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_kitchen_sink"
+    ]
   },
   {
     "id": "living_plants",
@@ -107,7 +137,10 @@
     "priceKzt": 180000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_living_plants"
+    ]
   },
   {
     "id": "tv_media",
@@ -117,7 +150,10 @@
     "priceKzt": 2450000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_tv_media"
+    ]
   },
   {
     "id": "floor_lamp",
@@ -127,7 +163,10 @@
     "priceKzt": 360000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_floor_lamp"
+    ]
   },
   {
     "id": "bed_minotti",
@@ -137,7 +176,10 @@
     "priceKzt": 1650000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bed_minotti"
+    ]
   },
   {
     "id": "nightstand_left",
@@ -147,7 +189,10 @@
     "priceKzt": 260000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_nightstand_left"
+    ]
   },
   {
     "id": "nightstand_right",
@@ -157,7 +202,10 @@
     "priceKzt": 260000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_nightstand_right"
+    ]
   },
   {
     "id": "wardrobe_molteni",
@@ -167,7 +215,10 @@
     "priceKzt": 1250000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_wardrobe_molteni"
+    ]
   },
   {
     "id": "bedroom_dresser",
@@ -177,7 +228,10 @@
     "priceKzt": 780000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bedroom_dresser"
+    ]
   },
   {
     "id": "bedroom_carpet",
@@ -187,7 +241,10 @@
     "priceKzt": 490000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bedroom_carpet"
+    ]
   },
   {
     "id": "bedroom_lamp",
@@ -197,7 +254,10 @@
     "priceKzt": 220000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bedroom_lamp"
+    ]
   },
   {
     "id": "hall_wardrobe",
@@ -207,7 +267,10 @@
     "priceKzt": 920000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_hall_wardrobe"
+    ]
   },
   {
     "id": "hall_console",
@@ -217,7 +280,10 @@
     "priceKzt": 520000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_hall_console"
+    ]
   },
   {
     "id": "hall_mirror",
@@ -227,7 +293,10 @@
     "priceKzt": 360000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_hall_mirror"
+    ]
   },
   {
     "id": "bath_suite",
@@ -237,7 +306,10 @@
     "priceKzt": 880000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_suite"
+    ]
   },
   {
     "id": "bath_faucet",
@@ -247,7 +319,10 @@
     "priceKzt": 340000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_faucet"
+    ]
   },
   {
     "id": "shower_suite",
@@ -257,7 +332,10 @@
     "priceKzt": 680000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_shower_suite"
+    ]
   },
   {
     "id": "bath_vanity",
@@ -267,7 +345,10 @@
     "priceKzt": 820000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_vanity"
+    ]
   },
   {
     "id": "bath_mirror",
@@ -277,7 +358,10 @@
     "priceKzt": 290000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_mirror"
+    ]
   },
   {
     "id": "bath_toilet",
@@ -287,7 +371,10 @@
     "priceKzt": 420000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_toilet"
+    ]
   },
   {
     "id": "bath_towel_rail",
@@ -297,17 +384,10 @@
     "priceKzt": 280000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_tv_media",
-    "name": "Медиа-зона B&O Beovision & Poliform",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 2450000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "furn_bath_towel_rail"
+    ]
   },
   {
     "id": "furn_living_carpet",
@@ -317,297 +397,8 @@
     "priceKzt": 580000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_sofa_flexform",
-    "name": "Диван Flexform Groundpiece",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 1450000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_coffee_table",
-    "name": "Журнальный столик Poliform Mondrian",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 520000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_armchair_minotti",
-    "name": "Кресло Minotti Aston",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 940000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_armchair_poltrona",
-    "name": "Кресло Poltrona Frau Archibald",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 1150000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_floor_lamp",
-    "name": "Торшер Flos Captain Flint",
-    "category": "Мебель и оборудование / Освещение",
-    "unit": "шт",
-    "priceKzt": 360000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_dining_table",
-    "name": "Стол Poliform Concorde",
-    "category": "Мебель и оборудование / Столовая",
-    "unit": "шт",
-    "priceKzt": 980000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_chairs_group",
-    "name": "Стулья Carl Hansen CH24 (4 шт)",
-    "category": "Мебель и оборудование / Столовая",
-    "unit": "шт",
-    "priceKzt": 420000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_kitchen_island",
-    "name": "Остров Boffi K14",
-    "category": "Мебель и оборудование / Кухня",
-    "unit": "шт",
-    "priceKzt": 1850000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_kitchen_fridge",
-    "name": "Встроенный холодильник Gaggenau Vario 400",
-    "category": "Мебель и оборудование / Кухня",
-    "unit": "шт",
-    "priceKzt": 1450000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_kitchen_cooktop_hood",
-    "name": "Варочная панель Bora Professional с вытяжкой",
-    "category": "Мебель и оборудование / Кухня",
-    "unit": "шт",
-    "priceKzt": 890000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_kitchen_sink",
-    "name": "Мойка Blanco Subline + смеситель Dornbracht",
-    "category": "Мебель и оборудование / Кухня",
-    "unit": "шт",
-    "priceKzt": 380000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_living_plants",
-    "name": "Олива европейская в архитектурном кашпо",
-    "category": "Мебель и оборудование / Гостиная",
-    "unit": "шт",
-    "priceKzt": 180000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_hall_wardrobe",
-    "name": "Встроенный гардероб Poliform Ubik",
-    "category": "Мебель и оборудование / Холл",
-    "unit": "шт",
-    "priceKzt": 920000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_hall_console",
-    "name": "Банкетка для холла Rimadesio Altopiano",
-    "category": "Мебель и оборудование / Холл",
-    "unit": "шт",
-    "priceKzt": 520000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_hall_mirror",
-    "name": "Зеркало в полный рост Rimadesio Mirage",
-    "category": "Мебель и оборудование / Холл",
-    "unit": "шт",
-    "priceKzt": 360000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bed_minotti",
-    "name": "Кровать Minotti Tape Cord",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 1650000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bedroom_carpet",
-    "name": "Шерстяной ковер Kvadrat Semis",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 490000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_nightstand_left",
-    "name": "Прикроватная тумба Poliform Kelly (левая)",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 260000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_nightstand_right",
-    "name": "Прикроватная тумба Poliform Kelly (правая)",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 260000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_wardrobe_molteni",
-    "name": "Гардеробная система Molteni&C Gliss Master",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 1250000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bedroom_dresser",
-    "name": "Комод Rimadesio Altopiano",
-    "category": "Мебель и оборудование / Спальня",
-    "unit": "шт",
-    "priceKzt": 780000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bedroom_lamp",
-    "name": "Торшер для чтения Oluce Atollo",
-    "category": "Мебель и оборудование / Освещение",
-    "unit": "шт",
-    "priceKzt": 220000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_vanity",
-    "name": "Тумба с раковиной Antonio Lupi Intro",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 820000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_mirror",
-    "name": "Зеркало с LED-подсветкой Antonio Lupi Spicchio",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 290000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_suite",
-    "name": "Ванна Antonio Lupi Baia",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 880000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_faucet",
-    "name": "Напольный смеситель Ceadesign Hydroplate",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 340000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_shower_suite",
-    "name": "Душевая зона Ceadesign Hydroplate",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 680000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_toilet",
-    "name": "Подвесной унитаз Catalano Sfera",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 420000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "furn_bath_towel_rail",
-    "name": "Полотенцесушитель дизайнерский Antrax Tubone",
-    "category": "Мебель и оборудование / Ванная",
-    "unit": "шт",
-    "priceKzt": 280000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "mat_oak",
@@ -617,27 +408,14 @@
     "priceKzt": 34000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_oak_natural",
-    "name": "Дуб Натуральный Select",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 34000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_oak_nat",
-    "name": "Дуб натуральный УФ-лак",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 34000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "oak",
+      "mat_oak_natural",
+      "oak_natural",
+      "mat_oak_nat",
+      "oak_nat"
+    ]
   },
   {
     "id": "mat_walnut",
@@ -647,17 +425,12 @@
     "priceKzt": 46000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_walnut_royal",
-    "name": "Орех Американский Royal",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 46000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "walnut",
+      "mat_walnut_royal",
+      "walnut_royal"
+    ]
   },
   {
     "id": "mat_travertine",
@@ -667,17 +440,12 @@
     "priceKzt": 38000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_travertine_navona",
-    "name": "Травертин Римский Navona",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 38000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "travertine",
+      "mat_travertine_navona",
+      "travertine_navona"
+    ]
   },
   {
     "id": "mat_marble",
@@ -687,27 +455,14 @@
     "priceKzt": 62000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_marble_cal",
-    "name": "Мрамор Calacatta шелк",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 62000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_marble_calacatta",
-    "name": "Мрамор Calacatta Gold",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 62000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "marble",
+      "mat_marble_cal",
+      "marble_cal",
+      "mat_marble_calacatta",
+      "marble_calacatta"
+    ]
   },
   {
     "id": "mat_concrete",
@@ -717,17 +472,12 @@
     "priceKzt": 22000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_concrete_microcement",
-    "name": "Микроцемент Архитектурный",
-    "category": "Отделочные материалы / Полы и стены",
-    "unit": "м²",
-    "priceKzt": 22000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "concrete",
+      "mat_concrete_microcement",
+      "concrete_microcement"
+    ]
   },
   {
     "id": "mat_concrete_loft_grey",
@@ -737,7 +487,10 @@
     "priceKzt": 19500,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "concrete_loft_grey"
+    ]
   },
   {
     "id": "mat_porcelain",
@@ -747,17 +500,12 @@
     "priceKzt": 28000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_porcelain_grey",
-    "name": "Керамогранит серый 1200×2800",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "porcelain",
+      "mat_porcelain_grey",
+      "porcelain_grey"
+    ]
   },
   {
     "id": "mat_tile_graniti",
@@ -767,7 +515,10 @@
     "priceKzt": 26000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "tile_graniti"
+    ]
   },
   {
     "id": "mat_tile_white_matte",
@@ -777,7 +528,10 @@
     "priceKzt": 18500,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "tile_white_matte"
+    ]
   },
   {
     "id": "mat_plaster",
@@ -787,27 +541,14 @@
     "priceKzt": 12000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_plaster_ivory",
-    "name": "Штукатурка слоновая кость минеральная",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 12000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_plaster_mineral",
-    "name": "Минеральная штукатурка Fine",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 12000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "plaster",
+      "mat_plaster_ivory",
+      "plaster_ivory",
+      "mat_plaster_mineral",
+      "plaster_mineral"
+    ]
   },
   {
     "id": "mat_plaster_travertino",
@@ -817,7 +558,10 @@
     "priceKzt": 16500,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "plaster_travertino"
+    ]
   },
   {
     "id": "mat_slats",
@@ -827,27 +571,14 @@
     "priceKzt": 28000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_wood_slats",
-    "name": "Деревянные рейки дуб МДФ",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_slats_acoustic",
-    "name": "Рейки Деревянные Акустик",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "slats",
+      "mat_wood_slats",
+      "wood_slats",
+      "mat_slats_acoustic",
+      "slats_acoustic"
+    ]
   },
   {
     "id": "mat_stone",
@@ -857,17 +588,12 @@
     "priceKzt": 42000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_stone_panels",
-    "name": "Панели травертин 600×1200",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 42000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "stone",
+      "mat_stone_panels",
+      "stone_panels"
+    ]
   },
   {
     "id": "mat_graphite",
@@ -877,17 +603,12 @@
     "priceKzt": 31000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "mat_graphite_panel",
-    "name": "Графитовые панели фасадные",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 31000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "graphite",
+      "mat_graphite_panel",
+      "graphite_panel"
+    ]
   },
   {
     "id": "mat_brick_loft_red",
@@ -897,7 +618,10 @@
     "priceKzt": 21000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "brick_loft_red"
+    ]
   },
   {
     "id": "mat_brick_clinker_dark",
@@ -907,7 +631,10 @@
     "priceKzt": 24500,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "brick_clinker_dark"
+    ]
   },
   {
     "id": "mat_paint_fluegger_ivory",
@@ -917,7 +644,10 @@
     "priceKzt": 7500,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "paint_fluegger_ivory"
+    ]
   },
   {
     "id": "mat_paint_fluegger_anthracite",
@@ -927,327 +657,10 @@
     "priceKzt": 8200,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "oak",
-    "name": "Массив натурального дуба (Паркет Select)",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 34000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "oak_natural",
-    "name": "Дуб Натуральный Select",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 34000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "oak_nat",
-    "name": "Дуб натуральный УФ-лак",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 34000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "walnut",
-    "name": "Американский орех Royal",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 46000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "walnut_royal",
-    "name": "Орех Американский Royal",
-    "category": "Отделочные материалы / Полы",
-    "unit": "м²",
-    "priceKzt": 46000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "travertine",
-    "name": "Римский травертин Navona",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 38000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "travertine_navona",
-    "name": "Травертин Римский Navona",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 38000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "marble",
-    "name": "Мрамор Calacatta Gold",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 62000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "marble_cal",
-    "name": "Мрамор Calacatta шелк",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 62000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "marble_calacatta",
-    "name": "Мрамор Calacatta Gold",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 62000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "concrete",
-    "name": "Архитектурный микроцемент",
-    "category": "Отделочные материалы / Полы и стены",
-    "unit": "м²",
-    "priceKzt": 22000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "concrete_microcement",
-    "name": "Микроцемент Архитектурный",
-    "category": "Отделочные материалы / Полы и стены",
-    "unit": "м²",
-    "priceKzt": 22000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "concrete_loft_grey",
-    "name": "Бетон Опалубочный Grey",
-    "category": "Отделочные материалы / Полы и стены",
-    "unit": "м²",
-    "priceKzt": 19500,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "porcelain",
-    "name": "Керамогранит серый Graniti",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "porcelain_grey",
-    "name": "Керамогранит серый 1200×2800",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "tile_graniti",
-    "name": "Плитка Graniti Grigio",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 26000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "tile_white_matte",
-    "name": "Плитка Белая Матовая 600×600",
-    "category": "Отделочные материалы / Плитка и камень",
-    "unit": "м²",
-    "priceKzt": 18500,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "plaster",
-    "name": "Минеральная штукатурка слоновая кость",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 12000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "plaster_ivory",
-    "name": "Штукатурка слоновая кость минеральная",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 12000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "plaster_mineral",
-    "name": "Минеральная штукатурка Fine",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 12000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "plaster_travertino",
-    "name": "Фактурная Travertino Декор",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 16500,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "slats",
-    "name": "Акустические рейки дуб",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "wood_slats",
-    "name": "Деревянные рейки дуб МДФ",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "slats_acoustic",
-    "name": "Рейки Деревянные Акустик",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 28000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "stone",
-    "name": "Фасадный камень травертин",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 42000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "stone_panels",
-    "name": "Панели травертин 600×1200",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 42000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "graphite",
-    "name": "Графитовый архитектурный алюминий",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 31000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "graphite_panel",
-    "name": "Графитовые панели фасадные",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 31000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "brick_loft_red",
-    "name": "Кирпич Лофт Терракота",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 21000,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "brick_clinker_dark",
-    "name": "Клинкер Тёмный Графит",
-    "category": "Отделочные материалы / Фасад",
-    "unit": "м²",
-    "priceKzt": 24500,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "paint_fluegger_ivory",
-    "name": "Краска Матовая Слоновая кость",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 7500,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
-  },
-  {
-    "id": "paint_fluegger_anthracite",
-    "name": "Краска Графит Глубокий мат",
-    "category": "Отделочные материалы / Стены",
-    "unit": "м²",
-    "priceKzt": 8200,
-    "status": "ориентировочно",
-    "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": [
+      "paint_fluegger_anthracite"
+    ]
   },
   {
     "id": "op_door_main",
@@ -1257,7 +670,8 @@
     "priceKzt": 850000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_door_bed",
@@ -1267,7 +681,8 @@
     "priceKzt": 420000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_door_bath",
@@ -1277,7 +692,8 @@
     "priceKzt": 390000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_arch_hall",
@@ -1287,7 +703,8 @@
     "priceKzt": 180000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_win_south_1",
@@ -1297,7 +714,8 @@
     "priceKzt": 650000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_win_south_2",
@@ -1307,7 +725,8 @@
     "priceKzt": 1250000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_win_south_3",
@@ -1317,7 +736,8 @@
     "priceKzt": 650000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_win_bed",
@@ -1327,7 +747,8 @@
     "priceKzt": 280000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "op_win_bath",
@@ -1337,7 +758,8 @@
     "priceKzt": 220000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "door_generic",
@@ -1347,7 +769,8 @@
     "priceKzt": 180000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   },
   {
     "id": "window_generic",
@@ -1357,6 +780,7 @@
     "priceKzt": 120000,
     "status": "ориентировочно",
     "source": "не указан",
-    "updatedAt": "2026-11-03"
+    "updatedAt": "2026-11-03",
+    "aliases": []
   }
 ]

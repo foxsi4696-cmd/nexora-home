@@ -1532,9 +1532,16 @@
           priceKzt: Number(p.priceKzt) || 0,
           status: p.status || 'ориентировочно',
           source: p.source || 'не указан',
-          updatedAt: p.updatedAt || '2026-11-03'
+          updatedAt: p.updatedAt || '2026-11-03',
+          aliases: Array.isArray(p.aliases) ? p.aliases : []
         };
         pricesStore.set(p.id, priceItem);
+        // Map all aliases to the priceItem for instant O(1) lookup
+        if (Array.isArray(p.aliases)) {
+          p.aliases.forEach(al => {
+            if (al) pricesStore.set(al, priceItem);
+          });
+        }
         if (p.updatedAt) {
           if (!oldestDate || p.updatedAt < oldestDate) {
             oldestDate = p.updatedAt;
@@ -1587,6 +1594,7 @@
           status: p.status,
           source: p.source,
           updatedAt: p.updatedAt,
+          aliases: p.aliases || [],
           missing: false
         };
       }
