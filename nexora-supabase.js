@@ -594,7 +594,7 @@
 
           <div class="supa-tabs">
             <button id="supa-tab-auth" class="supa-tab-btn active" onclick="window.NexoraSupabase.switchTab('auth')">Вход / Регистрация</button>
-            <button id="supa-tab-config" class="supa-tab-btn" onclick="window.NexoraSupabase.switchTab('config')">Подключение</button>
+            <button id="supa-tab-config" class="supa-tab-btn" style="display:none;" onclick="window.NexoraSupabase.switchTab('config')">Подключение</button>
           </div>
 
           <!-- TAB 1: AUTH -->
@@ -724,6 +724,12 @@
         </div>
       `;
       document.body.appendChild(modal);
+
+      // Dev mode: show "Подключение" tab only when URL contains ?dev=1
+      if (new URLSearchParams(window.location.search).get('dev') === '1') {
+        const devTab = document.getElementById('supa-tab-config');
+        if (devTab) devTab.style.display = '';
+      }
     }
 
     injectStyles();
