@@ -3229,10 +3229,12 @@
       const bedAccentWall = createBox(0.025, wallH, 3.2, -5.28, halfH, -2.1, bedAccentMat);
       wallsGroup.add(bedAccentWall);
 
-      // 3. Roman Travertine Backsplash in Kitchen area
+      // 3. Roman Travertine Backsplash in Kitchen area (clear of Д-2 by 100mm, right edge at X: -1.85)
       const backsplashH = Math.min(0.65, wallH - 0.85);
       const backsplashY = 0.85 + backsplashH / 2;
-      const kitchenBacksplash = createBox(3.2, backsplashH, 0.02, -2.8, backsplashY, 0.11, sharedMats.travertine);
+      const kitchenBacksplash = createBox(2.80, backsplashH, 0.02, -3.25, backsplashY, 0.11, sharedMats.travertine);
+      kitchenBacksplash.name = 'kitchenBacksplash';
+      kitchenBacksplash.userData = { id: 'kitchenBacksplash', type: 'backsplash' };
       wallsGroup.add(kitchenBacksplash);
 
       // 4. Large-Format Calacatta Tile Panel in Bathroom (North Wall)
@@ -6486,8 +6488,10 @@
           <rect x="505" y="375" width="130" height="25" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
           <!-- Dining table & chairs -->
           <rect x="235" y="475" width="110" height="55" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
-          <!-- Kitchen island / counter -->
-          <rect x="210" y="350" width="160" height="40" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <!-- Kitchen tall cabinet Gaggenau (along West wall) -->
+          <rect x="160" y="340" width="32" height="60" rx="1" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
+          <!-- Kitchen island Boffi K14 (clear of Д-2 by >100mm, 1000mm passage from fridge) -->
+          <rect x="254" y="365" width="87" height="50" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="0.8"/>
 
           <!-- Hall Furniture Outlines (Passage x: 435..485 remains completely clear) -->
           <!-- Wardrobe along West wall -->
@@ -7033,6 +7037,31 @@
       }
 
       // 7. Apply state to store
+      if (proj.id === 'proj_villa_108' && Array.isArray(proj.furnitureItems)) {
+        const island = proj.furnitureItems.find(f => f.id === 'furn_kitchen_island');
+        if (island && (island.w > 2.0 || island.posX !== -2.75)) {
+          island.posX = -2.75;
+          island.posZ = 1.40;
+          island.w = 1.75;
+          island.d = 1.00;
+          island.dims = '1750 × 1000 × 920 мм';
+        }
+        const fridge = proj.furnitureItems.find(f => f.id === 'furn_kitchen_fridge');
+        if (fridge && (fridge.posX !== -4.95 || fridge.posZ !== 1.00)) {
+          fridge.posX = -4.95;
+          fridge.posZ = 1.00;
+        }
+        const cooktop = proj.furnitureItems.find(f => f.id === 'furn_kitchen_cooktop_hood');
+        if (cooktop && cooktop.posX !== -2.35) {
+          cooktop.posX = -2.35;
+          cooktop.posZ = 1.40;
+        }
+        const sink = proj.furnitureItems.find(f => f.id === 'furn_kitchen_sink');
+        if (sink && sink.posX !== -3.15) {
+          sink.posX = -3.15;
+          sink.posZ = 1.40;
+        }
+      }
       store.setState(proj);
 
       // 8. If empty project, ensure estimate is 0
