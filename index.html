@@ -551,15 +551,15 @@
       pointer-events: none;
       z-index: 35;
       transform: translate(-50%, -100%);
-      background: rgba(26,24,22,0.92);
-      border: 1px solid var(--accent);
+      background: rgba(18, 18, 18, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 4px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
-      color: var(--text);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      color: #F8F9FA !important;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
       white-space: nowrap;
     }
 
@@ -1255,31 +1255,6 @@
     .cad-tool-btn.active {
       background: var(--bg-active);
       border-color: var(--border-strong);
-      font-weight: 600;
-    }
-    .btn-tod-pill {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 8px;
-      border-radius: calc(var(--radius) - 2px);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    .btn-tod-pill:hover {
-      color: var(--text);
-      background: var(--bg-hover);
-    }
-    .btn-tod-pill.active {
-      color: var(--text-inverse);
-      background: var(--text);
       font-weight: 600;
     }
 
@@ -3169,14 +3144,23 @@
       if (obj.userData && (obj.userData.isCustomObject || obj.userData.isWall || obj.userData.isFloor)) {
         const objId = obj.userData.objectId || obj.userData.wallId || obj.userData.roomId;
         if (objId) {
-          const box = new THREE.Box3().setFromObject(obj);
-          const size = new THREE.Vector3();
-          box.getSize(size);
+          const st = store.getState();
+          const targetObj = (st.objects || []).find(o => o.id === objId);
+          const geomParams = obj.geometry && obj.geometry.parameters ? obj.geometry.parameters : {};
+          
+          let baseW = geomParams.width || (targetObj && (targetObj.width || targetObj['ширина'])) || 1.0;
+          let baseH = geomParams.height || (targetObj && (targetObj.height || targetObj['высота'])) || 1.0;
+          let baseD = geomParams.depth || (targetObj && (targetObj.thickness || targetObj['толщина'] || targetObj.length || targetObj['длина'])) || 1.0;
+
+          const newW = Math.max(0.05, Math.round(baseW * Math.abs(obj.scale.x) * 100) / 100);
+          const newH = Math.max(0.05, Math.round(baseH * Math.abs(obj.scale.y) * 100) / 100);
+          const newD = Math.max(0.05, Math.round(baseD * Math.abs(obj.scale.z) * 100) / 100);
+
           if (obj.scale.x !== 1 || obj.scale.y !== 1 || obj.scale.z !== 1) {
             obj.scale.set(1, 1, 1);
             if (obj.geometry) {
               obj.geometry.dispose();
-              obj.geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
+              obj.geometry = new THREE.BoxGeometry(newW, newH, newD);
               obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv.clone());
             }
           }
@@ -3185,10 +3169,10 @@
             'позиция': { x: Math.round(obj.position.x * 100) / 100, y: Math.round(obj.position.y * 100) / 100, z: Math.round(obj.position.z * 100) / 100 },
             rotation: { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
             'поворот': { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
-            width: size.x, 'ширина': size.x,
-            height: size.y, 'высота': size.y,
-            length: size.z, 'длина': size.z,
-            thickness: size.z, 'толщина': size.z
+            width: newW, 'ширина': newW,
+            height: newH, 'высота': newH,
+            length: newD, 'длина': newD,
+            thickness: newD, 'толщина': newD
           });
           if (typeof updateInspectorForCustomObject3D === 'function') updateInspectorForCustomObject3D(obj);
           if (typeof renderCADSheet === 'function') renderCADSheet();
@@ -4794,104 +4778,6 @@
         if (icon) icon.innerText = '☀️';
       }
     } catch (e) {}
-
-    // ================================================================
-    // ВРЕМЯ СУТОК — 4 пресета освещения (Утро/День/Вечер/Ночь)
-    // ================================================================
-    window.currentTimeOfDay = 'day';
-
-    const TOD_PRESETS = {
-      morning: {
-        bgHex: 0xD4BFA8,
-        ambientIntensity: 0.45,
-        sunIntensity: 1.6,
-        fillIntensity: 0.80,
-        sunPos: [8, 14, 20],
-        sunColor: 0xFFDDB8,
-        fillColor: 0xCFD8E8,
-        nightMode: false,
-        spotEmissive: 0.6,
-        toast: '🌅 Утреннее освещение (тёплое, 4500K)'
-      },
-      day: {
-        bgHex: 0xD9CFBD,
-        ambientIntensity: 0.75,
-        sunIntensity: 2.2,
-        fillIntensity: 0.65,
-        sunPos: [16, 26, 14],
-        sunColor: 0xEDE5D6,
-        fillColor: 0xD6DCE8,
-        nightMode: false,
-        spotEmissive: 0.9,
-        toast: '☀️ Дневное освещение (нейтральное, 5500K)'
-      },
-      evening: {
-        bgHex: 0xC4916A,
-        ambientIntensity: 0.30,
-        sunIntensity: 1.2,
-        fillIntensity: 1.0,
-        sunPos: [-20, 10, 14],
-        sunColor: 0xFF9966,
-        fillColor: 0xFF7744,
-        nightMode: false,
-        spotEmissive: 1.1,
-        toast: '🌇 Вечернее освещение (тёплый янтарь, 3000K)'
-      },
-      night: {
-        bgHex: 0x151413,
-        ambientIntensity: 0.12,
-        sunIntensity: 0.20,
-        fillIntensity: 0.08,
-        sunPos: [16, 26, 14],
-        sunColor: 0x334466,
-        fillColor: 0x223355,
-        nightMode: true,
-        spotEmissive: 1.6,
-        toast: '🌙 Ночное освещение (холодный синий, лампы ярко)'
-      }
-    };
-
-    function setTimeOfDay(mode) {
-      const preset = TOD_PRESETS[mode];
-      if (!preset) return;
-      window.currentTimeOfDay = mode;
-      window.nightMode = preset.nightMode;
-
-      scene.background = new THREE.Color(preset.bgHex);
-      ambientLight.intensity = preset.ambientIntensity;
-      sunLight.intensity = preset.sunIntensity;
-      sunLight.color.setHex(preset.sunColor);
-      sunLight.position.set(...preset.sunPos);
-      fillLight.intensity = preset.fillIntensity;
-      fillLight.color.setHex(preset.fillColor);
-
-      // Ceiling spots — яркость зависит от nightMode и состояния комнаты
-      if (window.ceilingSpots && window.roomLightStates && window.roomBrightness) {
-        Object.keys(window.ceilingSpots).forEach(roomId => {
-          const isRoomOn = window.roomLightStates[roomId];
-          const bright = window.roomBrightness[roomId] || 1.0;
-          window.ceilingSpots[roomId].forEach(spot => {
-            if (spot.userData && spot.userData.lensMat) {
-              spot.userData.lensMat.emissiveIntensity = isRoomOn
-                ? preset.spotEmissive * bright
-                : 0.0;
-            }
-          });
-        });
-      }
-
-      // Обновить активную кнопку TOD
-      document.querySelectorAll('.btn-tod-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.time === mode);
-      });
-
-      // Ночной режим: старая кнопка совместимость
-      const btnNight = document.getElementById('btn-night-mode');
-      if (btnNight) btnNight.classList.toggle('active', preset.nightMode);
-
-      showToast(preset.toast);
-    }
-    window.setTimeOfDay = setTimeOfDay;
 
     // ================================================================
     // ЭТАП 6: СВЕРХВЫСОКОЕ РАЗРЕШЕНИЕ 4K (3840×2160 PNG)
@@ -7319,8 +7205,13 @@
       undoStack.length = 0;
       redoStack.length = 0;
 
-      // 4. Clear interactive states from localStorage
-      try { localStorage.removeItem('NEXORA_INTERACTIVE_V1'); } catch (e) {}
+      // 4. Clear interactive states and legacy storage from localStorage
+      try {
+        localStorage.removeItem('NEXORA_INTERACTIVE_V1');
+        if (proj.id !== 'proj_villa_108') {
+          localStorage.removeItem('NEXORA_HOME_PROJECT_V10_CLEARANCE_MASTER');
+        }
+      } catch (e) {}
 
       // 5. Dispose all 3D groups
       disposeHierarchy(furnitureGroup);
@@ -7368,10 +7259,13 @@
       }
       store.setState(proj);
 
-      // 8. If empty project, ensure estimate is 0
+      // 8. If empty project, ensure objects and estimate are 0
       const items = store.getFurniture();
-      if (!items || items.length === 0) {
-        const est = store.getState().estimate;
+      const isCustomProj = proj.id !== 'proj_villa_108';
+      if (isCustomProj && (!proj.objects || proj.objects.length === 0) && (!items || items.length === 0)) {
+        const curSt = store.getState();
+        curSt.objects = [];
+        const est = curSt.estimate;
         if (est && est.summary) {
           est.summary.grandTotal = 0;
           est.summary.constructionMaterials = 0;
@@ -7654,19 +7548,42 @@
         column: 'Колонна',
         slab: 'Перекрытие'
       };
+      const typeIcons = {
+        wall: '🧱',
+        floor: '🪵',
+        ceiling: '🏢',
+        slab: '🏢',
+        cube: '📦',
+        column: '🏛️'
+      };
 
-      const box = new THREE.Box3().setFromObject(mesh);
-      const size = new THREE.Vector3();
-      box.getSize(size);
+      const imgEl = document.getElementById('inspect-obj-img');
+      let customIconEl = document.getElementById('inspect-custom-type-icon');
+      if (!customIconEl && imgEl && imgEl.parentElement) {
+        customIconEl = document.createElement('div');
+        customIconEl.id = 'inspect-custom-type-icon';
+        customIconEl.style.cssText = 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:32px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);';
+        imgEl.parentElement.appendChild(customIconEl);
+      }
+      if (customIconEl && imgEl) {
+        imgEl.style.display = 'none';
+        customIconEl.style.display = 'flex';
+        customIconEl.innerText = typeIcons[type] || '📐';
+      }
+
+      const geomParams = mesh.geometry && mesh.geometry.parameters ? mesh.geometry.parameters : {};
+      const curW = geomParams.width || (obj && (obj.width || obj['ширина'])) || 1.0;
+      const curH = geomParams.height || (obj && (obj.height || obj['высота'])) || 1.0;
+      const curD = geomParams.depth || (obj && (obj.thickness || obj['толщина'] || obj.length || obj['длина'])) || 1.0;
 
       const nameEl = document.getElementById('inspect-obj-name');
-      if (nameEl) nameEl.innerText = `${typeNames[type] || 'Конструкция'} ${Math.round(size.x * 1000)} мм`;
+      if (nameEl) nameEl.innerText = `${typeNames[type] || 'Конструкция'} ${Math.round(curW * 1000)} мм`;
 
       const brandEl = document.getElementById('inspect-obj-brand');
       if (brandEl) brandEl.innerText = 'Архитектурный элемент';
 
       const dimsEl = document.getElementById('inspect-dims');
-      if (dimsEl) dimsEl.innerHTML = `${Math.round(size.x * 1000)} × ${Math.round(size.z * 1000)} × ${Math.round(size.y * 1000)}&nbsp;мм`;
+      if (dimsEl) dimsEl.innerHTML = `${Math.round(curW * 1000)} × ${Math.round(curD * 1000)} × ${Math.round(curH * 1000)}&nbsp;мм`;
 
       const matEl = document.getElementById('inspect-material');
       const mDef = getMaterialDef(obj?.material);
@@ -7691,9 +7608,9 @@
       const inpL = document.getElementById('inp-gizmo-dim-length');
       const inpH = document.getElementById('inp-gizmo-dim-height');
       const inpT = document.getElementById('inp-gizmo-dim-thick');
-      if (inpL) inpL.value = size.x.toFixed(2);
-      if (inpH) inpH.value = size.y.toFixed(2);
-      if (inpT) inpT.value = size.z.toFixed(2);
+      if (inpL) inpL.value = curW.toFixed(2);
+      if (inpH) inpH.value = curH.toFixed(2);
+      if (inpT) inpT.value = curD.toFixed(2);
 
       updateInspectorTransformFields(mesh);
     }
@@ -8234,17 +8151,17 @@
       const ud = mesh.userData || {};
       const objId = ud.objectId || ud.wallId || ud.roomId;
 
-      const box = new THREE.Box3().setFromObject(mesh);
-      const size = new THREE.Vector3();
-      box.getSize(size);
+      const st = store.getState();
+      const targetObj = (st.objects || []).find(o => o.id === objId);
+      const geomParams = mesh.geometry && mesh.geometry.parameters ? mesh.geometry.parameters : {};
 
-      let newW = size.x;
-      let newH = size.y;
-      let newD = size.z;
+      let newW = geomParams.width || (targetObj && (targetObj.width || targetObj['ширина'])) || 1.0;
+      let newH = geomParams.height || (targetObj && (targetObj.height || targetObj['высота'])) || 1.0;
+      let newD = geomParams.depth || (targetObj && (targetObj.thickness || targetObj['толщина'] || targetObj.length || targetObj['длина'])) || 1.0;
 
-      if (dim === 'length') newW = num;
+      if (dim === 'length' || dim === 'width') newW = num;
       if (dim === 'height') newH = num;
-      if (dim === 'thickness') newD = num;
+      if (dim === 'thickness' || dim === 'depth') newD = num;
 
       if (mesh.geometry) mesh.geometry.dispose();
       mesh.geometry = new THREE.BoxGeometry(newW, newH, newD);
@@ -9263,6 +9180,14 @@
       if (badgeId) badgeId.innerText = `ID: #${item.id}`;
       document.getElementById('inspect-obj-name').innerText = item.name;
       document.getElementById('inspect-obj-brand').innerText = item.brand || 'NEXORA STUDIO';
+
+      const imgEl = document.getElementById('inspect-obj-img');
+      const customIconEl = document.getElementById('inspect-custom-type-icon');
+      if (customIconEl) customIconEl.style.display = 'none';
+      if (imgEl) {
+        imgEl.style.display = 'block';
+        if (item.thumb) imgEl.src = item.thumb;
+      }
 
       // Always format dimensions in millimeters with non-breaking space &nbsp;мм
       const wMm = Math.round((item.w || 1) * 1000);

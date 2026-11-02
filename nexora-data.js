@@ -1822,7 +1822,7 @@
     },
 
     recalculateEstimate() {
-      const furnSum = state.furnitureItems.reduce((acc, f) => acc + (f.price * (f.qty || 1)), 0);
+      const furnSum = (state.furnitureItems || []).reduce((acc, f) => acc + (f.price * (f.qty || 1)), 0);
       state.estimate.summary.furnitureAppliances = furnSum;
 
       // Dynamic calculation of materials/finishing from unified objects list
@@ -1831,6 +1831,7 @@
 
       if (state.objects && state.objects.length > 0) {
         state.objects.forEach(obj => {
+          if (!obj.finishCost && !obj.material && !obj.pricePerM2) return;
           const type = (obj.type || obj['тип'] || '').toLowerCase();
           const w = obj.width || obj['ширина'] || 1.0;
           const h = obj.height || obj['высота'] || 1.0;
@@ -1847,7 +1848,7 @@
             area = 2 * (w*h + w*d + h*d);
           }
 
-          const unitP = obj.pricePerM2 || (obj.material === 'oak' ? 34000 : (obj.material === 'travertine' ? 38000 : 12000));
+          const unitP = obj.pricePerM2 || (obj.material === 'oak' ? 34000 : (obj.material === 'travertine' ? 38000 : 0));
           const cost = obj.finishCost || Math.round(area * unitP);
           objectsFinishingSum += cost;
         });
@@ -1855,23 +1856,38 @@
 
       // If empty custom project, use exact dynamic objects sum
       const isDefaultVilla = state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
+      const isEmptyProject = !isDefaultVilla && (!state.objects || state.objects.length === 0) && (!state.furnitureItems || state.furnitureItems.length === 0);
       
-      const constr = isDefaultVilla ? state.estimate.summary.constructionMaterials : objectsConstructionSum;
-      const finish = isDefaultVilla ? state.estimate.summary.interiorFinishing : objectsFinishingSum;
+      const constr = isDefaultVilla ? state.estimate.summary.constructionMaterials : (isEmptyProject ? 0 : objectsConstructionSum);
+      const finish = isDefaultVilla ? state.estimate.summary.interiorFinishing : (isEmptyProject ? 0 : objectsFinishingSum);
       const eng = isDefaultVilla ? state.estimate.summary.engineeringInstall : 0;
       const light = isDefaultVilla ? state.estimate.summary.lightingDecor : 0;
       
       state.estimate.summary.constructionMaterials = constr;
       state.estimate.summary.interiorFinishing = finish;
       state.estimate.summary.totalFurnitureAndEquipment = furnSum + light + eng;
-      state.estimate.summary.grandTotal = constr + finish + furnSum + eng + light;
+      state.estimate.summary.grandTotal = isEmptyProject ? 0 : (constr + finish + furnSum + eng + light);
 
       const total = state.estimate.summary.grandTotal;
-      state.estimate.breakdown[0].sum = constr;
-      state.estimate.breakdown[0].percent = Math.round((constr / total) * 100);
+      if (state.estimate.breakdown && state.estimate.breakdown.length >= 5) {
+        state.estimate.breakdown[0].sum = constr;
+        state.estimate.breakdown[0].percent = total > 0 ? Math.round((constr / total) * 100) : 0;
 
-      state.estimate.breakdown[1].sum = finish;
-      state.estimate.breakdown[1].percent = Math.round((finish / total) * 100);
+        state.estimate.breakdown[1].sum = finish;
+        state.estimate.breakdown[1].percent = total > 0 ? Math.round((finish / total) * 100) : 0;
+
+        state.estimate.breakdown[2].sum = furnSum;
+        state.estimate.breakdown[2].percent = total > 0 ? Math.round((furnSum / total) * 100) : 0;
+
+        state.estimate.breakdown[3].sum = eng;
+        state.estimate.breakdown[3].percent = total > 0 ? Math.round((eng / total) * 100) : 0;
+
+        state.estimate.breakdown[4].sum = light;
+        state.estimate.breakdown[4].percent = total > 0 ? Math.round((light / total) * 100) : 0;
+      }
+      notify();
+      return state.estimate;
+    },
 
       state.estimate.breakdown[2].sum = furnSum;
       state.estimate.breakdown[2].percent = Math.round((furnSum / total) * 100);
