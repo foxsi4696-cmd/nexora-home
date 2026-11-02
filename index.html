@@ -347,7 +347,8 @@
     .viewport-create-bar {
       position: absolute;
       top: 52px;
-      left: 18px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
       gap: 3px;
@@ -357,6 +358,7 @@
       padding: 3px 6px;
       z-index: 20;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      white-space: nowrap;
     }
     .create-bar-title {
       font-size: 10.5px;
@@ -567,7 +569,8 @@
     .viewport-bottom-bar {
       position: absolute;
       bottom: 14px;
-      left: 18px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
       gap: 6px;
       z-index: 20;
@@ -591,23 +594,39 @@
       background: var(--bg-hover);
     }
 
-    /* Left Floating Room Selector Bar */
-    .viewport-rooms-sidebar {
+    /* Left Floating Unified Column (Rooms & Objects Hierarchy) */
+    .viewport-left-column {
       position: absolute;
-      top: 56px;
+      top: 52px;
       left: 18px;
-      z-index: 25;
+      bottom: 50px;
+      width: 200px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 8px;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .viewport-rooms-sidebar {
+      position: static;
+      pointer-events: auto;
+      max-height: 42%;
+      display: flex;
+      flex-direction: column;
       background: var(--bg-surface);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 6px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-      min-width: 175px;
+      width: 100%;
+      box-sizing: border-box;
       transition: all 0.2s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .viewport-rooms-sidebar.rooms-panel-collapsed {
+      flex: 0 0 auto;
     }
     .rooms-panel-header {
       display: flex;
@@ -618,6 +637,7 @@
       margin-bottom: 4px;
       cursor: pointer;
       color: var(--text);
+      flex-shrink: 0;
     }
     .room-count-badge {
       font-family: var(--font-mono);
@@ -641,6 +661,8 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+      overflow-y: auto;
+      flex: 1;
     }
     .viewport-rooms-sidebar.rooms-panel-collapsed .rooms-list-body {
       display: none;
@@ -649,6 +671,179 @@
       border-bottom: none;
       margin-bottom: 0;
       padding-bottom: 3px;
+    }
+
+    /* Objects Hierarchy Panel (Unity Style) */
+    .viewport-hierarchy-panel {
+      position: static;
+      pointer-events: auto;
+      flex: 1;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      width: 100%;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+    .viewport-hierarchy-panel.hierarchy-panel-collapsed {
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+    .viewport-hierarchy-panel.hierarchy-panel-collapsed .hierarchy-panel-body {
+      display: none;
+    }
+    .hierarchy-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px 5px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .hierarchy-count-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+    .hierarchy-panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hierarchy-search-wrap {
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+    .hierarchy-search-wrap input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      outline: none;
+      font-family: var(--font-sans);
+    }
+    .hierarchy-search-wrap input:focus {
+      border-color: var(--border-strong);
+    }
+    .hierarchy-tree-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hierarchy-group-header {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      margin-top: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hierarchy-group-header:hover {
+      color: var(--text);
+    }
+    .hierarchy-item-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text);
+      transition: background 0.12s;
+    }
+    .hierarchy-item-row:hover {
+      background: var(--bg-hover);
+    }
+    .hierarchy-item-row.active {
+      background: var(--bg-active);
+      font-weight: 600;
+    }
+    .hierarchy-item-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10.5px;
+    }
+    .hierarchy-item-dims {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    .hierarchy-btn-icon {
+      background: transparent;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      font-size: 10.5px;
+      line-height: 1;
+      opacity: 0.7;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hierarchy-btn-icon:hover {
+      opacity: 1;
+    }
+    .hierarchy-btn-icon.disabled {
+      opacity: 0.3;
+    }
+
+    /* 3D Fullscreen Styles */
+    body.is-3d-fullscreen .studio-header,
+    body.is-3d-fullscreen .nav-rail,
+    body.is-3d-fullscreen aside.inspector-dock {
+      display: none !important;
+    }
+    body.is-3d-fullscreen .app-workspace {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 99999;
+      background: #000;
+    }
+    body.is-3d-fullscreen .viewport-canvas-panel {
+      width: 100vw;
+      height: 100vh;
+    }
+    body.is-3d-fullscreen #screen-view-3d {
+      width: 100%;
+      height: 100%;
     }
     .room-select-btn {
       display: flex;
@@ -1261,7 +1456,7 @@
     /* Interior Style Presets Bar (Stage 9: Scandi, Japandi, Minimalism) */
     .style-presets-bar {
       position: absolute;
-      bottom: 14px;
+      bottom: 50px;
       right: 18px;
       z-index: 20;
       display: flex;
@@ -1827,27 +2022,32 @@
       <!-- SCREEN 2: 3D INTERACTIVE HOUSE (Three.js) -->
       <section class="screen-panel active" id="screen-view-3d">
         <div class="viewport-mode-bar">
-          <button class="mode-pill-btn active" id="btn-mode-cutaway" onclick="setHouseViewMode('cutaway')">
+          <button class="mode-pill-btn active" id="btn-mode-cutaway" onclick="setHouseViewMode('cutaway')" title="План в разрезе (Cutaway)">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="1"/><path d="M3 11l9-8 9 8"/></svg>
-            <span>План в разрезе (Cutaway)</span>
+            <span>Разрез</span>
           </button>
-          <button class="mode-pill-btn" id="btn-mode-facade" onclick="setHouseViewMode('facade')">
+          <button class="mode-pill-btn" id="btn-mode-facade" onclick="setHouseViewMode('facade')" title="Экстерьер с кровлей">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-            <span>Экстерьер с кровлей</span>
+            <span>Фасад</span>
           </button>
           <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
           <button class="mode-pill-btn" id="btn-mode-ruler" onclick="toggleRulerTool()" title="Линейка: кликните две точки в 3D для измерения расстояния в мм">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/><line x1="7.5" y1="10.5" x2="9" y2="12"/><line x1="10.5" y1="7.5" x2="12" y2="9"/><line x1="13.5" y1="4.5" x2="15" y2="6"/></svg>
-            <span>📏 Линейка</span>
+            <span>Линейка</span>
           </button>
           <button class="mode-pill-btn" id="btn-mode-ergo" onclick="toggleErgonomicsPanel()" title="Проверка эргономики: проходы ≥ 800 мм, дуги открывания дверей">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-            <span>🛡️ Эргономика</span>
+            <span>Нормы</span>
           </button>
           <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
           <button class="mode-pill-btn" id="btn-snapshot-4k" onclick="captureHighResSnapshot(3840, 2160)" title="Сделать снимок в сверхвысоком разрешении 4K (3840×2160 PNG)">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>📸 4K Снимок</span>
+            <span>4K</span>
+          </button>
+          <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
+          <button class="mode-pill-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Полноэкранный режим 3D (клавиша F, выход — Esc)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="btn-fullscreen-label">Экран</span>
           </button>
         </div>
 
@@ -1928,37 +2128,60 @@
           </button>
         </div>
 
-        <!-- Floating Quiet Luxury Room Selector -->
-        <div class="viewport-rooms-sidebar" id="viewport-rooms-sidebar">
-          <div class="rooms-panel-header" onclick="toggleRoomsPanelCollapse()">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-              <span style="font-weight:600; font-size:11px;">Комнаты</span>
-              <span class="room-count-badge" id="rooms-panel-count">4</span>
+        <!-- Unified Left Column: Rooms & Objects Hierarchy -->
+        <div class="viewport-left-column" id="viewport-left-column">
+          <!-- Floating Quiet Luxury Room Selector -->
+          <div class="viewport-rooms-sidebar" id="viewport-rooms-sidebar">
+            <div class="rooms-panel-header" onclick="toggleRoomsPanelCollapse()">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span style="font-weight:600; font-size:11px;">Комнаты</span>
+                <span class="room-count-badge" id="rooms-panel-count">4</span>
+              </div>
+              <button class="btn-rooms-toggle" id="btn-rooms-collapse" title="Свернуть / развернуть панель комнат" onclick="event.stopPropagation(); toggleRoomsPanelCollapse();">—</button>
             </div>
-            <button class="btn-rooms-toggle" id="btn-rooms-collapse" title="Свернуть / развернуть панель комнат" onclick="event.stopPropagation(); toggleRoomsPanelCollapse();">—</button>
+            <div class="rooms-list-body" id="rooms-list-body">
+              <button class="room-select-btn active" onclick="select3DRoom('all', this)">
+                <span>Все комнаты</span>
+                <span class="room-area-badge">108.0 м²</span>
+              </button>
+              <button class="room-select-btn" onclick="select3DRoom('rm_great_room', this)">
+                <span>Гостиная-кухня</span>
+                <span class="room-area-badge">61.7 м²</span>
+              </button>
+              <button class="room-select-btn" onclick="select3DRoom('rm_master_bed', this)">
+                <span>Мастер-спальня</span>
+                <span class="room-area-badge">20.2 м²</span>
+              </button>
+              <button class="room-select-btn" onclick="select3DRoom('rm_hall', this)">
+                <span>Холл / Вход</span>
+                <span class="room-area-badge">10.1 м²</span>
+              </button>
+              <button class="room-select-btn" onclick="select3DRoom('rm_bath', this)">
+                <span>Санузел</span>
+                <span class="room-area-badge">16.0 м²</span>
+              </button>
+            </div>
           </div>
-          <div class="rooms-list-body" id="rooms-list-body">
-            <button class="room-select-btn active" onclick="select3DRoom('all', this)">
-              <span>Все комнаты</span>
-              <span class="room-area-badge">108.0 м²</span>
-            </button>
-            <button class="room-select-btn" onclick="select3DRoom('rm_great_room', this)">
-              <span>Гостиная-кухня</span>
-              <span class="room-area-badge">61.7 м²</span>
-            </button>
-            <button class="room-select-btn" onclick="select3DRoom('rm_master_bed', this)">
-              <span>Мастер-спальня</span>
-              <span class="room-area-badge">20.2 м²</span>
-            </button>
-            <button class="room-select-btn" onclick="select3DRoom('rm_hall', this)">
-              <span>Холл / Вход</span>
-              <span class="room-area-badge">10.1 м²</span>
-            </button>
-            <button class="room-select-btn" onclick="select3DRoom('rm_bath', this)">
-              <span>Санузел</span>
-              <span class="room-area-badge">16.0 м²</span>
-            </button>
+
+          <!-- Objects Hierarchy Panel (Unity Style) -->
+          <div class="viewport-hierarchy-panel" id="viewport-hierarchy-panel">
+            <div class="hierarchy-panel-header" onclick="toggleHierarchyPanelCollapse()">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span style="font-weight:600; font-size:11px;">Объекты</span>
+                <span class="hierarchy-count-badge" id="hierarchy-panel-count">0</span>
+              </div>
+              <button class="btn-rooms-toggle" id="btn-hierarchy-collapse" title="Свернуть / развернуть панель объектов" onclick="event.stopPropagation(); toggleHierarchyPanelCollapse();">—</button>
+            </div>
+            <div class="hierarchy-panel-body" id="hierarchy-panel-body">
+              <div class="hierarchy-search-wrap">
+                <input type="text" id="hierarchy-search-input" placeholder="Поиск объектов..." oninput="filterHierarchyTree(this.value)">
+              </div>
+              <div class="hierarchy-tree-list" id="hierarchy-tree-list">
+                <!-- Dynamically populated by renderHierarchyPanel() -->
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3003,6 +3226,12 @@
 
     function attachGizmo(target) {
       if (!transformControls || !target) return;
+      if (target.userData && target.userData.locked) {
+        transformControls.detach();
+        attachedGizmoTarget = null;
+        window.attachedGizmoTarget = null;
+        return;
+      }
       attachedGizmoTarget = target;
       window.attachedGizmoTarget = target;
       transformControls.attach(target);
@@ -3337,6 +3566,12 @@
       } else if ((e.ctrlKey || e.metaKey) && (key === 'y' || key === 'н')) {
         e.preventDefault();
         redo();
+      } else if ((key === 'f' || key === 'а') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const screen3D = document.getElementById('screen-view-3d');
+        if (screen3D && screen3D.classList.contains('active')) {
+          e.preventDefault();
+          toggleFullscreen();
+        }
       }
     });
 
@@ -7520,6 +7755,9 @@
       attachGizmo(mesh);
       updateInspectorForCustomObject3D(mesh);
       showWallDimBadge(mesh);
+      if (typeof highlightHierarchyRow === 'function') {
+        highlightHierarchyRow(selectedCustomObjectId);
+      }
     }
     window.selectCustomObject = selectCustomObject;
 
@@ -8233,6 +8471,360 @@
     }
     window.showWallDimBadge = showWallDimBadge;
 
+    // --- FULLSCREEN 3D MODE (Stage 1 / User Request 1) ---
+    async function toggleFullscreen() {
+      const fsElem = document.getElementById('screen-view-3d') || document.documentElement;
+      const isCurrentlyFs = !!document.fullscreenElement || document.body.classList.contains('is-3d-fullscreen');
+      if (!isCurrentlyFs) {
+        document.body.classList.add('is-3d-fullscreen');
+        updateFullscreenUI();
+        if (fsElem.requestFullscreen) {
+          try { await fsElem.requestFullscreen(); } catch (e) {}
+        }
+      } else {
+        document.body.classList.remove('is-3d-fullscreen');
+        updateFullscreenUI();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { await document.exitFullscreen(); } catch (e) {}
+        }
+      }
+    }
+    window.toggleFullscreen = toggleFullscreen;
+
+    function updateFullscreenUI() {
+      const isFs = !!document.fullscreenElement || document.body.classList.contains('is-3d-fullscreen');
+      const btn = document.getElementById('btn-fullscreen');
+      const label = document.getElementById('btn-fullscreen-label');
+      if (btn) btn.classList.toggle('active', isFs);
+      if (label) label.innerText = isFs ? 'Окно' : 'Экран';
+      setTimeout(() => {
+        if (typeof onWindowResize === 'function') onWindowResize();
+      }, 50);
+    }
+    window.updateFullscreenUI = updateFullscreenUI;
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      document.body.classList.toggle('is-3d-fullscreen', isFs);
+      updateFullscreenUI();
+    });
+
+    // --- OBJECTS HIERARCHY PANEL (Unity Style / User Request 2) ---
+    function renderHierarchyPanel() {
+      const container = document.getElementById('hierarchy-tree-list');
+      const countBadge = document.getElementById('hierarchy-panel-count');
+      if (!container) return;
+
+      const myStore = window.store || window.NexoraStore;
+      const st = (myStore && myStore.getState) ? myStore.getState() : {};
+      const objects = st.objects || [];
+      const walls = st.walls || [];
+      const rooms = st.rooms || [];
+      const openings = st.openings || [];
+      const furniture = st.furnitureItems || (myStore && myStore.getFurniture ? myStore.getFurniture() : []);
+
+      const groups = {
+        wall: { title: 'Стены', icon: '🧱', items: [] },
+        floor: { title: 'Полы', icon: '🪵', items: [] },
+        ceiling: { title: 'Перекрытия', icon: '🏢', items: [] },
+        column: { title: 'Колонны', icon: '🏛️', items: [] },
+        cube: { title: 'Кубы', icon: '📦', items: [] },
+        door: { title: 'Двери', icon: '🚪', items: [] },
+        window: { title: 'Окна', icon: '🪟', items: [] },
+        furniture: { title: 'Мебель', icon: '🛋️', items: [] }
+      };
+
+      // Custom & project objects
+      objects.forEach(obj => {
+        let t = obj.type || obj['тип'] || 'wall';
+        if (t === 'slab') t = 'ceiling';
+        if (!groups[t]) {
+          if (obj.id && obj.id.startsWith('wall_')) t = 'wall';
+          else if (obj.id && obj.id.startsWith('door_')) t = 'door';
+          else if (obj.id && obj.id.startsWith('win_')) t = 'window';
+          else if (obj.id && obj.id.startsWith('floor_')) t = 'floor';
+          else if (obj.id && obj.id.startsWith('ceil_')) t = 'ceiling';
+          else if (obj.id && obj.id.startsWith('col_')) t = 'column';
+          else if (obj.id && obj.id.startsWith('cube_')) t = 'cube';
+          else t = 'wall';
+        }
+
+        const mesh = typeof wallsGroup !== 'undefined' ? wallsGroup.children.find(c => c.userData && (c.userData.objectId === obj.id || c.userData.wallId === obj.id || c.userData.roomId === obj.id)) : null;
+
+        const w = obj.length || obj.width || (obj.points ? Math.sqrt(obj.area || 16) : 3);
+        const h = obj.height || 3;
+        const d = obj.thickness || 0.2;
+        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
+        const name = obj.name || `${groups[t].title.slice(0, -1)} #${obj.id ? obj.id.slice(-4) : '1'}`;
+
+        groups[t].items.push({
+          id: obj.id,
+          kind: 'arch',
+          type: t,
+          name,
+          dimsStr,
+          mesh,
+          locked: !!(mesh && mesh.userData && mesh.userData.locked),
+          visible: mesh ? mesh.visible : true
+        });
+      });
+
+      // Rooms / Floors
+      rooms.forEach(rm => {
+        if (groups.floor.items.some(it => it.id === rm.id)) return;
+        const mesh = typeof floorMeshes !== 'undefined' ? floorMeshes[rm.id] : null;
+        const w = (rm.w ? rm.w / 1000 : 4.0);
+        const d = (rm.d ? rm.d / 1000 : 4.0);
+        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×100 мм`;
+        groups.floor.items.push({
+          id: rm.id,
+          kind: 'floor',
+          type: 'floor',
+          name: `Пол: ${rm.name || 'Комната'}`,
+          dimsStr,
+          mesh,
+          locked: !!(mesh && mesh.userData && mesh.userData.locked),
+          visible: mesh ? mesh.visible : true
+        });
+      });
+
+      // Walls
+      walls.forEach((wl, idx) => {
+        if (groups.wall.items.some(it => it.id === wl.id)) return;
+        const w = wl.length || wl.width || 3.0;
+        const h = wl.height || 3.0;
+        const d = wl.thickness || 0.2;
+        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
+        groups.wall.items.push({
+          id: wl.id || `wall_${idx}`,
+          kind: 'arch',
+          type: 'wall',
+          name: wl.name || `Стена W${idx + 1}`,
+          dimsStr,
+          mesh: null,
+          locked: false,
+          visible: true
+        });
+      });
+
+      // If default villa walls are in wallsGroup without explicit store records
+      if (groups.wall.items.length === 0 && typeof wallsGroup !== 'undefined') {
+        let wCount = 0;
+        wallsGroup.children.forEach(c => {
+          if (c.userData && (c.userData.isWall || c.userData.wallId)) {
+            wCount++;
+            const b = new THREE.Box3().setFromObject(c);
+            const sz = new THREE.Vector3();
+            b.getSize(sz);
+            const dimsStr = `${Math.round(sz.x * 1000)}×${Math.round(sz.z * 1000)}×${Math.round(sz.y * 1000)} мм`;
+            groups.wall.items.push({
+              id: c.userData.wallId || c.userData.objectId || `wall_mesh_${wCount}`,
+              kind: 'arch',
+              type: 'wall',
+              name: `Стена #${wCount}`,
+              dimsStr,
+              mesh: c,
+              locked: !!(c.userData && c.userData.locked),
+              visible: c.visible
+            });
+          }
+        });
+      }
+
+      // Openings (Doors / Windows)
+      openings.forEach((op, idx) => {
+        const isDoor = op.type === 'door' || (op.id && op.id.startsWith('door_'));
+        const grp = isDoor ? groups.door : groups.window;
+        if (grp.items.some(it => it.id === op.id)) return;
+        const w = op.width || (isDoor ? 0.9 : 1.5);
+        const h = op.height || (isDoor ? 2.1 : 1.6);
+        const dimsStr = `${Math.round(w * 1000)}×200×${Math.round(h * 1000)} мм`;
+        grp.items.push({
+          id: op.id || `op_${idx}`,
+          kind: 'opening',
+          type: isDoor ? 'door' : 'window',
+          name: op.name || (isDoor ? `Дверь ${op.mark || idx + 1}` : `Окно ${op.mark || idx + 1}`),
+          dimsStr,
+          mesh: null,
+          locked: false,
+          visible: true
+        });
+      });
+
+      // Furniture
+      furniture.forEach(item => {
+        const grp = typeof interactiveObjects !== 'undefined' ? interactiveObjects.find(g => g.userData && g.userData.id === item.id) : (typeof furnitureGroup !== 'undefined' ? furnitureGroup.children.find(c => c.userData && c.userData.id === item.id) : null);
+        const w = item.w || 1;
+        const d = item.d || 1;
+        const h = item.h || 1;
+        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
+
+        groups.furniture.items.push({
+          id: item.id,
+          kind: 'furniture',
+          type: 'furniture',
+          name: item.name || 'Элемент мебели',
+          dimsStr,
+          mesh: grp,
+          locked: !!(grp && grp.userData && grp.userData.locked),
+          visible: grp ? grp.visible : true
+        });
+      });
+
+      let totalCount = 0;
+      let html = '';
+
+      html += `
+        <div style="font-size:9.5px; font-weight:700; color:var(--text-muted); margin:4px 0 2px 2px; text-transform:uppercase; letter-spacing:0.04em;">
+          📍 1-й этаж (отм. 0.000)
+        </div>
+      `;
+
+      for (const [typeKey, grp] of Object.entries(groups)) {
+        if (grp.items.length === 0) continue;
+        totalCount += grp.items.length;
+        html += `
+          <div class="hierarchy-group-header" onclick="toggleHierarchyGroup('${typeKey}')">
+            <span>${grp.icon} ${grp.title} (${grp.items.length})</span>
+            <span style="font-size:9px; opacity:0.6;">▼</span>
+          </div>
+          <div class="hierarchy-group-body" id="hier-grp-${typeKey}">
+        `;
+        grp.items.forEach(it => {
+          const isSel = (window.selectedCustomObjectId === it.id || window.selectedFurnitureId === it.id);
+          const isHidden = !it.visible;
+          const isLocked = it.locked;
+
+          html += `
+            <div class="hierarchy-item-row ${isSel ? 'active' : ''}" id="hier-row-${it.id}" onclick="onHierarchyRowClick('${it.id}', '${it.kind}', '${it.type}')">
+              <button class="hierarchy-btn-icon ${isHidden ? 'disabled' : ''}" title="${isHidden ? 'Показать' : 'Скрыть'}" onclick="toggleHierarchyVisibility('${it.id}', '${it.kind}', event)">
+                ${isHidden ? '👁️‍🗨️' : '👁️'}
+              </button>
+              <button class="hierarchy-btn-icon ${isLocked ? 'active' : ''}" title="${isLocked ? 'Разблокировать' : 'Заблокировать'}" onclick="toggleHierarchyLock('${it.id}', '${it.kind}', event)">
+                ${isLocked ? '🔒' : '🔓'}
+              </button>
+              <span class="hierarchy-item-title" title="${it.name}">${it.name}</span>
+              <span class="hierarchy-item-dims">${it.dimsStr}</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      if (totalCount === 0) {
+        html += `<div style="padding:16px 8px; text-align:center; color:var(--text-muted); font-size:11px;">Нет объектов в сцене</div>`;
+      }
+
+      container.innerHTML = html;
+      if (countBadge) countBadge.innerText = totalCount;
+    }
+    window.renderHierarchyPanel = renderHierarchyPanel;
+
+    function toggleHierarchyGroup(key) {
+      const el = document.getElementById(`hier-grp-${key}`);
+      if (el) el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    }
+    window.toggleHierarchyGroup = toggleHierarchyGroup;
+
+    function onHierarchyRowClick(id, kind, type) {
+      if (kind === 'furniture') {
+        const grp = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+        if (grp && typeof selectFurnitureObject === 'function') {
+          selectFurnitureObject(grp, true);
+        }
+      } else {
+        const mesh = (wallsGroup && wallsGroup.children || []).find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
+        if (mesh && typeof selectCustomObject === 'function') {
+          selectCustomObject(mesh);
+        }
+      }
+      document.querySelectorAll('.hierarchy-item-row').forEach(r => r.classList.remove('active'));
+      const row = document.getElementById(`hier-row-${id}`);
+      if (row) row.classList.add('active');
+    }
+    window.onHierarchyRowClick = onHierarchyRowClick;
+
+    function toggleHierarchyVisibility(id, kind, event) {
+      if (event) event.stopPropagation();
+      let target = null;
+      if (kind === 'furniture') {
+        target = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+      } else {
+        target = (wallsGroup && wallsGroup.children || []).find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
+      }
+      if (target) {
+        target.visible = !target.visible;
+        if (!target.visible) {
+          if (transformControls && transformControls.object === target) {
+            transformControls.detach();
+          }
+          if (selectionBox) selectionBox.visible = false;
+          hideWallDimBadge();
+        }
+        renderHierarchyPanel();
+      }
+    }
+    window.toggleHierarchyVisibility = toggleHierarchyVisibility;
+
+    function toggleHierarchyLock(id, kind, event) {
+      if (event) event.stopPropagation();
+      let target = null;
+      if (kind === 'furniture') {
+        target = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+      } else {
+        target = (wallsGroup && wallsGroup.children || []).find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
+      }
+      if (target) {
+        if (!target.userData) target.userData = {};
+        target.userData.locked = !target.userData.locked;
+        if (target.userData.locked) {
+          if (transformControls && transformControls.object === target) {
+            transformControls.detach();
+          }
+          showToast(`Объект заблокирован от изменений`);
+        } else {
+          showToast(`Объект разблокирован`);
+          if (target === attachedGizmoTarget || window.selectedCustomObjectId === id || window.selectedFurnitureId === id) {
+            attachGizmo(target);
+          }
+        }
+        renderHierarchyPanel();
+      }
+    }
+    window.toggleHierarchyLock = toggleHierarchyLock;
+
+    function filterHierarchyTree(query) {
+      const q = (query || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('.hierarchy-item-row');
+      rows.forEach(r => {
+        const text = r.innerText.toLowerCase();
+        r.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+      });
+    }
+    window.filterHierarchyTree = filterHierarchyTree;
+
+    function toggleHierarchyPanelCollapse() {
+      const panel = document.getElementById('viewport-hierarchy-panel');
+      const btn = document.getElementById('btn-hierarchy-collapse');
+      if (!panel) return;
+      panel.classList.toggle('hierarchy-panel-collapsed');
+      const isCollapsed = panel.classList.contains('hierarchy-panel-collapsed');
+      if (btn) btn.innerText = isCollapsed ? '+' : '—';
+    }
+    window.toggleHierarchyPanelCollapse = toggleHierarchyPanelCollapse;
+
+    function highlightHierarchyRow(id) {
+      document.querySelectorAll('.hierarchy-item-row').forEach(r => r.classList.remove('active'));
+      if (id) {
+        const row = document.getElementById(`hier-row-${id}`);
+        if (row) {
+          row.classList.add('active');
+          try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+      }
+    }
+    window.highlightHierarchyRow = highlightHierarchyRow;
+
 
     async function handleUnderlayFileUpload(event) {
       const file = event.target.files[0];
@@ -8343,6 +8935,7 @@
       buildArchitecture();
       rebuildFurniture();
       if (window.renderRoomsSidebar) window.renderRoomsSidebar();
+      if (window.renderHierarchyPanel) window.renderHierarchyPanel();
       updateProjectPassportTable();
       renderCADSheet();
       renderEstimateScreen();
@@ -8765,6 +9358,7 @@
       updateSelectionOutline(group);
       updateInspectorForObject(group.userData.item);
       if (typeof attachGizmo === 'function') attachGizmo(group);
+      if (typeof highlightHierarchyRow === 'function') highlightHierarchyRow(group.userData.id);
 
       if (animateCam) {
         const box = new THREE.Box3().setFromObject(group);
@@ -8795,6 +9389,7 @@
         transformControls.detach();
       }
       resetInspectorToEmpty();
+      if (typeof highlightHierarchyRow === 'function') highlightHierarchyRow(null);
       if (animateCam) {
         flyCameraTo(new THREE.Vector3(13.5, 11.5, 14.5), new THREE.Vector3(0, 0.9, 0.8), 800);
       }
@@ -9160,6 +9755,18 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (document.fullscreenElement || document.body.classList.contains('is-3d-fullscreen')) {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {
+              document.body.classList.remove('is-3d-fullscreen');
+              updateFullscreenUI();
+            });
+          } else {
+            document.body.classList.remove('is-3d-fullscreen');
+            updateFullscreenUI();
+          }
+          return;
+        }
         deselectFurnitureObject(true);
       }
     });
@@ -9789,6 +10396,7 @@
     renderFloorsPills();
     updateProjectPassportTable();
     if (window.renderRoomsSidebar) window.renderRoomsSidebar();
+    if (window.renderHierarchyPanel) window.renderHierarchyPanel();
     if (window.updateAllEstimateDisplays) window.updateAllEstimateDisplays();
 
     const initialFurn = store.getFurnitureById('furn_sofa_flexform') || store.getFurniture()[0];

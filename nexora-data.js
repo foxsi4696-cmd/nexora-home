@@ -1885,22 +1885,11 @@
         state.estimate.breakdown[4].sum = light;
         state.estimate.breakdown[4].percent = total > 0 ? Math.round((light / total) * 100) : 0;
       }
-      notify();
-      return state.estimate;
-    },
-
-      state.estimate.breakdown[2].sum = furnSum;
-      state.estimate.breakdown[2].percent = Math.round((furnSum / total) * 100);
-
-      state.estimate.breakdown[3].sum = eng;
-      state.estimate.breakdown[3].percent = Math.round((eng / total) * 100);
-
-      state.estimate.breakdown[4].sum = light;
-      state.estimate.breakdown[4].percent = Math.round((light / total) * 100);
-
       if (typeof window !== 'undefined' && window.updateAllEstimateDisplays) {
         window.updateAllEstimateDisplays();
       }
+      notify();
+      return state.estimate;
     },
 
     getGrandEstimateTotal() {

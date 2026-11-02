@@ -6,7 +6,7 @@ const edgePath = fs.existsSync('C:\\Program Files (x86)\\Microsoft\\Edge\\Applic
   ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
   : 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe';
 
-const tmpProfile = path.join(process.env.TEMP || 'C:\\Temp', 'edge_tod_walk_' + Date.now());
+const tmpProfile = path.join(process.env.TEMP || 'C:\\Temp', 'edge_theme_walk_' + Date.now());
 
 const edge = spawn(edgePath, [
   '--headless=new',
@@ -21,7 +21,7 @@ let consoleErrors = [];
 setTimeout(async () => {
   try {
     console.log('================================================================');
-    console.log('  VERIFICATION: TIME OF DAY (4 MODES) & WALK MODE REMOVAL');
+    console.log('  VERIFICATION: UI THEME (LIGHT/DARK), TOD REMOVAL & WALK REMOVAL');
     console.log('================================================================');
 
     let tabs = null;
@@ -80,36 +80,51 @@ setTimeout(async () => {
     });
 
     console.log('Waiting for scene initialization...');
-    await new Promise(r => setTimeout(r, 2000));
-
-    // -------------------------------------------------------------
-    // TEST 1: TIME OF DAY PRESETS
-    // -------------------------------------------------------------
-    console.log('\n--- TEST 1: Time of Day 4 Modes ---');
-    const modes = ['morning', 'day', 'evening', 'night'];
-    for (const m of modes) {
-      const res = await evaluate(`
-        (() => {
-          window.setTimeOfDay('${m}');
-          return {
-            mode: window.currentTimeOfDay,
-            nightMode: window.nightMode,
-            sunIntensity: window.sunLight ? window.sunLight.intensity : null,
-            sunColor: window.sunLight ? window.sunLight.color.getHexString() : null,
-            ambientIntensity: window.ambientLight ? window.ambientLight.intensity : null,
-            bgHex: window.scene && window.scene.background ? window.scene.background.getHexString() : null
-          };
-        })()
-      `);
-      console.log(`Mode [${m}]:`, JSON.stringify(res));
-      if (res.mode !== m) {
-        throw new Error(`Failed setting TOD mode ${m}`);
-      }
+    await send('Page.enable');
+    for (let i = 0; i < 40; i++) {
+      try {
+        const ready = await evaluate(`!!(document && document.body && window.toggleTheme)`);
+        if (ready) break;
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 250));
     }
-    console.log('✓ All 4 TOD modes switch properly with physical lighting & background');
 
-    // Return to day
-    await evaluate(`window.setTimeOfDay('day')`);
+    // -------------------------------------------------------------
+    // TEST 1: UI THEME TOGGLE & TIME OF DAY REMOVAL
+    // -------------------------------------------------------------
+    console.log('\n--- TEST 1: UI Theme Toggle & TOD Clean Removal ---');
+    const themeTest = await evaluate(`
+      (() => {
+        const initialDark = document.body.classList.contains('dark-theme');
+        window.toggleTheme();
+        const afterToggle1 = document.body.classList.contains('dark-theme');
+        window.toggleTheme();
+        const afterToggle2 = document.body.classList.contains('dark-theme');
+        
+        return {
+          initialDark,
+          afterToggle1,
+          afterToggle2,
+          btnThemeExists: !!document.getElementById('btn-theme-toggle'),
+          setTimeOfDayDefined: typeof window.setTimeOfDay !== 'undefined',
+          todPresetsDefined: typeof window.TOD_PRESETS !== 'undefined',
+          todPillsExist: document.querySelectorAll('.btn-tod-pill').length > 0
+        };
+      })()
+    `);
+    console.log('Theme check:', JSON.stringify(themeTest));
+
+    if (themeTest.afterToggle1 === themeTest.initialDark) {
+      throw new Error('toggleTheme() did not toggle body.dark-theme class!');
+    }
+    if (themeTest.afterToggle2 !== themeTest.initialDark) {
+      throw new Error('toggleTheme() did not restore body.dark-theme class!');
+    }
+    if (themeTest.setTimeOfDayDefined || themeTest.todPresetsDefined || themeTest.todPillsExist) {
+      throw new Error('Time of Day remnants still present: ' + JSON.stringify(themeTest));
+    }
+    console.log('✓ UI Theme toggle works flawlessly (light/dark switch)');
+    console.log('✓ All Time of Day (Утро/День/Вечер/Ночь) remnants cleanly removed from code');
 
     // -------------------------------------------------------------
     // TEST 2: WALK MODE COMPLETE REMOVAL & CONTROLS INTEGRITY
@@ -147,7 +162,7 @@ setTimeout(async () => {
     console.log('✓ OrbitControls is enabled and W/E/R gizmo is active.');
 
     // -------------------------------------------------------------
-    // TEST 5: CONSOLE ERRORS
+    // TEST 3: CONSOLE ERRORS
     // -------------------------------------------------------------
     console.log('\n--- Console Errors Check ---');
     console.log('Errors count:', consoleErrors.length);
@@ -158,7 +173,7 @@ setTimeout(async () => {
     console.log('✓ 0 console errors');
 
     console.log('\n================================================================');
-    console.log('  ALL TESTS PASSED SUCCESSFULLY! (TIME OF DAY & CLEAN REMOVAL)');
+    console.log('  ALL TESTS PASSED SUCCESSFULLY! (CLEAN REMOVAL & THEME TOGGLE)');
     console.log('================================================================');
 
     ws.close();
