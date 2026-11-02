@@ -131,10 +131,21 @@
     applyVisibility(dg);
     applyVisibility(fg);
 
-    // Roof visibility for villa: visible when viewing all or top floor
+    // Roof visibility for villa: strictly hidden in cutaway mode, visible in facade/exterior
     if (rg) {
-      const topFloorId = floors.length > 0 ? floors[floors.length - 1].id : null;
-      rg.visible = (mode === 'all') || (mode === 'active' && activeId === topFloorId);
+      const isCutawayMode = (typeof global.isCutaway !== 'undefined') ? !!global.isCutaway : false;
+      if (isCutawayMode) {
+        rg.visible = false;
+      } else {
+        const topFloorId = floors.length > 0 ? floors[floors.length - 1].id : null;
+        rg.visible = (mode === 'all') || (mode === 'active' && activeId === topFloorId);
+      }
+      // Ensure all child meshes (roof slab, parapets) inherit proper visibility
+      rg.traverse(child => {
+        if (child.isMesh) {
+          child.visible = rg.visible;
+        }
+      });
     }
 
     render3DFloorPills();

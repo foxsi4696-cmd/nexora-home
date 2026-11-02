@@ -26,13 +26,13 @@ setTimeout(async () => {
     console.log('================================================================');
 
     let tabs = null;
-    for (let retry = 0; retry < 15; retry++) {
+    for (let retry = 0; retry < 25; retry++) {
       try {
         const listRes = await fetch('http://127.0.0.1:9258/json');
         tabs = await listRes.json();
         if (tabs && tabs.length > 0) break;
       } catch (e) {
-        await new Promise(r => setTimeout(r, 400));
+        await new Promise(r => setTimeout(r, 300));
       }
     }
     if (!tabs) throw new Error('Could not connect to Edge on port 9258');
@@ -107,6 +107,7 @@ setTimeout(async () => {
       });
       await new Promise(r => setTimeout(r, 300));
 
+      // 1. Villa layout audit
       const layoutAudit = await evaluate(`
         (() => {
           function rectIntersects(r1, r2) {
@@ -118,8 +119,11 @@ setTimeout(async () => {
             { id: 'mode-bar', el: document.querySelector('.viewport-mode-bar') },
             { id: 'create-bar', el: document.getElementById('viewport-create-bar') },
             { id: 'gizmo-bar', el: document.getElementById('viewport-gizmo-bar') },
-            { id: 'left-column', el: document.getElementById('viewport-left-column') },
+            { id: 'floor-bar', el: document.getElementById('viewport-floor-bar') },
+            { id: 'rooms-panel', el: document.getElementById('viewport-rooms-sidebar') },
+            { id: 'objects-panel', el: document.getElementById('viewport-hierarchy-panel') },
             { id: 'style-presets', el: document.getElementById('style-presets-bar') },
+            { id: 'inspector-dock', el: document.getElementById('inspector-dock') },
             { id: 'bottom-bar', el: document.querySelector('.viewport-bottom-bar') }
           ];
 
@@ -133,6 +137,10 @@ setTimeout(async () => {
             for (let j = i + 1; j < visiblePanels.length; j++) {
               const p1 = visiblePanels[i];
               const p2 = visiblePanels[j];
+              // Sibling panels inside left-column (rooms and objects) stack vertically, ignore self-container
+              if ((p1.id === 'rooms-panel' && p2.id === 'objects-panel') || (p1.id === 'objects-panel' && p2.id === 'rooms-panel')) {
+                continue;
+              }
               if (rectIntersects(p1.rect, p2.rect)) {
                 overlaps.push({
                   p1: p1.id,
@@ -153,9 +161,22 @@ setTimeout(async () => {
             { name: 'Колонна', el: document.getElementById('btn-create-column') },
             { name: 'На весь экран', el: document.getElementById('btn-fullscreen') },
             { name: 'План в разрезе', el: document.getElementById('btn-mode-cutaway') },
+            { name: 'Фасад', el: document.getElementById('btn-mode-facade') },
             { name: 'W Двигать', el: document.getElementById('btn-gizmo-tool-translate') },
-            { name: 'Стиль Сканди', el: document.getElementById('btn-style-scandi') }
+            { name: 'E Вращать', el: document.getElementById('btn-gizmo-tool-rotate') },
+            { name: 'R Масштаб', el: document.getElementById('btn-gizmo-tool-scale') },
+            { name: 'Стиль Сканди', el: document.getElementById('btn-style-scandi') },
+            { name: 'Стиль Джапанди', el: document.getElementById('btn-style-japandi') },
+            { name: 'Разнесённый', el: document.getElementById('btn-explode-view') }
           ];
+
+          const floorPills = Array.from(document.getElementById('3d-floor-pills') ? document.getElementById('3d-floor-pills').querySelectorAll('.floor-pill-btn') : []);
+          floorPills.forEach((btn, idx) => {
+            buttonsToCheck.push({ name: 'Этаж #' + idx + ' (' + btn.innerText + ')', el: btn });
+          });
+
+          const roomsToggle = document.getElementById('btn-rooms-collapse');
+          if (roomsToggle) buttonsToCheck.push({ name: 'Комнаты скрыть', el: roomsToggle });
 
           const buttonAudits = buttonsToCheck.map(b => {
             if (!b.el) return { name: b.name, exists: false };
@@ -182,19 +203,112 @@ setTimeout(async () => {
         })()
       `);
 
-      console.log(`Audited ${layoutAudit.panelsCount} floating panels at ${w}px.`);
+      console.log(`Audited ${layoutAudit.panelsCount} floating panels (Villa) at ${w}px.`);
       if (layoutAudit.overlaps.length > 0) {
-        console.error('PANEL OVERLAPS DETECTED:', JSON.stringify(layoutAudit.overlaps, null, 2));
+        console.error('PANEL OVERLAPS DETECTED (Villa):', JSON.stringify(layoutAudit.overlaps, null, 2));
         throw new Error(`Panels overlap detected at width ${w}px: ${JSON.stringify(layoutAudit.overlaps)}`);
       }
-      console.log(`✓ 0 panel overlaps detected at ${w}px.`);
+      console.log(`✓ 0 panel overlaps detected (Villa) at ${w}px.`);
 
       const unclickable = layoutAudit.buttonAudits.filter(b => !b.clickable);
       if (unclickable.length > 0) {
-        console.error('UNCLICKABLE BUTTONS:', JSON.stringify(unclickable, null, 2));
+        console.error('UNCLICKABLE BUTTONS (Villa):', JSON.stringify(unclickable, null, 2));
         throw new Error(`Unclickable buttons at width ${w}px: ${JSON.stringify(unclickable)}`);
       }
-      console.log(`✓ All ${layoutAudit.buttonAudits.length} key buttons (including "Стена") are visible and clickable.`);
+      console.log(`✓ All ${layoutAudit.buttonAudits.length} key buttons are visible and clickable (Villa).`);
+
+      // 2. New project with 2–3 floors check
+      console.log(`--- Testing New Project with 3 Floors at ${w}px ---`);
+      const newProjAudit = await evaluate(`
+        (async () => {
+          if (typeof window.createNewProject === 'function') {
+            await window.createNewProject('empty');
+          }
+          if (window.NexoraBuilder) {
+            window.NexoraBuilder.addFloor(); // Floor 2
+            window.NexoraBuilder.addFloor(); // Floor 3
+          }
+          if (window.render3DFloorPills) window.render3DFloorPills();
+
+          function rectIntersects(r1, r2) {
+            return !(r1.right <= r2.left || r1.left >= r2.right || r1.bottom <= r2.top || r1.top >= r2.bottom);
+          }
+
+          const panelSelectors = [
+            { id: 'mode-bar', el: document.querySelector('.viewport-mode-bar') },
+            { id: 'create-bar', el: document.getElementById('viewport-create-bar') },
+            { id: 'gizmo-bar', el: document.getElementById('viewport-gizmo-bar') },
+            { id: 'floor-bar', el: document.getElementById('viewport-floor-bar') },
+            { id: 'rooms-panel', el: document.getElementById('viewport-rooms-sidebar') },
+            { id: 'objects-panel', el: document.getElementById('viewport-hierarchy-panel') },
+            { id: 'style-presets', el: document.getElementById('style-presets-bar') },
+            { id: 'inspector-dock', el: document.getElementById('inspector-dock') },
+            { id: 'bottom-bar', el: document.querySelector('.viewport-bottom-bar') }
+          ];
+
+          const visiblePanels = panelSelectors.filter(p => p.el && p.el.offsetParent !== null).map(p => ({
+            id: p.id,
+            rect: p.el.getBoundingClientRect()
+          }));
+
+          const overlaps = [];
+          for (let i = 0; i < visiblePanels.length; i++) {
+            for (let j = i + 1; j < visiblePanels.length; j++) {
+              const p1 = visiblePanels[i];
+              const p2 = visiblePanels[j];
+              if ((p1.id === 'rooms-panel' && p2.id === 'objects-panel') || (p1.id === 'objects-panel' && p2.id === 'rooms-panel')) {
+                continue;
+              }
+              if (rectIntersects(p1.rect, p2.rect)) {
+                overlaps.push({ p1: p1.id, p2: p2.id });
+              }
+            }
+          }
+
+          const buttonsToCheck = [
+            { name: 'Стена', el: document.getElementById('btn-create-wall') },
+            { name: 'Разнесённый', el: document.getElementById('btn-explode-view') }
+          ];
+          const floorPills = Array.from(document.getElementById('3d-floor-pills') ? document.getElementById('3d-floor-pills').querySelectorAll('.floor-pill-btn') : []);
+          floorPills.forEach((btn, idx) => {
+            buttonsToCheck.push({ name: 'Этаж ' + btn.innerText, el: btn });
+          });
+
+          const buttonAudits = buttonsToCheck.map(b => {
+            if (!b.el) return { name: b.name, exists: false };
+            const r = b.el.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const topEl = document.elementFromPoint(cx, cy);
+            const clickable = topEl && (topEl === b.el || b.el.contains(topEl));
+            return { name: b.name, clickable };
+          });
+
+          // Restore villa for next checks
+          if (typeof window.openProject === 'function') {
+            await window.openProject('proj_villa_108');
+          }
+
+          return {
+            floorsCount: floorPills.length,
+            overlaps,
+            buttonAudits
+          };
+        })()
+      `);
+
+      if (newProjAudit.overlaps.length > 0) {
+        console.error('PANEL OVERLAPS DETECTED (New 3-Floor Project):', JSON.stringify(newProjAudit.overlaps, null, 2));
+        throw new Error(`Panels overlap in 3-floor project at width ${w}px: ${JSON.stringify(newProjAudit.overlaps)}`);
+      }
+      console.log(`✓ 0 panel overlaps detected (3-Floor Project with ${newProjAudit.floorsCount} buttons) at ${w}px.`);
+
+      const unclickableNew = newProjAudit.buttonAudits.filter(b => !b.clickable);
+      if (unclickableNew.length > 0) {
+        console.error('UNCLICKABLE BUTTONS (3-Floor Project):', JSON.stringify(unclickableNew, null, 2));
+        throw new Error(`Unclickable buttons in 3-floor project at width ${w}px: ${JSON.stringify(unclickableNew)}`);
+      }
+      console.log(`✓ All floor buttons ("Все", "1", "2", "3") are clickable at ${w}px.`);
     }
 
     // Reset metrics to default

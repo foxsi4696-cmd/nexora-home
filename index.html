@@ -349,11 +349,11 @@
       color: var(--text-inverse);
     }
 
-    /* 3D Creation Toolbar */
+    /* 3D Floor Switcher Bar — placed below gizmo bar with clean separation */
     .viewport-floor-bar {
       position: absolute;
-      top: 10px;
-      right: 12px;
+      top: 56px;
+      right: 18px;
       display: flex;
       align-items: center;
       gap: 3px;
@@ -364,6 +364,20 @@
       z-index: 20;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
       white-space: nowrap;
+    }
+    @media (max-width: 1440px) {
+      .viewport-floor-bar #3d-active-floor-label {
+        display: none;
+      }
+    }
+    @media (max-width: 1280px) {
+      .viewport-floor-bar {
+        padding: 2px 5px;
+      }
+      .viewport-floor-bar .floor-pill-btn {
+        padding: 2px 6px;
+        font-size: 10px;
+      }
     }
     .floor-pill-btn {
       background: transparent;
@@ -386,7 +400,7 @@
 
     .viewport-create-bar {
       position: absolute;
-      top: 52px;
+      top: 94px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -399,6 +413,16 @@
       z-index: 20;
       box-shadow: 0 4px 14px rgba(0,0,0,0.08);
       white-space: nowrap;
+    }
+    @media (max-width: 1440px) {
+      .viewport-create-bar {
+        padding: 2px 4px;
+        gap: 2px;
+      }
+      .viewport-create-bar .create-tool-btn {
+        padding: 3px 6px;
+        font-size: 10.5px;
+      }
     }
     .create-bar-title {
       font-size: 10.5px;
@@ -3748,6 +3772,7 @@
     });
 
     let isCutaway = true;
+    window.isCutaway = true;
 
     // --- ROUNDED BOX GEOMETRY HELPER (WITH UV2 FOR AO MAPS) ---
     function createRoundedBox(w, h, d, r, mat) {
@@ -3825,6 +3850,7 @@
       }
       while(wallsGroup.children.length > 0) wallsGroup.remove(wallsGroup.children[0]);
       while(roofGroup.children.length > 0) roofGroup.remove(roofGroup.children[0]);
+      roofGroup.position.set(0, 0, 0);
       for (let k in floorMeshes) delete floorMeshes[k];
 
       const pState = store.getState();
@@ -10550,6 +10576,7 @@
 
     function setHouseViewMode(mode) {
       isCutaway = (mode === 'cutaway');
+      window.isCutaway = isCutaway;
       document.getElementById('btn-mode-cutaway').classList.toggle('active', isCutaway);
       document.getElementById('btn-mode-facade').classList.toggle('active', !isCutaway);
       buildArchitecture();
