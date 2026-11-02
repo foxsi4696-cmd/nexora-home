@@ -392,6 +392,159 @@
       font-weight: 600;
     }
 
+    
+    /* Material Picker in Inspector */
+    .inspect-material-section {
+      margin-top: 12px;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .mat-cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+    .mat-cat-tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 3px 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .mat-cat-tab-btn:hover {
+      color: var(--text);
+      background: var(--bg-surface);
+    }
+    .mat-cat-tab-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+    .mat-side-switch {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      padding: 4px 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .mat-side-btn {
+      flex: 1;
+      padding: 3px 5px;
+      font-size: 10px;
+      font-weight: 500;
+      border-radius: 3px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .mat-side-btn.active {
+      background: var(--accent);
+      color: var(--text-inverse);
+      font-weight: 600;
+    }
+    .mat-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .mat-swatch-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+    .mat-swatch-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .mat-swatch-card.active {
+      border: 2px solid var(--accent);
+      background: rgba(197, 160, 89, 0.08);
+    }
+    .mat-swatch-img-wrap {
+      width: 100%;
+      height: 48px;
+      position: relative;
+      overflow: hidden;
+      background: #222;
+    }
+    .mat-swatch-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .mat-swatch-info {
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mat-swatch-name {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mat-swatch-price {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mat-badge-approx {
+      font-size: 8px;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+    .mat-selected-summary {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mat-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mat-cost-highlight {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
     #wall-3d-dim-badge {
       position: absolute;
       display: none;
@@ -2209,6 +2362,54 @@
             </tr>
           </table>
 
+          <!-- Material & Texture Preset Picker -->
+          <div class="inspect-material-section" id="inspect-material-section">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:11px; font-weight:600; color:var(--text);">Материал отделки</span>
+              <span class="mat-badge-approx" id="mat-price-badge-notice">ориентировочно</span>
+            </div>
+
+            <!-- Wall Side Switch (Left / Right / Both) for walls -->
+            <div class="mat-side-switch" id="mat-side-switch-wrap" style="display:none; margin-top:6px;">
+              <span style="font-size:9.5px; color:var(--text-muted); margin-right:4px;">Сторона стены:</span>
+              <button class="mat-side-btn active" id="btn-mat-side-both" onclick="setMaterialSide('both')">Обе стороны</button>
+              <button class="mat-side-btn" id="btn-mat-side-left" onclick="setMaterialSide('left')">Внутренняя (левая)</button>
+              <button class="mat-side-btn" id="btn-mat-side-right" onclick="setMaterialSide('right')">Внешняя (правая)</button>
+            </div>
+
+            <!-- Material Category Tabs -->
+            <div class="mat-cat-tabs" id="mat-cat-tabs-container">
+              <button class="mat-cat-tab-btn active" onclick="filterMaterialPresets('wood', this)">Дерево</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('porcelain', this)">Керамогранит</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('tile', this)">Плитка</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('plaster', this)">Штукатурка</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('brick', this)">Кирпич</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('concrete', this)">Бетон</button>
+              <button class="mat-cat-tab-btn" onclick="filterMaterialPresets('paint', this)">Краска</button>
+            </div>
+
+            <!-- Swatches Grid -->
+            <div class="mat-preview-grid" id="mat-preview-grid">
+              <!-- Dynamically populated by renderMaterialPresetsGrid() -->
+            </div>
+
+            <!-- Area & Cost Calculator Display -->
+            <div class="mat-selected-summary" id="mat-selected-summary">
+              <div class="mat-summary-row">
+                <span style="color:var(--text-muted);">Площадь отделки:</span>
+                <span class="val-mono" id="mat-calc-area" style="font-size:10.5px;">0.00 м²</span>
+              </div>
+              <div class="mat-summary-row">
+                <span style="color:var(--text-muted);">Цена материала:</span>
+                <span class="val-mono" id="mat-calc-unit-price" style="font-size:10.5px;">0 ₸ / м² (ориентировочно)</span>
+              </div>
+              <div class="mat-summary-row">
+                <span style="color:var(--text); font-weight:600;">Стоимость объекта:</span>
+                <span class="mat-cost-highlight" id="mat-calc-total-cost">0 ₸</span>
+              </div>
+            </div>
+          </div>
+
           <div style="margin-top:12px;">
             <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">Цветовое исполнение:</div>
             <div class="color-swatches-grid">
@@ -3659,10 +3860,16 @@
             const pos = obj.position || obj['позиция'] || { x: 0, y: h / 2, z: 0 };
             const rot = obj.rotation || obj['поворот'] || { x: 0, y: 0, z: 0 };
             let mat = sharedMats.plaster;
-            if (type.includes('slab') || type.includes('перекрытие')) mat = sharedMats.wallCutCap || sharedMats.plaster;
-            else if (type.includes('column') || type.includes('колонна')) mat = sharedMats.travertine || sharedMats.plaster;
-            else if (type.includes('floor') || type.includes('пол')) mat = sharedMats.oak;
-            else if (obj.material === 'oak' || obj['материал'] === 'oak') mat = sharedMats.oak;
+            if (obj.material && typeof createRealScalePbrMaterial === 'function') {
+              const mDef = getMaterialDef(obj.material);
+              mat = createRealScalePbrMaterial(mDef, Math.max(w, d), h);
+            } else if (type.includes('slab') || type.includes('перекрытие')) {
+              mat = sharedMats.wallCutCap || sharedMats.plaster;
+            } else if (type.includes('column') || type.includes('колонна')) {
+              mat = sharedMats.travertine || sharedMats.plaster;
+            } else if (type.includes('floor') || type.includes('пол')) {
+              mat = sharedMats.oak;
+            }
 
             const mesh = createBox(w, h, d, pos.x, pos.y, pos.z, mat);
             mesh.rotation.y = rot.y || 0;
@@ -4279,7 +4486,15 @@
       const dimsEl = document.getElementById('inspect-dims');
       if (dimsEl) dimsEl.innerHTML = `${lenMm} × ${thickMm} × ${heightMm}&nbsp;мм`;
       const matEl = document.getElementById('inspect-material');
-      if (matEl) matEl.innerText = w.material || 'Минеральная штукатурка';
+      const wMatDef = getMaterialDef(w.material);
+      if (matEl) matEl.innerText = wMatDef ? wMatDef.name : (w.material || 'Минеральная штукатурка');
+
+      const sideSwitch = document.getElementById('mat-side-switch-wrap');
+      if (sideSwitch) sideSwitch.style.display = 'flex';
+
+      if (typeof renderMaterialPresetsGrid === 'function') {
+        renderMaterialPresetsGrid();
+      }
       const coordsEl = document.getElementById('inspect-coords');
       if (coordsEl && w.start && w.end) {
         coordsEl.innerText = `(${w.start.x.toFixed(2)}, ${w.start.z.toFixed(2)}) → (${w.end.x.toFixed(2)}, ${w.end.z.toFixed(2)})`;
@@ -7683,7 +7898,18 @@
       if (dimsEl) dimsEl.innerHTML = `${Math.round(size.x * 1000)} × ${Math.round(size.z * 1000)} × ${Math.round(size.y * 1000)}&nbsp;мм`;
 
       const matEl = document.getElementById('inspect-material');
-      if (matEl) matEl.innerText = obj?.material || 'Минеральная штукатурка';
+      const mDef = getMaterialDef(obj?.material);
+      if (matEl) matEl.innerText = mDef ? mDef.name : (obj?.material || 'Минеральная штукатурка');
+
+      // Wall side switch visibility
+      const isWallObj = !!(ud.isWall || ud.wallId);
+      const sideSwitch = document.getElementById('mat-side-switch-wrap');
+      if (sideSwitch) sideSwitch.style.display = isWallObj ? 'flex' : 'none';
+
+      // Refresh Material Presets Grid in Inspector
+      if (typeof renderMaterialPresetsGrid === 'function') {
+        renderMaterialPresetsGrid();
+      }
 
       const priceEl = document.getElementById('inspect-price');
       if (priceEl) priceEl.innerText = 'Включено в смету АР';
@@ -7700,6 +7926,531 @@
 
       updateInspectorTransformFields(mesh);
     }
+
+    // --- MATERIAL & PBR REAL-SCALE CATALOG & ESTIMATE ENGINE ---
+    const MATERIAL_CATALOG = [
+      // Дерево
+      {
+        id: 'mat_oak_natural',
+        name: 'Дуб Натуральный Select',
+        category: 'wood',
+        catLabel: 'Дерево',
+        pbrKey: 'oak',
+        pricePerM2: 34000,
+        isApprox: true,
+        tileWM: 1.0,
+        tileDM: 1.0,
+        thumb: 'assets/textures/parquet_oak/color.jpg',
+        roughness: 0.42,
+        metalness: 0.03
+      },
+      {
+        id: 'mat_walnut_royal',
+        name: 'Орех Американский Royal',
+        category: 'wood',
+        catLabel: 'Дерево',
+        pbrKey: 'walnut',
+        pricePerM2: 46000,
+        isApprox: true,
+        tileWM: 1.0,
+        tileDM: 1.0,
+        thumb: 'assets/textures/wood_walnut/color.jpg',
+        roughness: 0.40,
+        metalness: 0.03
+      },
+      {
+        id: 'mat_slats_acoustic',
+        name: 'Рейки Деревянные Акустик',
+        category: 'wood',
+        catLabel: 'Дерево',
+        pbrKey: 'slats',
+        pricePerM2: 28000,
+        isApprox: true,
+        tileWM: 1.0,
+        tileDM: 1.0,
+        thumb: 'assets/textures/wood_slats/color.jpg',
+        roughness: 0.45,
+        metalness: 0.03
+      },
+
+      // Керамогранит
+      {
+        id: 'mat_travertine_navona',
+        name: 'Травертин Римский Navona',
+        category: 'porcelain',
+        catLabel: 'Керамогранит',
+        pbrKey: 'travertine',
+        pricePerM2: 38000,
+        isApprox: true,
+        tileWM: 1.2,
+        tileDM: 1.2,
+        thumb: 'assets/textures/travertine/color.jpg',
+        roughness: 0.60,
+        metalness: 0.02
+      },
+      {
+        id: 'mat_marble_calacatta',
+        name: 'Мрамор Calacatta Gold',
+        category: 'porcelain',
+        catLabel: 'Керамогранит',
+        pbrKey: 'marble',
+        pricePerM2: 62000,
+        isApprox: true,
+        tileWM: 1.2,
+        tileDM: 1.2,
+        thumb: 'assets/textures/marble_calacatta/color.jpg',
+        roughness: 0.28,
+        metalness: 0.02
+      },
+
+      // Плитка
+      {
+        id: 'mat_tile_graniti',
+        name: 'Плитка Graniti Grigio',
+        category: 'tile',
+        catLabel: 'Плитка',
+        pbrKey: 'travertine',
+        pricePerM2: 26000,
+        isApprox: true,
+        tileWM: 0.6,
+        tileDM: 0.6,
+        thumb: 'assets/textures/travertine/color.jpg',
+        roughness: 0.50,
+        metalness: 0.02
+      },
+      {
+        id: 'mat_tile_white_matte',
+        name: 'Плитка Белая Матовая 600×600',
+        category: 'tile',
+        catLabel: 'Плитка',
+        pbrKey: 'plaster',
+        pricePerM2: 18500,
+        isApprox: true,
+        tileWM: 0.6,
+        tileDM: 0.6,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.40,
+        metalness: 0.01
+      },
+
+      // Штукатурка
+      {
+        id: 'mat_plaster_mineral',
+        name: 'Минеральная штукатурка Fine',
+        category: 'plaster',
+        catLabel: 'Штукатурка',
+        pbrKey: 'plaster',
+        pricePerM2: 12000,
+        isApprox: true,
+        tileWM: 2.0,
+        tileDM: 2.0,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.90,
+        metalness: 0.0
+      },
+      {
+        id: 'mat_plaster_travertino',
+        name: 'Фактурная Travertino Декор',
+        category: 'plaster',
+        catLabel: 'Штукатурка',
+        pbrKey: 'travertine',
+        pricePerM2: 16500,
+        isApprox: true,
+        tileWM: 1.5,
+        tileDM: 1.5,
+        thumb: 'assets/textures/travertine/color.jpg',
+        roughness: 0.80,
+        metalness: 0.0
+      },
+
+      // Кирпич
+      {
+        id: 'mat_brick_loft_red',
+        name: 'Кирпич Лофт Терракота',
+        category: 'brick',
+        catLabel: 'Кирпич',
+        pbrKey: 'plaster',
+        pricePerM2: 21000,
+        isApprox: true,
+        tileWM: 0.8,
+        tileDM: 0.8,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.85,
+        metalness: 0.0,
+        customColor: 0x9B4D36
+      },
+      {
+        id: 'mat_brick_clinker_dark',
+        name: 'Клинкер Тёмный Графит',
+        category: 'brick',
+        catLabel: 'Кирпич',
+        pbrKey: 'plaster',
+        pricePerM2: 24500,
+        isApprox: true,
+        tileWM: 0.8,
+        tileDM: 0.8,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.75,
+        metalness: 0.05,
+        customColor: 0x363432
+      },
+
+      // Бетон
+      {
+        id: 'mat_concrete_microcement',
+        name: 'Микроцемент Архитектурный',
+        category: 'concrete',
+        catLabel: 'Бетон',
+        pbrKey: 'microcement',
+        pricePerM2: 22000,
+        isApprox: true,
+        tileWM: 1.5,
+        tileDM: 1.5,
+        thumb: 'assets/textures/microcement/color.jpg',
+        roughness: 0.65,
+        metalness: 0.02
+      },
+      {
+        id: 'mat_concrete_loft_grey',
+        name: 'Бетон Опалубочный Grey',
+        category: 'concrete',
+        catLabel: 'Бетон',
+        pbrKey: 'microcement',
+        pricePerM2: 19500,
+        isApprox: true,
+        tileWM: 2.0,
+        tileDM: 2.0,
+        thumb: 'assets/textures/microcement/color.jpg',
+        roughness: 0.70,
+        metalness: 0.03
+      },
+
+      // Краска
+      {
+        id: 'mat_paint_fluegger_ivory',
+        name: 'Краска Матовая Слоновая кость',
+        category: 'paint',
+        catLabel: 'Краска',
+        pbrKey: 'plaster',
+        pricePerM2: 7500,
+        isApprox: true,
+        tileWM: 3.0,
+        tileDM: 3.0,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.95,
+        metalness: 0.0,
+        customColor: 0xEDE5D6
+      },
+      {
+        id: 'mat_paint_fluegger_anthracite',
+        name: 'Краска Графит Глубокий мат',
+        category: 'paint',
+        catLabel: 'Краска',
+        pbrKey: 'plaster',
+        pricePerM2: 8200,
+        isApprox: true,
+        tileWM: 3.0,
+        tileDM: 3.0,
+        thumb: 'assets/textures/plaster/color.jpg',
+        roughness: 0.95,
+        metalness: 0.0,
+        customColor: 0x242422
+      }
+    ];
+    window.MATERIAL_CATALOG = MATERIAL_CATALOG;
+
+    let activeMaterialFilter = 'wood';
+    let currentMaterialSide = 'both'; // 'both', 'left', 'right'
+    window.activeMaterialFilter = activeMaterialFilter;
+    window.currentMaterialSide = currentMaterialSide;
+
+    function getMaterialDef(matId) {
+      if (!matId) return MATERIAL_CATALOG[0];
+      return MATERIAL_CATALOG.find(m => m.id === matId || m.pbrKey === matId) || MATERIAL_CATALOG[0];
+    }
+    window.getMaterialDef = getMaterialDef;
+
+    // Create real-scale PBR material tailored to geometry surface dimensions
+    function createRealScalePbrMaterial(matDef, widthM = 1.0, heightM = 1.0) {
+      const pbrKey = matDef.pbrKey || 'plaster';
+      const baseSet = pbrSets[pbrKey] || pbrSets.plaster;
+      const tileW = matDef.tileWM || baseSet.tileWM || 1.0;
+      const tileH = matDef.tileDM || baseSet.tileDM || 1.0;
+
+      const repX = Math.max(0.1, Number((widthM / tileW).toFixed(2)));
+      const repY = Math.max(0.1, Number((heightM / tileH).toFixed(2)));
+
+      function loadScaledTex(file, isColor = false) {
+        const folder = baseSet.folder || 'plaster';
+        const t = texLoader.load(`assets/textures/${folder}/${file}`);
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repX, repY);
+        if (isColor) t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = maxAniso;
+        return t;
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        name: `mat_${matDef.id}_${repX}x${repY}`,
+        map: loadScaledTex('color.jpg', true),
+        normalMap: loadScaledTex('normal.jpg', false),
+        roughnessMap: loadScaledTex('roughness.jpg', false),
+        aoMap: loadScaledTex('ao.jpg', false),
+        aoMapIntensity: 0.95,
+        roughness: matDef.roughness !== undefined ? matDef.roughness : 0.60,
+        metalness: matDef.metalness !== undefined ? matDef.metalness : 0.02
+      });
+
+      if (matDef.customColor) {
+        mat.color.setHex(matDef.customColor);
+      }
+
+      mat.userData = {
+        matId: matDef.id,
+        pricePerM2: matDef.pricePerM2,
+        isApprox: matDef.isApprox,
+        repX,
+        repY,
+        widthM,
+        heightM
+      };
+      return mat;
+    }
+    window.createRealScalePbrMaterial = createRealScalePbrMaterial;
+
+    function filterMaterialPresets(category, btnEl) {
+      activeMaterialFilter = category;
+      window.activeMaterialFilter = activeMaterialFilter;
+      document.querySelectorAll('.mat-cat-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderMaterialPresetsGrid();
+    }
+    window.filterMaterialPresets = filterMaterialPresets;
+
+    function setMaterialSide(side) {
+      currentMaterialSide = side;
+      window.currentMaterialSide = currentMaterialSide;
+      ['both', 'left', 'right'].forEach(s => {
+        const b = document.getElementById(`btn-mat-side-${s}`);
+        if (b) b.classList.toggle('active', s === side);
+      });
+      renderMaterialPresetsGrid();
+    }
+    window.setMaterialSide = setMaterialSide;
+
+    // Calculate surface finishing area for an object or mesh
+    function calculateObjectFinishingArea(mesh, obj) {
+      let w = 1.0, h = 1.0, d = 0.2;
+      if (mesh) {
+        const box = new THREE.Box3().setFromObject(mesh);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        w = size.x || 1.0;
+        h = size.y || 1.0;
+        d = size.z || 0.2;
+      } else if (obj) {
+        w = obj.width || obj['ширина'] || 1.0;
+        h = obj.height || obj['высота'] || 1.0;
+        d = obj.thickness || obj['толщина'] || obj.length || obj['длина'] || 0.2;
+      }
+
+      const ud = mesh?.userData || {};
+      const type = (ud.objType || (ud.isWall ? 'wall' : (ud.isFloor ? 'floor' : (obj?.type || 'cube')))).toLowerCase();
+
+      if (type.includes('wall') || type.includes('стена')) {
+        // Wall: area of side face = length × height
+        // If single side chosen, 1 × area; if both sides, 2 × area
+        const singleSideArea = Number((w * h).toFixed(2));
+        if (currentMaterialSide === 'both') {
+          return { area: singleSideArea * 2, displayArea: `${singleSideArea} × 2 = ${(singleSideArea * 2).toFixed(2)} м²` };
+        }
+        return { area: singleSideArea, displayArea: `${singleSideArea.toFixed(2)} м² (${currentMaterialSide === 'left' ? 'левая' : 'правая'})` };
+      }
+
+      if (type.includes('floor') || type.includes('пол')) {
+        // Floor: top area = width × depth
+        const a = Number((w * d).toFixed(2));
+        return { area: a, displayArea: `${a.toFixed(2)} м²` };
+      }
+
+      if (type.includes('ceiling') || type.includes('slab') || type.includes('перекрытие')) {
+        const a = Number((w * d).toFixed(2));
+        return { area: a, displayArea: `${a.toFixed(2)} м²` };
+      }
+
+      if (type.includes('column') || type.includes('колонна')) {
+        // 4 vertical faces of column
+        const a = Number((2 * (w + d) * h).toFixed(2));
+        return { area: a, displayArea: `${a.toFixed(2)} м² (периметр)` };
+      }
+
+      // Cube / custom box: all 6 faces or main faces
+      const totalArea = Number((2 * (w * h + w * d + h * d)).toFixed(2));
+      return { area: totalArea, displayArea: `${totalArea.toFixed(2)} м² (все грани)` };
+    }
+    window.calculateObjectFinishingArea = calculateObjectFinishingArea;
+
+    // Render Material Swatches Grid in Inspector
+    function renderMaterialPresetsGrid() {
+      const grid = document.getElementById('mat-preview-grid');
+      if (!grid) return;
+
+      const mesh = attachedGizmoTarget;
+      const ud = mesh?.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId || selectedFurnitureId;
+      const st = store.getState();
+      const obj = (st.objects || []).find(o => o.id === objId);
+
+      // Determine active material on this object
+      let currentMatId = 'mat_plaster_mineral';
+      if (obj) {
+        if (currentMaterialSide === 'left' && obj.materialLeft) currentMatId = obj.materialLeft;
+        else if (currentMaterialSide === 'right' && obj.materialRight) currentMatId = obj.materialRight;
+        else if (obj.material) currentMatId = obj.material;
+      }
+
+      const filtered = MATERIAL_CATALOG.filter(m => m.category === activeMaterialFilter);
+
+      let html = '';
+      filtered.forEach(m => {
+        const isActive = (m.id === currentMatId || m.pbrKey === currentMatId);
+        html += `
+          <div class="mat-swatch-card ${isActive ? 'active' : ''}" onclick="applyMaterialToObject('${m.id}')" title="${m.name} — ${m.pricePerM2.toLocaleString('ru-RU')} ₸/м² (ориентировочно)">
+            <div class="mat-swatch-img-wrap">
+              <img src="${m.thumb}" alt="${m.name}" onerror="this.src='assets/textures/plaster/color.jpg'">
+            </div>
+            <div class="mat-swatch-info">
+              <span class="mat-swatch-name">${m.name}</span>
+              <span class="mat-swatch-price">${m.pricePerM2.toLocaleString('ru-RU')} ₸</span>
+              <span class="mat-badge-approx">за м² (ориент.)</span>
+            </div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+
+      // Update Area & Cost display
+      updateMaterialCostSummary(mesh, obj, currentMatId);
+    }
+    window.renderMaterialPresetsGrid = renderMaterialPresetsGrid;
+
+    function updateMaterialCostSummary(mesh, obj, matId) {
+      const mDef = getMaterialDef(matId);
+      const areaInfo = calculateObjectFinishingArea(mesh, obj);
+      const area = areaInfo.area || 1.0;
+      const unitPrice = mDef.pricePerM2 || 12000;
+      const totalCost = Math.round(area * unitPrice);
+
+      const elArea = document.getElementById('mat-calc-area');
+      const elUnitPrice = document.getElementById('mat-calc-unit-price');
+      const elTotalCost = document.getElementById('mat-calc-total-cost');
+
+      if (elArea) elArea.innerText = areaInfo.displayArea;
+      if (elUnitPrice) elUnitPrice.innerText = `${unitPrice.toLocaleString('ru-RU')} ₸ / м² (ориентировочно)`;
+      if (elTotalCost) elTotalCost.innerText = `${totalCost.toLocaleString('ru-RU')} ₸`;
+
+      // Also update inspector's main price and material fields
+      const priceEl = document.getElementById('inspect-price');
+      if (priceEl && (!selectedFurnitureId || selectedCustomObjectId)) {
+        priceEl.innerText = `${totalCost.toLocaleString('ru-RU')} ₸ (отделка)`;
+      }
+      const matEl = document.getElementById('inspect-material');
+      if (matEl) matEl.innerText = mDef.name;
+    }
+    window.updateMaterialCostSummary = updateMaterialCostSummary;
+
+    // Apply material to the currently selected object / mesh
+    function applyMaterialToObject(matId) {
+      const mesh = attachedGizmoTarget;
+      if (!mesh) return;
+
+      recordUndoState('Смена материала отделки');
+      const matDef = getMaterialDef(matId);
+      const ud = mesh.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const isWall = !!(ud.isWall || ud.wallId);
+
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const w = size.x || 1.0;
+      const h = size.y || 1.0;
+      const d = size.z || 0.2;
+
+      // Real scale PBR material
+      const newPbrMat = createRealScalePbrMaterial(matDef, Math.max(w, d), h);
+
+      if (isWall) {
+        // Multi-material support for wall (Right: face 0, Left: face 1, Top/Bottom: face 2/3, Front/Back: face 4/5)
+        let currentMats = Array.isArray(mesh.material) ? [...mesh.material] : [
+          mesh.material || sharedMats.plaster,
+          mesh.material || sharedMats.plaster,
+          sharedMats.wallCutCap || sharedMats.plaster,
+          sharedMats.wallCutCap || sharedMats.plaster,
+          mesh.material || sharedMats.plaster,
+          mesh.material || sharedMats.plaster
+        ];
+
+        if (currentMaterialSide === 'left') {
+          currentMats[1] = newPbrMat; // inner / left
+        } else if (currentMaterialSide === 'right') {
+          currentMats[0] = newPbrMat; // outer / right
+        } else {
+          // both sides
+          currentMats[0] = newPbrMat;
+          currentMats[1] = newPbrMat;
+          currentMats[4] = newPbrMat;
+          currentMats[5] = newPbrMat;
+        }
+        mesh.material = currentMats;
+      } else {
+        mesh.material = newPbrMat;
+      }
+
+      // Compute area & cost
+      const areaInfo = calculateObjectFinishingArea(mesh, null);
+      const finishCost = Math.round(areaInfo.area * matDef.pricePerM2);
+
+      // Save to state.objects / state.walls
+      if (objId) {
+        const patch = {
+          material: matDef.id,
+          'материал': matDef.id,
+          materialName: matDef.name,
+          materialCategory: matDef.category,
+          pricePerM2: matDef.pricePerM2,
+          isApprox: true,
+          surfaceArea: areaInfo.area,
+          finishCost: finishCost
+        };
+        if (isWall) {
+          if (currentMaterialSide === 'left') patch.materialLeft = matDef.id;
+          else if (currentMaterialSide === 'right') patch.materialRight = matDef.id;
+          else {
+            patch.materialLeft = matDef.id;
+            patch.materialRight = matDef.id;
+          }
+        }
+        store.updateProjectObject(objId, patch);
+
+        // Also update in state.walls if present
+        const st = store.getState();
+        const wallObj = (st.walls || []).find(w => w.id === objId);
+        if (wallObj) {
+          Object.assign(wallObj, patch);
+          store.saveState();
+        }
+
+        // Recalculate unified project estimate
+        store.recalculateEstimate();
+      }
+
+      renderMaterialPresetsGrid();
+      showToast(`Материал «${matDef.name}» применен к объекту`);
+    }
+    window.applyMaterialToObject = applyMaterialToObject;
+
     window.updateInspectorForCustomObject3D = updateInspectorForCustomObject3D;
 
     function onInspectorDimInput(dim, val) {
@@ -8750,6 +9501,11 @@
       document.getElementById('inspect-dims').innerHTML = formattedDims;
 
       document.getElementById('inspect-material').innerText = item.materials || 'Натуральные материалы';
+      const sideSwitch = document.getElementById('mat-side-switch-wrap');
+      if (sideSwitch) sideSwitch.style.display = 'none';
+      if (typeof renderMaterialPresetsGrid === 'function') {
+        renderMaterialPresetsGrid();
+      }
       document.getElementById('inspect-coords').innerText = `X: ${item.posX} м, Z: ${item.posZ} м`;
       document.getElementById('inspect-price').innerText = `${item.price.toLocaleString('ru-RU')} ₸`;
 

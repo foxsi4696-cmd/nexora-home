@@ -1824,10 +1824,45 @@
     recalculateEstimate() {
       const furnSum = state.furnitureItems.reduce((acc, f) => acc + (f.price * (f.qty || 1)), 0);
       state.estimate.summary.furnitureAppliances = furnSum;
-      const constr = state.estimate.summary.constructionMaterials;
-      const finish = state.estimate.summary.interiorFinishing;
-      const eng = state.estimate.summary.engineeringInstall;
-      const light = state.estimate.summary.lightingDecor;
+
+      // Dynamic calculation of materials/finishing from unified objects list
+      let objectsFinishingSum = 0;
+      let objectsConstructionSum = 0;
+
+      if (state.objects && state.objects.length > 0) {
+        state.objects.forEach(obj => {
+          const type = (obj.type || obj['тип'] || '').toLowerCase();
+          const w = obj.width || obj['ширина'] || 1.0;
+          const h = obj.height || obj['высота'] || 1.0;
+          const d = obj.thickness || obj['толщина'] || obj.length || obj['длина'] || 0.2;
+          
+          let area = 0;
+          if (type.includes('wall') || type.includes('стена')) {
+            area = w * h * 2; // both sides
+          } else if (type.includes('floor') || type.includes('пол') || type.includes('slab') || type.includes('перекрытие')) {
+            area = w * d;
+          } else if (type.includes('column') || type.includes('колонна')) {
+            area = 2 * (w + d) * h;
+          } else {
+            area = 2 * (w*h + w*d + h*d);
+          }
+
+          const unitP = obj.pricePerM2 || (obj.material === 'oak' ? 34000 : (obj.material === 'travertine' ? 38000 : 12000));
+          const cost = obj.finishCost || Math.round(area * unitP);
+          objectsFinishingSum += cost;
+        });
+      }
+
+      // If empty custom project, use exact dynamic objects sum
+      const isDefaultVilla = state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
+      
+      const constr = isDefaultVilla ? state.estimate.summary.constructionMaterials : objectsConstructionSum;
+      const finish = isDefaultVilla ? state.estimate.summary.interiorFinishing : objectsFinishingSum;
+      const eng = isDefaultVilla ? state.estimate.summary.engineeringInstall : 0;
+      const light = isDefaultVilla ? state.estimate.summary.lightingDecor : 0;
+      
+      state.estimate.summary.constructionMaterials = constr;
+      state.estimate.summary.interiorFinishing = finish;
       state.estimate.summary.totalFurnitureAndEquipment = furnSum + light + eng;
       state.estimate.summary.grandTotal = constr + finish + furnSum + eng + light;
 
