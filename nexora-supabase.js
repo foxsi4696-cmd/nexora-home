@@ -63,9 +63,15 @@
             } else if (event === 'SIGNED_IN') {
               currentUser = session ? session.user : null;
               updateHeaderWidget();
+              if (currentUser) {
+                syncUserPrices();
+              }
             } else if (event === 'SIGNED_OUT') {
               currentUser = null;
               updateHeaderWidget();
+              if (global.NexoraStore && typeof global.NexoraStore.setUserPriceOverrides === 'function') {
+                global.NexoraStore.setUserPriceOverrides({});
+              }
             }
           });
         }
@@ -92,6 +98,7 @@
       if (currentUser) {
         setSyncState('synced', `Подключено: ${currentUser.email}`);
         await syncAllProjects();
+        await syncUserPrices();
       }
       return currentUser;
     } catch (e) {
@@ -1139,6 +1146,64 @@
     }
   }
 
+  // User Prices Operations
+  async function syncUserPrices() {
+    if (!supabaseClient || !currentUser) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from('user_prices')
+        .select('item_id, price_kzt, source, status, updated_at')
+        .eq('user_id', currentUser.id);
+      if (error) throw error;
+      const overrides = {};
+      (data || []).forEach(row => {
+        overrides[row.item_id] = {
+          priceKzt: Number(row.price_kzt),
+          source: row.source || 'не указан',
+          status: row.status || 'ориентировочно',
+          updatedAt: (row.updated_at || '').split('T')[0]
+        };
+      });
+      if (global.NexoraStore && typeof global.NexoraStore.setUserPriceOverrides === 'function') {
+        global.NexoraStore.setUserPriceOverrides(overrides);
+      }
+    } catch (err) {
+      console.warn('[Supabase] syncUserPrices error:', err);
+    }
+  }
+
+  async function saveUserPrice(itemId, data) {
+    if (!supabaseClient || !currentUser || !itemId) return;
+    try {
+      await supabaseClient.from('user_prices').upsert({
+        user_id: currentUser.id,
+        item_id: itemId,
+        price_kzt: data.priceKzt,
+        source: data.source || 'не указан',
+        status: data.status || 'ориентировочно',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,item_id' });
+    } catch (err) {
+      console.warn('[Supabase] saveUserPrice error:', err);
+    }
+  }
+
+  async function deleteUserPrice(itemId) {
+    if (!supabaseClient || !currentUser || !itemId) return;
+    try {
+      await supabaseClient.from('user_prices')
+        .delete()
+        .eq('user_id', currentUser.id)
+        .eq('item_id', itemId);
+    } catch (err) {
+      console.warn('[Supabase] deleteUserPrice error:', err);
+    }
+  }
+
+  function getCurrentUser() {
+    return currentUser;
+  }
+
   // Auto Bootstrap
   function bootstrap() {
     createUI();
@@ -1185,6 +1250,10 @@
     handleSendReset,
     handleSaveNewPassword,
     saveConfig,
+    saveUserPrice,
+    deleteUserPrice,
+    getCurrentUser,
+    syncUserPrices,
     getState: () => ({ currentUser, syncStatus, syncMessage })
   };
 

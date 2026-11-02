@@ -2053,6 +2053,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span>Смета</span>
         </button>
+
+        <button class="rail-btn" id="rail-btn-prices" onclick="switchNavScreen('prices')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"/><path d="M9 15h3l8.5-8.5a1.5 1.5 0 0 0-3-3L9 12v3"/><line x1="16" x2="19" y1="5" y2="8"/></svg>
+          <span>Прайс</span>
+        </button>
       </nav>
     </aside>
 
@@ -2394,9 +2399,10 @@
               <div class="est-sum-badge">
                 <h2>Сводная смета строительства и комплектации</h2>
                 <p id="est-proj-subtitle">Проект: Одноэтажная резиденция «Nexora One» 108.0&nbsp;м² / Алматы, Казахстан</p>
-                <div style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:11.5px; color:var(--text-muted);">
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:11.5px; color:var(--text-muted); flex-wrap:wrap;">
                   <span>Актуальность цен: <strong id="est-prices-relevance-val" style="color:var(--text); font-family:var(--font-mono);">2026-11-03</strong></span>
                   <span class="mat-badge-approx" id="est-prices-badge">ориентировочно</span>
+                  <span id="est-prices-verified-count" style="font-weight:500; color:var(--text);">Цены проверены: 0 из 61</span>
                   <span style="font-style:italic; opacity:0.85;">· Цены справочные, уточняйте у поставщика</span>
                 </div>
               </div>
@@ -2415,6 +2421,7 @@
               <div style="display:flex; gap:4px; background:var(--bg-subtle); padding:2px; border-radius:var(--radius); border:1px solid var(--border); margin-left:auto;">
                 <button class="est-opt-pill active" id="btn-est-tab-sections" onclick="setEstimateTab('sections')">По разделам</button>
                 <button class="est-opt-pill" id="btn-est-tab-rooms" onclick="setEstimateTab('rooms')">По комнатам</button>
+                <button class="est-opt-pill" id="btn-est-tab-items" onclick="setEstimateTab('items')">Спецификация</button>
               </div>
             </div>
 
@@ -2555,6 +2562,86 @@
                   Открыть 3D-модель
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 8: PRICES MANAGER (Catalog Price Editor & CSV Sync) -->
+      <section class="screen-panel" id="screen-view-prices">
+        <div class="estimate-screen-view">
+          <div class="estimate-wrapper">
+            <div class="est-top-summary">
+              <div class="est-sum-badge">
+                <h2>Прайс-лист материалов и мебели</h2>
+                <p>Редактирование цен, статусов и источников. Пользовательские цены перекрывают prices.json (облако для авторизованных, localStorage для гостя).</p>
+                <div style="display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; font-size:12px;">
+                  <span id="prices-stats-badge" style="font-weight:600; color:var(--text);">Цены проверены: 0 из 61</span>
+                  <span class="mat-badge-approx" id="prices-status-legend">ориентировочно</span>
+                  <span style="font-size:11px; color:var(--text-muted); font-style:italic;">* Цены справочные, уточняйте у поставщика</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <label class="btn-header" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                  <span>Импорт CSV</span>
+                  <input type="file" id="prices-csv-file-input" accept=".csv" style="display:none;" onchange="handlePricesCSVImport(this)">
+                </label>
+                <button class="btn-header" onclick="exportPricesCSVFromScreen()">Экспорт CSV</button>
+                <button class="btn-header" onclick="resetAllUserPrices()" style="color:var(--text-muted);" title="Вернуть исходные цены из prices.json">Сбросить все правки</button>
+              </div>
+            </div>
+
+            <!-- Search & Filters Bar -->
+            <div style="display:flex; gap:8px; margin:14px 0 10px 0; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="prices-search-input" placeholder="Поиск по названию или id..." 
+                     style="flex:1; min-width:200px; padding:7px 12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); font-size:12px; color:var(--text); outline:none;"
+                     oninput="renderPricesScreen()">
+              <select id="prices-filter-category" onchange="renderPricesScreen()" style="padding:7px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); font-size:12px; color:var(--text);">
+                <option value="">Все категории</option>
+                <option value="Мебель">Мебель и оборудование</option>
+                <option value="Отделочные">Отделочные материалы</option>
+                <option value="Двери">Двери и окна</option>
+              </select>
+              <select id="prices-filter-status" onchange="renderPricesScreen()" style="padding:7px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); font-size:12px; color:var(--text);">
+                <option value="">Все статусы</option>
+                <option value="ориентировочно">ориентировочно</option>
+                <option value="проверено">проверено</option>
+              </select>
+              <select id="prices-filter-tier" onchange="renderPricesScreen()" style="padding:7px 10px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); font-size:12px; color:var(--text);">
+                <option value="">Все уровни</option>
+                <option value="эконом">эконом</option>
+                <option value="средний">средний</option>
+                <option value="премиум">премиум</option>
+              </select>
+            </div>
+
+            <!-- Import result notification banner -->
+            <div id="prices-import-alert" style="display:none; padding:8px 12px; margin-bottom:10px; border-radius:var(--radius); font-size:12px; border:1px solid var(--border); background:var(--bg-subtle);"></div>
+
+            <!-- Prices Table -->
+            <div style="overflow-x:auto; max-height:calc(100vh - 280px); border:1px solid var(--border); border-radius:var(--radius);">
+              <table class="clean-table" style="font-size:12px; margin:0; width:100%;">
+                <thead style="position:sticky; top:0; background:var(--bg); z-index:2;">
+                  <tr>
+                    <th style="width:230px;">Позиция / Идентификатор</th>
+                    <th style="width:130px;">Категория</th>
+                    <th style="width:75px;">Уровень</th>
+                    <th style="width:140px; text-align:right;">Цена (₸)</th>
+                    <th style="width:125px;">Статус</th>
+                    <th style="min-width:160px;">Источник / Магазин</th>
+                    <th style="width:120px;">Дата</th>
+                    <th style="width:50px; text-align:center;">Сброс</th>
+                  </tr>
+                </thead>
+                <tbody id="prices-table-body">
+                  <!-- Populated dynamically by renderPricesScreen() -->
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); flex-wrap:wrap; gap:8px;">
+              <span>✏️ Отмечены позиции с пользовательскими изменениями цен</span>
+              <span>Импорт/экспорт CSV в кодировке UTF-8 с BOM, разделитель точка с запятой (;)</span>
             </div>
           </div>
         </div>
@@ -9572,6 +9659,18 @@
     }
     window.setEstimateTab = setEstimateTab;
 
+    function setEstimateTab(tab) {
+      window.currentEstimateTab = tab;
+      const btnSec = document.getElementById('btn-est-tab-sections');
+      const btnRooms = document.getElementById('btn-est-tab-rooms');
+      const btnItems = document.getElementById('btn-est-tab-items');
+      if (btnSec) btnSec.classList.toggle('active', tab === 'sections');
+      if (btnRooms) btnRooms.classList.toggle('active', tab === 'rooms');
+      if (btnItems) btnItems.classList.toggle('active', tab === 'items');
+      renderEstimateScreen();
+    }
+    window.setEstimateTab = setEstimateTab;
+
     function renderEstimateScreen() {
       const optKey = window.currentEstimateOption || 'A';
       const optData = ESTIMATE_OPTIONS[optKey] || ESTIMATE_OPTIONS.A;
@@ -9601,11 +9700,61 @@
       const colTitle = document.getElementById('est-col-title');
       if (colTitle) colTitle.innerText = (tab === 'sections') ? 'Раздел строительной сметы' : 'Помещение / Комплектация';
 
+      // Update prices verified counter
+      const priceStats = (store && store.getPricesStats) ? store.getPricesStats() : { verified: 0, total: 61 };
+      const elVerifiedCount = document.getElementById('est-prices-verified-count');
+      if (elVerifiedCount) {
+        elVerifiedCount.innerText = `Цены проверены: ${priceStats.verified} из ${priceStats.total}`;
+      }
+
       const tbody = document.getElementById('estimate-table-rows');
       if (!tbody) return;
       let html = '';
 
-      if (tab === 'sections') {
+      if (tab === 'items') {
+        const pState = (store && store.getState) ? store.getState() : {};
+        const furn = pState.furnitureItems || [];
+        const rooms = pState.rooms || [];
+        const getRoomName = (rId) => {
+          const r = rooms.find(x => x.id === rId);
+          return r ? r.name : 'Интерьер';
+        };
+
+        furn.forEach(f => {
+          const pInfo = (store && store.getPriceItem) ? (store.getPriceItem(f.id) || (f.meshType ? store.getPriceItem(f.meshType) : null)) : null;
+          const isReqOnly = pInfo && pInfo.requestOnly;
+          const isVerified = (pInfo && pInfo.status === 'проверено') || f.priceStatus === 'проверено';
+          const badgeClass = isVerified ? 'mat-badge-verified' : 'mat-badge-approx';
+          const badgeText = isVerified ? 'проверено' : 'ориентировочно';
+
+          let priceText = '';
+          let sumText = '';
+          if (isReqOnly) {
+            const minStr = (pInfo.priceMin || 0).toLocaleString('ru-RU');
+            const maxStr = (pInfo.priceMax || 0).toLocaleString('ru-RU');
+            priceText = `<span style="font-style:italic; color:var(--text-muted); font-size:11px;">${minStr} – ${maxStr} ₸</span><div style="font-size:10px; color:var(--gold, #c8a876); font-style:italic;">уточняйте у дилера</div>`;
+            sumText = `<span style="font-style:italic; color:var(--text-muted); font-size:11px;">${((pInfo.priceMin||0)*(f.qty||1)).toLocaleString('ru-RU')} – ${((pInfo.priceMax||0)*(f.qty||1)).toLocaleString('ru-RU')} ₸</span>`;
+          } else {
+            priceText = (f.price || 0).toLocaleString('ru-RU') + ' ₸';
+            sumText = ((f.price || 0) * (f.qty || 1)).toLocaleString('ru-RU') + ' ₸';
+          }
+
+          html += `
+            <tr>
+              <td>
+                <div style="font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px;">
+                  <span>${f.name}</span>
+                  <span class="${badgeClass}" style="font-size:10px; font-weight:500;">${badgeText}</span>
+                  ${isReqOnly ? '<span style="font-size:10px; color:var(--gold, #c8a876); font-weight:500;">(по запросу)</span>' : ''}
+                </div>
+                <div style="font-size:11px; color:var(--text-muted);">${f.category} · ${getRoomName(f.roomId)}</div>
+              </td>
+              <td class="num-cell">${sumText}</td>
+              <td class="num-cell" style="font-size:11px; color:var(--text-muted);">${f.qty || 1} шт</td>
+            </tr>
+          `;
+        });
+      } else if (tab === 'sections') {
         optData.sections.forEach(b => {
           html += `
             <tr>
@@ -10385,6 +10534,7 @@
       if (screenId === 'blueprints') renderCADSheet();
       if (screenId === 'materials') renderMaterialsGrid();
       if (screenId === 'estimate') renderEstimateScreen();
+      if (screenId === 'prices') renderPricesScreen();
       if (screenId === 'project') {
         renderProjectsGallery();
         updateProjectPassportTable();
@@ -10856,10 +11006,197 @@
       window.tvTextureReady = true;
     })();
 
+
+    // --- PRICES MANAGER SCREEN LOGIC (Stage 8) ---
+    function renderPricesScreen() {
+      const qInput = document.getElementById('prices-search-input');
+      const catInput = document.getElementById('prices-filter-category');
+      const stInput = document.getElementById('prices-filter-status');
+      const tierInput = document.getElementById('prices-filter-tier');
+
+      const q = (qInput ? qInput.value : '').trim().toLowerCase();
+      const cat = catInput ? catInput.value : '';
+      const st = stInput ? stInput.value : '';
+      const tier = tierInput ? tierInput.value : '';
+
+      const all = (store && store.getAllPricesWithOverrides) ? store.getAllPricesWithOverrides() : [];
+      const stats = (store && store.getPricesStats) ? store.getPricesStats() : { verified: 0, total: 61 };
+
+      const badge = document.getElementById('prices-stats-badge');
+      if (badge) badge.innerText = `Цены проверены: ${stats.verified} из ${stats.total}`;
+
+      const filtered = all.filter(p => {
+        if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
+        if (cat && !p.category.startsWith(cat)) return false;
+        if (st && p.status !== st) return false;
+        if (tier && p.tier !== tier) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('prices-table-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = filtered.map(p => {
+        const tierColor = { 'премиум': 'var(--gold, #c8a876)', 'средний': 'var(--text-muted)', 'эконом': '#27ae60' }[p.tier] || 'var(--text-muted)';
+        const overrideBadge = p.isOverridden ? '<span title="Изменено пользователем" style="color:var(--gold, #c8a876); font-weight:700;">✏️ </span>' : '';
+        const isReqOnly = p.requestOnly;
+
+        let priceCellHtml = '';
+        if (isReqOnly) {
+          const minFormatted = (p.priceMin || 0).toLocaleString('ru-RU');
+          const maxFormatted = (p.priceMax || 0).toLocaleString('ru-RU');
+          priceCellHtml = `
+            <div style="font-size:11px; font-weight:500; color:var(--text);">${minFormatted} – ${maxFormatted} ₸</div>
+            <div style="font-size:10px; color:var(--gold, #c8a876); font-style:italic;">уточняйте у дилера</div>
+            <input type="number" value="${p.priceKzt}" min="0" step="500" title="Базовая расчетная цена"
+                   style="width:105px; margin-top:2px; padding:3px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text); text-align:right;"
+                   onchange="savePriceRowEdit('${p.id}', this.value, null, null, null)">
+          `;
+        } else {
+          priceCellHtml = `
+            <input type="number" value="${p.priceKzt}" min="0" step="500"
+                   style="width:105px; padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text); text-align:right;"
+                   onchange="savePriceRowEdit('${p.id}', this.value, null, null, null)"
+                   onkeydown="if(event.key==='Enter') this.blur()">
+          `;
+        }
+
+        const statusSelectHtml = `
+          <select style="padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
+                  onchange="savePriceRowEdit('${p.id}', null, null, null, this.value)">
+            <option value="ориентировочно" ${p.status === 'ориентировочно' ? 'selected' : ''}>ориентировочно</option>
+            <option value="проверено" ${p.status === 'проверено' ? 'selected' : ''}>проверено</option>
+          </select>
+        `;
+
+        const sourceInputHtml = `
+          <input type="text" value="${(p.source || '').replace(/"/g, '&quot;')}" placeholder="Магазин или URL"
+                 style="width:100%; padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
+                 onchange="savePriceRowEdit('${p.id}', null, this.value, null, null)"
+                 onkeydown="if(event.key==='Enter') this.blur()">
+        `;
+
+        const dateInputHtml = `
+          <input type="date" value="${p.updatedAt || '2026-11-03'}"
+                 style="padding:3px 5px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
+                 onchange="savePriceRowEdit('${p.id}', null, null, this.value, null)">
+        `;
+
+        const actionHtml = p.isOverridden
+          ? `<button onclick="resetPriceRow('${p.id}')" title="Сбросить к исходной цене" style="background:none; border:none; cursor:pointer; color:var(--gold, #c8a876); font-size:13px; font-weight:700;">↺</button>`
+          : `<span style="color:var(--text-muted); font-size:11px;">—</span>`;
+
+        const rowBg = p.isOverridden ? 'background:rgba(200, 168, 118, 0.08);' : '';
+
+        return `
+          <tr style="${rowBg}">
+            <td>
+              <div style="font-weight:600; color:var(--text); font-size:12px;">${overrideBadge}${p.name}</div>
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">${p.id} · ${p.unit}</div>
+            </td>
+            <td><span style="font-size:11px; color:var(--text-muted);">${p.category.split(' / ').pop() || p.category}</span></td>
+            <td><span style="font-size:10.5px; font-weight:600; color:${tierColor};">${p.tier || 'средний'}</span></td>
+            <td class="num-cell">${priceCellHtml}</td>
+            <td>${statusSelectHtml}</td>
+            <td>${sourceInputHtml}</td>
+            <td>${dateInputHtml}</td>
+            <td style="text-align:center;">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+    window.renderPricesScreen = renderPricesScreen;
+
+    function savePriceRowEdit(id, priceVal, sourceVal, dateVal, statusVal) {
+      const data = {};
+      if (priceVal !== null && priceVal !== undefined && priceVal !== '') {
+        const num = Number(priceVal);
+        if (!isNaN(num) && num >= 0) data.priceKzt = num;
+      }
+      if (sourceVal !== null && sourceVal !== undefined) data.source = sourceVal.trim();
+      if (dateVal !== null && dateVal !== undefined && dateVal !== '') data.updatedAt = dateVal;
+      if (statusVal !== null && statusVal !== undefined) data.status = statusVal;
+
+      if (Object.keys(data).length > 0 && store && store.updateUserPrice) {
+        store.updateUserPrice(id, data, true);
+        renderPricesScreen();
+        if (typeof renderEstimateScreen === 'function') renderEstimateScreen();
+        if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+        showToast('Позиция прайса сохранена');
+      }
+    }
+    window.savePriceRowEdit = savePriceRowEdit;
+
+    function resetPriceRow(id) {
+      if (store && store.resetUserPrice) {
+        store.resetUserPrice(id);
+        renderPricesScreen();
+        if (typeof renderEstimateScreen === 'function') renderEstimateScreen();
+        if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+        showToast('Цена возвращена к исходной');
+      }
+    }
+    window.resetPriceRow = resetPriceRow;
+
+    function resetAllUserPrices() {
+      if (!confirm('Сбросить все пользовательские цены и вернуться к общему прайс-листу?')) return;
+      if (store && store.setUserPriceOverrides) {
+        store.setUserPriceOverrides({});
+        renderPricesScreen();
+        if (typeof renderEstimateScreen === 'function') renderEstimateScreen();
+        if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+        showToast('Все пользовательские цены сброшены');
+      }
+    }
+    window.resetAllUserPrices = resetAllUserPrices;
+
+    function exportPricesCSVFromScreen() {
+      if (store && store.exportPricesCSV) {
+        store.exportPricesCSV();
+        showToast('Прайс-лист успешно экспортирован');
+      }
+    }
+    window.exportPricesCSVFromScreen = exportPricesCSVFromScreen;
+
+    function handlePricesCSVImport(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const text = e.target.result;
+          if (store && store.importPricesCSV) {
+            const res = store.importPricesCSV(text);
+            const alertEl = document.getElementById('prices-import-alert');
+            if (alertEl) {
+              alertEl.style.display = 'block';
+              let msg = `<strong>Импорт CSV:</strong> успешно обновлено <strong>${res.updatedCount}</strong> позиций.`;
+              if (res.notFoundIds && res.notFoundIds.length > 0) {
+                msg += ` <span style="color:#e74c3c;">Не найдены id (${res.notFoundIds.length}): ${res.notFoundIds.slice(0, 8).join(', ')}${res.notFoundIds.length > 8 ? '...' : ''}</span>`;
+              }
+              alertEl.innerHTML = msg;
+            }
+            renderPricesScreen();
+            if (typeof renderEstimateScreen === 'function') renderEstimateScreen();
+            if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+            showToast(`Импортировано: ${res.updatedCount} позиций`);
+          }
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Ошибка импорта CSV: ' + err.message);
+        }
+        inputEl.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+    window.handlePricesCSVImport = handlePricesCSVImport;
+
+
     // Handle URL Parameter (?screen=...)
     const params = new URLSearchParams(window.location.search);
     const scr = params.get('screen');
-    if (scr && ['project', '3d', 'blueprints', 'catalog', 'materials', 'estimate'].includes(scr)) {
+    if (scr && ['project', '3d', 'blueprints', 'catalog', 'materials', 'estimate', 'prices'].includes(scr)) {
       switchNavScreen(scr);
     } else {
       switchNavScreen('3d');

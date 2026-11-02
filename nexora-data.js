@@ -1484,8 +1484,20 @@
 
   // --- STATE CONTAINER ---
   const pricesStore = new Map();
+  const canonicalPricesList = [];
+  const userPriceOverrides = new Map();
   let oldestPricesDate = '2026-11-03';
   let pricesLoaded = false;
+
+  function getUserPricesStorageKey() {
+    try {
+      if (global.NexoraSupabase && typeof global.NexoraSupabase.getCurrentUser === 'function') {
+        const u = global.NexoraSupabase.getCurrentUser();
+        if (u && u.id) return 'nexora_user_prices_' + u.id;
+      }
+    } catch (e) {}
+    return 'nexora_user_prices_guest';
+  }
 
   let state = {
     projectMeta: {
@@ -1521,6 +1533,7 @@
     loadPrices(pricesArray) {
       if (!Array.isArray(pricesArray)) return;
       pricesStore.clear();
+      canonicalPricesList.length = 0;
       let oldestDate = null;
       pricesArray.forEach(p => {
         if (!p || !p.id) return;
@@ -1530,12 +1543,17 @@
           category: p.category || '',
           unit: p.unit || 'шт',
           priceKzt: Number(p.priceKzt) || 0,
+          priceMin: (typeof p.priceMin === 'number') ? p.priceMin : p.priceKzt,
+          priceMax: (typeof p.priceMax === 'number') ? p.priceMax : p.priceKzt,
+          tier: p.tier || 'средний',
+          requestOnly: !!p.requestOnly,
           status: p.status || 'ориентировочно',
           source: p.source || 'не указан',
           updatedAt: p.updatedAt || '2026-11-03',
           aliases: Array.isArray(p.aliases) ? p.aliases : []
         };
         pricesStore.set(p.id, priceItem);
+        canonicalPricesList.push(priceItem);
         // Map all aliases to the priceItem for instant O(1) lookup
         if (Array.isArray(p.aliases)) {
           p.aliases.forEach(al => {
@@ -1551,11 +1569,14 @@
       oldestPricesDate = oldestDate || '2026-11-03';
       pricesLoaded = true;
 
+      // Load stored user overrides
+      this.loadUserPriceOverridesFromStorage();
+
       // Synchronize catalog items
       if (state.catalog) {
         state.catalog.forEach(cat => {
-          const p = pricesStore.get(cat.id);
-          if (p) {
+          const p = this.getPriceItem(cat.id);
+          if (p && !p.missing) {
             cat.price = p.priceKzt;
             cat.priceStatus = p.status;
             cat.priceMissing = false;
@@ -1567,8 +1588,8 @@
       // Synchronize furniture items
       if (state.furnitureItems) {
         state.furnitureItems.forEach(f => {
-          const p = pricesStore.get(f.id) || pricesStore.get(f.meshType);
-          if (p) {
+          const p = this.getPriceItem(f.id) || (f.meshType ? this.getPriceItem(f.meshType) : null);
+          if (p && !p.missing) {
             f.price = p.priceKzt;
             f.priceStatus = p.status;
             f.priceMissing = false;
@@ -1581,32 +1602,196 @@
       notify();
     },
 
+    loadUserPriceOverridesFromStorage() {
+      try {
+        if (typeof localStorage === 'undefined') return;
+        const key = getUserPricesStorageKey();
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const [k, v] of Object.entries(parsed)) {
+              userPriceOverrides.set(k, v);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load user price overrides:', e);
+      }
+    },
+
+    saveUserPriceOverridesToStorage() {
+      try {
+        if (typeof localStorage === 'undefined') return;
+        const key = getUserPricesStorageKey();
+        const obj = {};
+        for (const [k, v] of userPriceOverrides.entries()) {
+          obj[k] = v;
+        }
+        localStorage.setItem(key, JSON.stringify(obj));
+      } catch (e) {
+        console.warn('Failed to save user price overrides:', e);
+      }
+    },
+
+    setUserPriceOverrides(overrides) {
+      userPriceOverrides.clear();
+      if (overrides && typeof overrides === 'object') {
+        for (const [k, v] of Object.entries(overrides)) {
+          userPriceOverrides.set(k, v);
+        }
+      }
+      this.saveUserPriceOverridesToStorage();
+      this.recalculateEstimate();
+      notify();
+    },
+
+    updateUserPrice(id, data, saveToRemote = true) {
+      if (!id || !data) return;
+      let base = pricesStore.get(id);
+      if (!base && id.startsWith('mat_')) base = pricesStore.get(id.replace('mat_', ''));
+      if (!base && !id.startsWith('mat_')) base = pricesStore.get('mat_' + id);
+      const canonicalId = base ? base.id : id;
+
+      const current = userPriceOverrides.get(canonicalId) || {};
+      const updated = {
+        priceKzt: (data.priceKzt !== undefined && data.priceKzt !== null && !isNaN(Number(data.priceKzt)))
+          ? Number(data.priceKzt)
+          : (current.priceKzt !== undefined ? current.priceKzt : (base ? base.priceKzt : 0)),
+        source: data.source !== undefined ? String(data.source) : (current.source || (base ? base.source : 'не указан')),
+        status: data.status !== undefined ? String(data.status) : (current.status || (base ? base.status : 'ориентировочно')),
+        updatedAt: data.updatedAt !== undefined ? String(data.updatedAt) : (current.updatedAt || new Date().toISOString().split('T')[0])
+      };
+      userPriceOverrides.set(canonicalId, updated);
+      this.saveUserPriceOverridesToStorage();
+
+      if (saveToRemote && global.NexoraSupabase && typeof global.NexoraSupabase.saveUserPrice === 'function') {
+        global.NexoraSupabase.saveUserPrice(canonicalId, updated);
+      }
+
+      this.recalculateEstimate();
+      notify();
+      return updated;
+    },
+
+    resetUserPrice(id) {
+      if (!id) return;
+      let base = pricesStore.get(id);
+      if (!base && id.startsWith('mat_')) base = pricesStore.get(id.replace('mat_', ''));
+      if (!base && !id.startsWith('mat_')) base = pricesStore.get('mat_' + id);
+      const canonicalId = base ? base.id : id;
+
+      userPriceOverrides.delete(canonicalId);
+      this.saveUserPriceOverridesToStorage();
+
+      if (global.NexoraSupabase && typeof global.NexoraSupabase.deleteUserPrice === 'function') {
+        global.NexoraSupabase.deleteUserPrice(canonicalId);
+      }
+
+      this.recalculateEstimate();
+      notify();
+    },
+
+    getUserPriceOverrides() {
+      const obj = {};
+      for (const [k, v] of userPriceOverrides.entries()) {
+        obj[k] = v;
+      }
+      return obj;
+    },
+
+    getAllPricesWithOverrides() {
+      return canonicalPricesList.map(base => {
+        const override = userPriceOverrides.get(base.id);
+        if (override) {
+          return {
+            ...base,
+            priceKzt: (typeof override.priceKzt === 'number') ? override.priceKzt : base.priceKzt,
+            source: override.source || base.source,
+            status: override.status || base.status,
+            updatedAt: override.updatedAt || base.updatedAt,
+            isOverridden: true
+          };
+        }
+        return {
+          ...base,
+          isOverridden: false
+        };
+      });
+    },
+
+    getPricesStats() {
+      const all = this.getAllPricesWithOverrides();
+      let verified = 0;
+      let approx = 0;
+      let requestOnly = 0;
+      let overridden = 0;
+      all.forEach(p => {
+        if (p.status === 'проверено') verified++;
+        else approx++;
+        if (p.requestOnly) requestOnly++;
+        if (p.isOverridden) overridden++;
+      });
+      return {
+        total: all.length,
+        verified,
+        approx,
+        requestOnly,
+        overridden
+      };
+    },
+
     getPriceItem(id) {
       if (!id) return null;
+      let base = null;
       if (pricesStore.has(id)) {
-        const p = pricesStore.get(id);
+        base = pricesStore.get(id);
+      } else if (id.startsWith('mat_') && pricesStore.has(id.replace('mat_', ''))) {
+        base = pricesStore.get(id.replace('mat_', ''));
+      } else if (!id.startsWith('mat_') && pricesStore.has('mat_' + id)) {
+        base = pricesStore.get('mat_' + id);
+      }
+
+      if (base) {
+        const override = userPriceOverrides.get(base.id) || userPriceOverrides.get(id);
+        if (override) {
+          return {
+            id: base.id,
+            name: base.name,
+            category: base.category,
+            unit: base.unit,
+            priceKzt: (typeof override.priceKzt === 'number') ? override.priceKzt : base.priceKzt,
+            priceMin: base.priceMin,
+            priceMax: base.priceMax,
+            tier: base.tier,
+            requestOnly: base.requestOnly,
+            status: override.status || base.status,
+            source: override.source || base.source,
+            updatedAt: override.updatedAt || base.updatedAt,
+            aliases: base.aliases || [],
+            isOverridden: true,
+            missing: false
+          };
+        }
         return {
-          id: p.id,
-          name: p.name,
-          category: p.category,
-          unit: p.unit,
-          priceKzt: p.priceKzt,
-          status: p.status,
-          source: p.source,
-          updatedAt: p.updatedAt,
-          aliases: p.aliases || [],
+          id: base.id,
+          name: base.name,
+          category: base.category,
+          unit: base.unit,
+          priceKzt: base.priceKzt,
+          priceMin: base.priceMin,
+          priceMax: base.priceMax,
+          tier: base.tier,
+          requestOnly: base.requestOnly,
+          status: base.status,
+          source: base.source,
+          updatedAt: base.updatedAt,
+          aliases: base.aliases || [],
+          isOverridden: false,
           missing: false
         };
       }
-      // Check prefix aliases
-      if (id.startsWith('mat_') && pricesStore.has(id.replace('mat_', ''))) {
-        const p = pricesStore.get(id.replace('mat_', ''));
-        return { ...p, missing: false };
-      }
-      if (!id.startsWith('mat_') && pricesStore.has('mat_' + id)) {
-        const p = pricesStore.get('mat_' + id);
-        return { ...p, missing: false };
-      }
+
       // Fallback: position is NOT in prices.json
       const fallback = (legacyFallbackPrices && legacyFallbackPrices[id] !== undefined)
         ? legacyFallbackPrices[id]
@@ -1615,9 +1800,14 @@
         id: id,
         name: id,
         priceKzt: fallback,
+        priceMin: fallback,
+        priceMax: fallback,
+        tier: 'средний',
+        requestOnly: false,
         status: 'цена не найдена',
         source: 'не указан',
         updatedAt: oldestPricesDate || '2026-11-03',
+        aliases: [],
         missing: true
       };
     },
@@ -1627,7 +1817,125 @@
     },
 
     getAllPrices() {
-      return Array.from(pricesStore.values());
+      return this.getAllPricesWithOverrides();
+    },
+
+    exportPricesCSV() {
+      const items = this.getAllPricesWithOverrides();
+      const csvHeader = ['id', 'name', 'category', 'unit', 'текущая цена', 'tier', 'priceMin', 'priceMax', 'requestOnly', 'источник', 'дата', 'статус', 'aliases'];
+      const csvRows = [csvHeader.join(';')];
+      items.forEach(u => {
+        const clean = val => '"' + String(val !== undefined && val !== null ? val : '').replace(/"/g, '""') + '"';
+        const aliasStr = (u.aliases || []).join(', ');
+        const row = [
+          clean(u.id),
+          clean(u.name),
+          clean(u.category),
+          clean(u.unit),
+          u.priceKzt,
+          clean(u.tier),
+          u.priceMin !== null ? u.priceMin : '',
+          u.priceMax !== null ? u.priceMax : '',
+          u.requestOnly ? 'true' : 'false',
+          clean(u.source),
+          clean(u.updatedAt),
+          clean(u.status),
+          clean(aliasStr)
+        ];
+        csvRows.push(row.join(';'));
+      });
+      const content = '\uFEFF' + csvRows.join('\r\n');
+      if (typeof Blob !== 'undefined' && typeof document !== 'undefined') {
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `NEXORA_PRICES_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+      return content;
+    },
+
+    importPricesCSV(csvText) {
+      if (!csvText || typeof csvText !== 'string') {
+        return { updatedCount: 0, notFoundIds: [] };
+      }
+      const cleanText = csvText.replace(/^\uFEFF/, '').trim();
+      const lines = cleanText.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) {
+        return { updatedCount: 0, notFoundIds: [] };
+      }
+
+      const parseLine = line => {
+        const res = [];
+        let cur = '';
+        let inQuotes = false;
+        const delim = line.includes(';') ? ';' : ',';
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i+1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delim && !inQuotes) {
+            res.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        res.push(cur.trim());
+        return res;
+      };
+
+      const header = parseLine(lines[0]).map(h => h.toLowerCase());
+      const idxId = header.findIndex(h => h === 'id');
+      const idxPrice = header.findIndex(h => h.includes('цена') || h.includes('price'));
+      const idxSource = header.findIndex(h => h.includes('источник') || h.includes('source'));
+      const idxDate = header.findIndex(h => h.includes('дата') || h.includes('date') || h.includes('updated'));
+      const idxStatus = header.findIndex(h => h.includes('статус') || h.includes('status'));
+
+      let updatedCount = 0;
+      const notFoundIds = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseLine(lines[i]);
+        if (!row || row.length === 0) continue;
+        const rawId = (idxId !== -1 ? row[idxId] : row[0]) || '';
+        if (!rawId) continue;
+
+        let base = pricesStore.get(rawId);
+        if (!base && rawId.startsWith('mat_')) base = pricesStore.get(rawId.replace('mat_', ''));
+        if (!base && !rawId.startsWith('mat_')) base = pricesStore.get('mat_' + rawId);
+
+        if (!base) {
+          notFoundIds.push(rawId);
+          continue;
+        }
+
+        const rawPrice = idxPrice !== -1 ? row[idxPrice] : row[4];
+        const numPrice = parseFloat(String(rawPrice || '').replace(/[^\d.]/g, ''));
+        const sourceVal = idxSource !== -1 ? row[idxSource] : (row[9] || 'не указан');
+        const dateVal = idxDate !== -1 ? row[idxDate] : (row[10] || '2026-11-03');
+        const statusVal = idxStatus !== -1 ? row[idxStatus] : (row[11] || 'ориентировочно');
+
+        const updateData = {
+          priceKzt: !isNaN(numPrice) ? numPrice : base.priceKzt,
+          source: sourceVal || base.source,
+          updatedAt: /^\d{4}-\d{2}-\d{2}$/.test(dateVal) ? dateVal : (base.updatedAt || '2026-11-03'),
+          status: (statusVal === 'проверено' || statusVal === 'ориентировочно') ? statusVal : base.status
+        };
+
+        this.updateUserPrice(base.id, updateData, true);
+        updatedCount++;
+      }
+
+      return { updatedCount, notFoundIds };
     },
     getState() {
       return state;
@@ -2214,4 +2522,5 @@
   }
 
   global.NexoraStore = NexoraStore;
-})(window);
+  if (typeof module !== "undefined" && module.exports) module.exports = NexoraStore;
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

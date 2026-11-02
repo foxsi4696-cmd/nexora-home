@@ -196,3 +196,60 @@ CREATE POLICY "Users can delete own underlays"
               AND p.user_id = auth.uid()
         )
     );
+
+-- ------------------------------------------------------------------------------
+-- 7. ТАБЛИЦА ПОЛЬЗОВАТЕЛЬСКИХ ЦЕН (user_prices)
+-- Перекрывает базовый prices.json индивидуальными ценами пользователя
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.user_prices (
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL,
+    price_kzt NUMERIC NOT NULL,
+    source TEXT DEFAULT 'не указан',
+    status TEXT DEFAULT 'ориентировочно',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+    PRIMARY KEY (user_id, item_id)
+);
+
+COMMENT ON TABLE public.user_prices IS 'Индивидуальные пользовательские цены материалов и мебели';
+COMMENT ON COLUMN public.user_prices.user_id IS 'Идентификатор пользователя из auth.users';
+COMMENT ON COLUMN public.user_prices.item_id IS 'Идентификатор позиции из каталога цен (item id)';
+COMMENT ON COLUMN public.user_prices.price_kzt IS 'Пользовательская цена в тенге';
+
+CREATE INDEX IF NOT EXISTS idx_user_prices_user_id ON public.user_prices(user_id);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.user_prices TO authenticated;
+REVOKE ALL ON TABLE public.user_prices FROM anon;
+
+ALTER TABLE public.user_prices ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can view own prices" ON public.user_prices;
+DROP POLICY IF EXISTS "Users can insert own prices" ON public.user_prices;
+DROP POLICY IF EXISTS "Users can update own prices" ON public.user_prices;
+DROP POLICY IF EXISTS "Users can delete own prices" ON public.user_prices;
+
+CREATE POLICY "Users can view own prices"
+    ON public.user_prices
+    FOR SELECT
+    TO authenticated
+    USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own prices"
+    ON public.user_prices
+    FOR INSERT
+    TO authenticated
+    WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own prices"
+    ON public.user_prices
+    FOR UPDATE
+    TO authenticated
+    USING (auth.uid() = user_id)
+    WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own prices"
+    ON public.user_prices
+    FOR DELETE
+    TO authenticated
+    USING (auth.uid() = user_id);
+
