@@ -1,7 +1,10 @@
 /**
  * NEXORA HOME — Supabase Cloud Sync & Authentication Module
+ * Version: 2.0 (Multi-user Data Isolation, Underlay Cloud Sync & Security Hardened)
  * 
  * Features:
+ * - Strict User Data Isolation (projects of different users never mix in IndexedDB or UI)
+ * - Underlays Cloud Sync linked to project ownership
  * - Seamless integration with IndexedDB (offline-first architecture)
  * - Email + Password authentication via Supabase Auth
  * - Row Level Security (RLS) compliant cloud storage
@@ -69,8 +72,7 @@
       updateHeaderWidget();
       if (currentUser) {
         setSyncState('synced', `Подключено: ${currentUser.email}`);
-        // Trigger initial background sync
-        syncAllProjects();
+        await syncAllProjects();
       }
       return currentUser;
     } catch (e) {
@@ -96,8 +98,11 @@
     setSyncState('synced', `Вход выполнен: ${currentUser.email}`);
     showToast(`Добро пожаловать, ${currentUser.email}!`);
     
-    // Sync down cloud projects
+    // Sync cloud projects & refresh UI gallery
     await syncAllProjects();
+    if (typeof global.renderProjectsGallery === 'function') {
+      global.renderProjectsGallery();
+    }
     return data;
   }
 
@@ -125,10 +130,29 @@
     } catch (e) {
       console.warn('[Supabase] Sign out error:', e);
     }
+
+    // 1. Clear active user
     currentUser = null;
     updateHeaderWidget();
-    setSyncState('idle', 'Выход выполнен (локальный режим)');
+    setSyncState('idle', 'Выход выполнен (гостевой режим)');
     showToast('Вы вышли из облачного аккаунта');
+
+    // 2. Prevent data bleeding: reset active project in editor to local default villa
+    try {
+      const currentProj = global.store ? global.store.getState() : null;
+      if (currentProj && currentProj.id !== 'proj_villa_108') {
+        if (typeof global.openProject === 'function') {
+          global.openProject('proj_villa_108');
+        }
+      }
+    } catch (err) {
+      console.warn('Reset to default project on sign out:', err);
+    }
+
+    // 3. Refresh projects gallery to show only local guest projects
+    if (typeof global.renderProjectsGallery === 'function') {
+      global.renderProjectsGallery();
+    }
   }
 
   // Sync State Helper
@@ -142,6 +166,11 @@
   async function syncProjectToCloud(proj) {
     if (!supabaseClient || !currentUser) return false;
     if (!proj || !proj.id) return false;
+
+    // Do not upload guest/template projects unless modified by user
+    if (proj.id === 'proj_villa_108' && !proj.userId) {
+      return false;
+    }
 
     try {
       setSyncState('syncing', `Синхронизация «${proj.projectMeta?.name || proj.id}»...`);
@@ -184,6 +213,56 @@
     }
   }
 
+  // Underlays Cloud Sync
+  async function syncUnderlayToCloud(projectId, data) {
+    if (!supabaseClient || !currentUser || !projectId) return false;
+    try {
+      const { error } = await supabaseClient
+        .from('project_underlays')
+        .upsert({
+          project_id: projectId,
+          data: data,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'project_id' });
+      if (error) throw error;
+      return true;
+    } catch (e) {
+      console.warn('[Supabase] syncUnderlayToCloud error:', e);
+      return false;
+    }
+  }
+
+  async function fetchUnderlayFromCloud(projectId) {
+    if (!supabaseClient || !currentUser || !projectId) return null;
+    try {
+      const { data, error } = await supabaseClient
+        .from('project_underlays')
+        .select('data')
+        .eq('project_id', projectId)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? data.data : null;
+    } catch (e) {
+      console.warn('[Supabase] fetchUnderlayFromCloud error:', e);
+      return null;
+    }
+  }
+
+  async function deleteUnderlayFromCloud(projectId) {
+    if (!supabaseClient || !currentUser || !projectId) return false;
+    try {
+      const { error } = await supabaseClient
+        .from('project_underlays')
+        .delete()
+        .eq('project_id', projectId);
+      if (error) throw error;
+      return true;
+    } catch (e) {
+      console.warn('[Supabase] deleteUnderlayFromCloud error:', e);
+      return false;
+    }
+  }
+
   async function syncAllProjects() {
     if (!supabaseClient || !currentUser) return;
     if (!global.NexoraProjectsDB) return;
@@ -191,7 +270,7 @@
     try {
       setSyncState('syncing', 'Синхронизация проектов...');
 
-      // 1. Fetch cloud projects
+      // 1. Fetch user projects from cloud (RLS ensures only current user's projects are returned)
       const { data: cloudProjects, error } = await supabaseClient
         .from('projects')
         .select('*')
@@ -200,13 +279,16 @@
       if (error) throw error;
 
       // 2. Fetch local projects from IndexedDB
-      const localProjects = await global.NexoraProjectsDB._origListProjects();
-      const localMap = new Map(localProjects.map(p => [p.id, p]));
+      const allLocalProjects = await global.NexoraProjectsDB._origListProjects();
+      const localUserProjects = allLocalProjects.filter(p => p.userId === currentUser.id);
+      const localMap = new Map(localUserProjects.map(p => [p.id, p]));
 
       // 3. Reconcile Cloud -> Local
       if (Array.isArray(cloudProjects)) {
         for (const cp of cloudProjects) {
           const cloudData = cp.data;
+          // Stamp user ownership
+          cloudData.userId = currentUser.id;
           const localData = localMap.get(cp.id);
 
           if (!localData) {
@@ -227,10 +309,10 @@
         }
       }
 
-      // 4. Reconcile Local -> Cloud (local projects not yet in cloud)
+      // 4. Reconcile Local -> Cloud (local projects created by this user not yet in cloud)
       const cloudIds = new Set((cloudProjects || []).map(p => p.id));
-      for (const lp of localProjects) {
-        if (!cloudIds.has(lp.id)) {
+      for (const lp of localUserProjects) {
+        if (!cloudIds.has(lp.id) && lp.id !== 'proj_villa_108') {
           await syncProjectToCloud(lp);
         }
       }
@@ -256,16 +338,43 @@
     db._origListProjects = db.listProjects;
     db._origGetProject = db.getProject;
     db._origDeleteProject = db.deleteProject;
+    db._origSaveUnderlay = db.saveUnderlay;
+    db._origGetUnderlay = db.getUnderlay;
+    db._origDeleteUnderlay = db.deleteUnderlay;
 
-    // Overridden saveProject
+    // Overridden saveProject: tags project with current user ID to ensure strict isolation
     db.saveProject = async function(proj) {
+      if (!proj) return false;
+      
+      // Stamp user ownership
+      if (currentUser) {
+        proj.userId = currentUser.id;
+      } else if (!proj.userId) {
+        proj.userId = 'local_guest';
+      }
+
       // 1. Local IndexedDB first (guaranteed offline durability)
       const res = await db._origSaveProject(proj);
+
       // 2. Async cloud sync
       if (currentUser && supabaseClient) {
         syncProjectToCloud(proj).catch(e => console.warn('Cloud sync error in saveProject:', e));
       }
       return res;
+    };
+
+    // Overridden listProjects: strictly isolates projects per user
+    db.listProjects = async function() {
+      const all = await db._origListProjects();
+      if (!Array.isArray(all)) return [];
+
+      if (currentUser) {
+        // Authenticated: show current user's projects + default template villa
+        return all.filter(p => p.id === 'proj_villa_108' || p.userId === currentUser.id);
+      } else {
+        // Guest mode: show only guest/local projects, never leak authenticated users' projects
+        return all.filter(p => p.id === 'proj_villa_108' || !p.userId || p.userId === 'local_guest');
+      }
     };
 
     // Overridden deleteProject
@@ -277,8 +386,37 @@
       return res;
     };
 
+    // Overridden underlay operations
+    db.saveUnderlay = async function(projectId, data) {
+      const res = await db._origSaveUnderlay(projectId, data);
+      if (currentUser && supabaseClient) {
+        syncUnderlayToCloud(projectId, data).catch(e => console.warn('Cloud underlay sync error:', e));
+      }
+      return res;
+    };
+
+    db.getUnderlay = async function(projectId) {
+      let local = await db._origGetUnderlay(projectId);
+      if (!local && currentUser && supabaseClient) {
+        const cloudData = await fetchUnderlayFromCloud(projectId);
+        if (cloudData) {
+          await db._origSaveUnderlay(projectId, cloudData);
+          local = await db._origGetUnderlay(projectId);
+        }
+      }
+      return local;
+    };
+
+    db.deleteUnderlay = async function(projectId) {
+      const res = await db._origDeleteUnderlay(projectId);
+      if (currentUser && supabaseClient) {
+        deleteUnderlayFromCloud(projectId).catch(e => console.warn('Cloud underlay delete error:', e));
+      }
+      return res;
+    };
+
     db.__supabasePatched = true;
-    console.log('[Supabase] NexoraProjectsDB successfully patched with cloud sync layer.');
+    console.log('[Supabase] NexoraProjectsDB successfully patched with isolated cloud sync layer.');
   }
 
   // --- OVERRIDE saveProjectSnapshot ---
@@ -429,7 +567,7 @@
 
           <div class="supa-modal-footer">
             <span id="supa-footer-status">Готов</span>
-            <span style="color:var(--text-muted);">RLS Enabled</span>
+            <span style="color:var(--text-muted);">RLS Enabled • Strict Isolation</span>
           </div>
         </div>
       `;

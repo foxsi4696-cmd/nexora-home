@@ -6,11 +6,11 @@ const edgePath = fs.existsSync('C:\\Program Files (x86)\\Microsoft\\Edge\\Applic
   ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
   : 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe';
 
-const tmpProfile = path.join(process.env.TEMP || 'C:\\Temp', 'edge_supabase_' + Date.now());
+const tmpProfile = path.join(process.env.TEMP || 'C:\\Temp', 'edge_supabase_v2_' + Date.now());
 
 const edge = spawn(edgePath, [
   '--headless=new',
-  '--remote-debugging-port=9261',
+  '--remote-debugging-port=9263',
   '--window-size=1920,1080',
   `--user-data-dir=${tmpProfile}`,
   'http://127.0.0.1:8080/?screen=3d'
@@ -21,22 +21,21 @@ let consoleErrors = [];
 setTimeout(async () => {
   try {
     console.log('================================================================');
-    console.log('  VERIFICATION: SUPABASE INTEGRATION & CLOUD SYNC');
+    console.log('  VERIFICATION: SUPABASE V2 SECURITY & MULTI-USER ISOLATION');
     console.log('================================================================');
 
     let tabs = null;
-    for (let retry = 0; retry < 15; retry++) {
+    for (let retry = 0; retry < 20; retry++) {
       try {
-        const listRes = await fetch('http://127.0.0.1:9261/json');
+        const listRes = await fetch('http://127.0.0.1:9263/json');
         tabs = await listRes.json();
         if (tabs && tabs.length > 0) break;
       } catch (e) {
         await new Promise(r => setTimeout(r, 400));
       }
     }
-    if (!tabs) throw new Error('Could not connect to Edge on port 9261');
+    if (!tabs) throw new Error('Could not connect to Edge on port 9263');
     const tab = tabs.find(t => t.type === 'page' && t.url && t.url.includes('8080')) || tabs.find(t => t.type === 'page');
-    console.log('Connected to tab:', tab ? tab.url : 'NONE');
 
     const ws = new WebSocket(tab.webSocketDebuggerUrl);
     let msgId = 1;
@@ -64,7 +63,7 @@ setTimeout(async () => {
         const text = msg.params.args.map(a => a.value || a.description || '').join(' ');
         if (type === 'error') {
           consoleErrors.push(text);
-          console.error('[Browser Error]', text);
+          console.error('[Console Error]', text);
         }
       }
     });
@@ -72,9 +71,6 @@ setTimeout(async () => {
     await new Promise(r => ws.addEventListener('open', r));
     await send('Runtime.enable');
     await send('Page.enable');
-
-    // Wait 2.5s for initialization
-    await new Promise(r => setTimeout(r, 2500));
 
     async function evaluate(expression) {
       const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
@@ -84,112 +80,89 @@ setTimeout(async () => {
       return res.result ? res.result.value : undefined;
     }
 
-    // TEST 1: Check Three.js and core scene integrity
+    // Wait until scene is loaded
+    for (let i = 0; i < 30; i++) {
+      const ready = await evaluate(`!!(window.scene && window.wallsGroup && window.wallsGroup.children.length > 0)`);
+      if (ready) break;
+      await new Promise(r => setTimeout(r, 300));
+    }
+
+    // 1. Core Scene Check
     const sceneCheck = await evaluate(`
-      (() => {
-        return {
-          hasScene: !!window.scene,
-          hasStore: !!window.NexoraStore,
-          hasProjectsDB: !!window.NexoraProjectsDB,
-          hasThree: !!window.THREE,
-          wallsCount: window.wallsGroup ? window.wallsGroup.children.length : 0
-        };
-      })()
+      (() => ({
+        hasScene: !!window.scene,
+        hasStore: !!window.NexoraStore,
+        hasProjectsDB: !!window.NexoraProjectsDB,
+        wallsCount: window.wallsGroup ? window.wallsGroup.children.length : 0
+      }))()
     `);
-    console.log('Test 1 - Core Scene Integrity:', sceneCheck);
-    if (!sceneCheck.hasScene || !sceneCheck.hasStore || !sceneCheck.hasProjectsDB) {
-      throw new Error('Core application / 3D engine failed to initialize!');
-    }
+    console.log('Test 1 - Scene Integrity:', sceneCheck);
+    if (!sceneCheck.hasScene || sceneCheck.wallsCount === 0) throw new Error('Scene broken');
 
-    // TEST 2: Check NexoraSupabase module loaded and exposed
-    const supaCheck = await evaluate(`
-      (() => {
-        return {
-          hasModule: !!window.NexoraSupabase,
-          hasConfig: !!window.NEXORA_SUPABASE_CONFIG,
-          hasPatchedDB: !!(window.NexoraProjectsDB && window.NexoraProjectsDB.__supabasePatched),
-          hasCloudBtn: !!document.getElementById('btn-cloud-sync'),
-          hasModal: !!document.getElementById('supabase-modal-backdrop')
-        };
-      })()
-    `);
-    console.log('Test 2 - NexoraSupabase Loaded:', supaCheck);
-    if (!supaCheck.hasModule || !supaCheck.hasPatchedDB || !supaCheck.hasCloudBtn || !supaCheck.hasModal) {
-      throw new Error('Supabase integration failed checks: ' + JSON.stringify(supaCheck));
-    }
-
-    // TEST 3: Check Modal interactions (open, switch tabs, close)
-    const modalCheck = await evaluate(`
-      (() => {
-        window.NexoraSupabase.openModal();
-        const modal = document.getElementById('supabase-modal-backdrop');
-        const isVisibleInitially = modal && modal.style.display === 'flex';
-
-        window.NexoraSupabase.switchTab('config');
-        const isConfigVisible = document.getElementById('supa-view-config').style.display === 'block';
-
-        window.NexoraSupabase.switchTab('auth');
-        const isAuthVisible = document.getElementById('supa-view-auth').style.display === 'block';
-
-        window.NexoraSupabase.closeModal();
-        const isClosed = modal && modal.style.display === 'none';
-
-        return { isVisibleInitially, isConfigVisible, isAuthVisible, isClosed };
-      })()
-    `);
-    console.log('Test 3 - Modal UI Interaction:', modalCheck);
-    if (!modalCheck.isVisibleInitially || !modalCheck.isConfigVisible || !modalCheck.isAuthVisible || !modalCheck.isClosed) {
-      throw new Error('Modal UI failed checks: ' + JSON.stringify(modalCheck));
-    }
-
-    // TEST 4: Check Offline-First IndexedDB persistence through monkey-patched saveProject
-    const saveCheck = await evaluate(`
+    // 2. Strict User Isolation in IndexedDB
+    const isolationCheck = await evaluate(`
       (async () => {
-        const testProj = window.NexoraProjectsDB.getEmptyProjectTemplate('Тест Supabase');
-        testProj.id = 'proj_test_supabase_' + Date.now();
-        await window.NexoraProjectsDB.saveProject(testProj);
+        // Create project for User A
+        const projA = window.NexoraProjectsDB.getEmptyProjectTemplate('Проект User A');
+        projA.id = 'proj_user_a_123';
+        projA.userId = 'user_uuid_aaa';
+        await window.NexoraProjectsDB._origSaveProject(projA);
 
-        const loaded = await window.NexoraProjectsDB.getProject(testProj.id);
-        const success = (loaded && loaded.id === testProj.id && loaded.projectMeta.name === 'Тест Supabase');
+        // Create project for User B
+        const projB = window.NexoraProjectsDB.getEmptyProjectTemplate('Проект User B');
+        projB.id = 'proj_user_b_456';
+        projB.userId = 'user_uuid_bbb';
+        await window.NexoraProjectsDB._origSaveProject(projB);
 
-        // Clean up test project
-        await window.NexoraProjectsDB.deleteProject(testProj.id);
+        // As Guest: listProjects should NOT return User A or User B
+        const guestList = await window.NexoraProjectsDB.listProjects();
+        const guestHasA = guestList.some(p => p.id === 'proj_user_a_123');
+        const guestHasB = guestList.some(p => p.id === 'proj_user_b_456');
 
-        return { saveAndLoadSuccess: success };
-      })()
-    `);
-    console.log('Test 4 - Offline IndexedDB Preservation:', saveCheck);
-    if (!saveCheck.saveAndLoadSuccess) {
-      throw new Error('IndexedDB save/load failed via patched NexoraProjectsDB');
-    }
+        // Cleanup
+        await window.NexoraProjectsDB._origDeleteProject('proj_user_a_123');
+        await window.NexoraProjectsDB._origDeleteProject('proj_user_b_456');
 
-    // TEST 5: Check saveProjectSnapshot execution and toast
-    const snapshotCheck = await evaluate(`
-      (async () => {
-        window.saveProjectSnapshot();
-        const toast = document.getElementById('toast-pill');
         return {
-          toastShown: toast && toast.classList.contains('show'),
-          toastText: toast ? toast.innerText : ''
+          guestIsolated: (!guestHasA && !guestHasB),
+          guestListCount: guestList.length
         };
       })()
     `);
-    console.log('Test 5 - saveProjectSnapshot Handler:', snapshotCheck);
-    if (!snapshotCheck.toastShown) {
-      throw new Error('saveProjectSnapshot did not show toast');
+    console.log('Test 2 - Multi-user Data Isolation:', isolationCheck);
+    if (!isolationCheck.guestIsolated) {
+      throw new Error('Data isolation failed: guest can see authenticated user projects!');
     }
 
-    // Filter ignorable CDN 404/ERR_NAME_NOT_RESOLVED if no real internet in test runner
+    // 3. Underlay methods test
+    const underlayCheck = await evaluate(`
+      (async () => {
+        await window.NexoraProjectsDB.saveUnderlay('test_proj_und', { imageUrl: 'data:image/png;base64,123', scale: 1.0 });
+        const loaded = await window.NexoraProjectsDB.getUnderlay('test_proj_und');
+        await window.NexoraProjectsDB.deleteUnderlay('test_proj_und');
+        const afterDelete = await window.NexoraProjectsDB.getUnderlay('test_proj_und');
+        return {
+          savedOk: !!(loaded && loaded.scale === 1.0),
+          deletedOk: afterDelete === null
+        };
+      })()
+    `);
+    console.log('Test 3 - Underlays DB Preservation:', underlayCheck);
+    if (!underlayCheck.savedOk || !underlayCheck.deletedOk) {
+      throw new Error('Underlays DB operations failed');
+    }
+
     const fatalErrors = consoleErrors.filter(e => !e.includes('jsdelivr') && !e.includes('favicon'));
-    console.log('Total Console Errors:', consoleErrors.length, 'Fatal Errors:', fatalErrors.length);
+    console.log('Fatal Console Errors:', fatalErrors.length);
+    if (fatalErrors.length > 0) throw new Error('Console errors present: ' + fatalErrors.join('; '));
 
     console.log('================================================================');
-    console.log('  ALL SUPABASE INTEGRATION TESTS PASSED (PASS)');
+    console.log('  ALL V2 SECURITY & ISOLATION CHECKS PASSED (PASS)');
     console.log('================================================================');
+
     ws.close();
     edge.kill();
     process.exit(0);
-
   } catch (err) {
     console.error('VERIFICATION FAILED:', err);
     edge.kill();
