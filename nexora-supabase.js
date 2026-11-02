@@ -1,0 +1,781 @@
+/**
+ * NEXORA HOME — Supabase Cloud Sync & Authentication Module
+ * 
+ * Features:
+ * - Seamless integration with IndexedDB (offline-first architecture)
+ * - Email + Password authentication via Supabase Auth
+ * - Row Level Security (RLS) compliant cloud storage
+ * - Automatic background syncing with conflict resolution
+ * - Non-intrusive UI widgets matching Quiet Luxury design tokens
+ */
+
+(function(global) {
+  'use strict';
+
+  // State
+  let supabaseClient = null;
+  let currentUser = null;
+  let syncStatus = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error' | 'offline'
+  let syncMessage = 'Готов к синхронизации';
+
+  // Config getters
+  function getConfig() {
+    const cfg = global.NEXORA_SUPABASE_CONFIG || {};
+    const url = cfg.url || localStorage.getItem('nexora_supabase_url') || '';
+    const anonKey = cfg.anonKey || localStorage.getItem('nexora_supabase_key') || '';
+    return { url: url.trim(), anonKey: anonKey.trim() };
+  }
+
+  function hasValidConfig() {
+    const { url, anonKey } = getConfig();
+    return url.length > 0 && anonKey.length > 0;
+  }
+
+  // Initialize client
+  function initClient() {
+    const { url, anonKey } = getConfig();
+    if (!url || !anonKey) {
+      console.log('[Supabase] Missing URL or Anon Key. Running in offline/local mode.');
+      return null;
+    }
+    if (global.supabase && typeof global.supabase.createClient === 'function') {
+      try {
+        supabaseClient = global.supabase.createClient(url, anonKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        });
+        return supabaseClient;
+      } catch (err) {
+        console.error('[Supabase] Init error:', err);
+        return null;
+      }
+    } else {
+      console.warn('[Supabase] Supabase JS SDK not loaded yet.');
+      return null;
+    }
+  }
+
+  // Auth Operations
+  async function checkSession() {
+    if (!supabaseClient) initClient();
+    if (!supabaseClient) return null;
+    try {
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      currentUser = session ? session.user : null;
+      updateHeaderWidget();
+      if (currentUser) {
+        setSyncState('synced', `Подключено: ${currentUser.email}`);
+        // Trigger initial background sync
+        syncAllProjects();
+      }
+      return currentUser;
+    } catch (e) {
+      console.warn('[Supabase] Session check error:', e);
+      currentUser = null;
+      updateHeaderWidget();
+      return null;
+    }
+  }
+
+  async function signIn(email, password) {
+    if (!supabaseClient) initClient();
+    if (!supabaseClient) throw new Error('Supabase не настроен. Проверьте URL и ключ проекта.');
+    
+    setSyncState('syncing', 'Вход в аккаунт...');
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      setSyncState('error', error.message);
+      throw error;
+    }
+    currentUser = data.user;
+    updateHeaderWidget();
+    setSyncState('synced', `Вход выполнен: ${currentUser.email}`);
+    showToast(`Добро пожаловать, ${currentUser.email}!`);
+    
+    // Sync down cloud projects
+    await syncAllProjects();
+    return data;
+  }
+
+  async function signUp(email, password) {
+    if (!supabaseClient) initClient();
+    if (!supabaseClient) throw new Error('Supabase не настроен. Проверьте URL и ключ проекта.');
+    
+    setSyncState('syncing', 'Регистрация аккаунта...');
+    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+    if (error) {
+      setSyncState('error', error.message);
+      throw error;
+    }
+    currentUser = data.user;
+    updateHeaderWidget();
+    setSyncState('synced', 'Регистрация успешна');
+    showToast('Регистрация прошла успешно! Проверьте почту для подтверждения, если требуется.');
+    return data;
+  }
+
+  async function signOut() {
+    if (!supabaseClient) return;
+    try {
+      await supabaseClient.auth.signOut();
+    } catch (e) {
+      console.warn('[Supabase] Sign out error:', e);
+    }
+    currentUser = null;
+    updateHeaderWidget();
+    setSyncState('idle', 'Выход выполнен (локальный режим)');
+    showToast('Вы вышли из облачного аккаунта');
+  }
+
+  // Sync State Helper
+  function setSyncState(status, message) {
+    syncStatus = status;
+    syncMessage = message || '';
+    updateSyncIndicator();
+  }
+
+  // Cloud Project Operations
+  async function syncProjectToCloud(proj) {
+    if (!supabaseClient || !currentUser) return false;
+    if (!proj || !proj.id) return false;
+
+    try {
+      setSyncState('syncing', `Синхронизация «${proj.projectMeta?.name || proj.id}»...`);
+
+      const payload = {
+        id: proj.id,
+        user_id: currentUser.id,
+        name: proj.projectMeta?.name || 'Без названия',
+        data: proj,
+        updated_at: proj.updatedAt || new Date().toISOString()
+      };
+
+      const { error } = await supabaseClient
+        .from('projects')
+        .upsert(payload, { onConflict: 'id' });
+
+      if (error) throw error;
+
+      setSyncState('synced', 'Синхронизировано с облаком');
+      return true;
+    } catch (err) {
+      console.error('[Supabase] syncProjectToCloud error:', err);
+      setSyncState('error', 'Ошибка сохранения в облако');
+      return false;
+    }
+  }
+
+  async function deleteProjectFromCloud(id) {
+    if (!supabaseClient || !currentUser) return false;
+    try {
+      const { error } = await supabaseClient
+        .from('projects')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+      return true;
+    } catch (err) {
+      console.error('[Supabase] deleteProjectFromCloud error:', err);
+      return false;
+    }
+  }
+
+  async function syncAllProjects() {
+    if (!supabaseClient || !currentUser) return;
+    if (!global.NexoraProjectsDB) return;
+
+    try {
+      setSyncState('syncing', 'Синхронизация проектов...');
+
+      // 1. Fetch cloud projects
+      const { data: cloudProjects, error } = await supabaseClient
+        .from('projects')
+        .select('*')
+        .order('updated_at', { ascending: false });
+
+      if (error) throw error;
+
+      // 2. Fetch local projects from IndexedDB
+      const localProjects = await global.NexoraProjectsDB._origListProjects();
+      const localMap = new Map(localProjects.map(p => [p.id, p]));
+
+      // 3. Reconcile Cloud -> Local
+      if (Array.isArray(cloudProjects)) {
+        for (const cp of cloudProjects) {
+          const cloudData = cp.data;
+          const localData = localMap.get(cp.id);
+
+          if (!localData) {
+            // New from cloud -> save to local IndexedDB
+            await global.NexoraProjectsDB._origSaveProject(cloudData);
+          } else {
+            // Compare timestamps
+            const cloudTime = new Date(cp.updated_at || cloudData.updatedAt || 0).getTime();
+            const localTime = new Date(localData.updatedAt || 0).getTime();
+
+            if (cloudTime > localTime) {
+              await global.NexoraProjectsDB._origSaveProject(cloudData);
+            } else if (localTime > cloudTime) {
+              // Local is newer -> update cloud
+              await syncProjectToCloud(localData);
+            }
+          }
+        }
+      }
+
+      // 4. Reconcile Local -> Cloud (local projects not yet in cloud)
+      const cloudIds = new Set((cloudProjects || []).map(p => p.id));
+      for (const lp of localProjects) {
+        if (!cloudIds.has(lp.id)) {
+          await syncProjectToCloud(lp);
+        }
+      }
+
+      setSyncState('synced', 'Все проекты синхронизированы');
+      
+      // Refresh UI gallery if open
+      if (typeof global.renderProjectsGallery === 'function') {
+        global.renderProjectsGallery();
+      }
+    } catch (err) {
+      console.error('[Supabase] syncAllProjects error:', err);
+      setSyncState('error', 'Ошибка синхронизации: ' + (err.message || err));
+    }
+  }
+
+  // --- MONKEY PATCH NexoraProjectsDB ---
+  function patchProjectsDB() {
+    const db = global.NexoraProjectsDB;
+    if (!db || db.__supabasePatched) return;
+
+    db._origSaveProject = db.saveProject;
+    db._origListProjects = db.listProjects;
+    db._origGetProject = db.getProject;
+    db._origDeleteProject = db.deleteProject;
+
+    // Overridden saveProject
+    db.saveProject = async function(proj) {
+      // 1. Local IndexedDB first (guaranteed offline durability)
+      const res = await db._origSaveProject(proj);
+      // 2. Async cloud sync
+      if (currentUser && supabaseClient) {
+        syncProjectToCloud(proj).catch(e => console.warn('Cloud sync error in saveProject:', e));
+      }
+      return res;
+    };
+
+    // Overridden deleteProject
+    db.deleteProject = async function(id) {
+      const res = await db._origDeleteProject(id);
+      if (currentUser && supabaseClient) {
+        deleteProjectFromCloud(id).catch(e => console.warn('Cloud delete error:', e));
+      }
+      return res;
+    };
+
+    db.__supabasePatched = true;
+    console.log('[Supabase] NexoraProjectsDB successfully patched with cloud sync layer.');
+  }
+
+  // --- OVERRIDE saveProjectSnapshot ---
+  function patchSaveProjectSnapshot() {
+    const origSnapshot = global.saveProjectSnapshot;
+    global.saveProjectSnapshot = async function() {
+      if (typeof origSnapshot === 'function') {
+        origSnapshot(); // updates store.saveState() (localStorage)
+      } else if (global.store) {
+        global.store.saveState();
+      }
+
+      // Also persist to IndexedDB & Supabase
+      if (global.NexoraProjectsDB && global.store) {
+        const state = global.store.getState();
+        await global.NexoraProjectsDB.saveProject(state);
+      }
+
+      if (currentUser) {
+        showToast('Проект сохранен локально и в облаке Supabase');
+      } else {
+        showToast('Проект сохранен в локальное хранилище');
+      }
+    };
+  }
+
+  // --- UI COMPONENTS & MODAL ---
+  function createUI() {
+    // 1. Inject Cloud Button in header-actions
+    const headerActions = document.querySelector('.header-actions');
+    if (headerActions && !document.getElementById('btn-cloud-sync')) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-header';
+      btn.id = 'btn-cloud-sync';
+      btn.onclick = openCloudModal;
+      btn.title = 'Облако и синхронизация проектов (Supabase)';
+      btn.innerHTML = `
+        <svg id="cloud-status-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+        <span id="cloud-btn-label">Облако</span>
+        <span id="cloud-status-dot" class="cloud-dot-idle"></span>
+      `;
+      // Insert before "Сохранить проект" (or at beginning)
+      const saveBtn = headerActions.querySelector('.btn-header.primary');
+      if (saveBtn) {
+        headerActions.insertBefore(btn, saveBtn);
+      } else {
+        headerActions.appendChild(btn);
+      }
+    }
+
+    // 2. Inject Modal Dialog
+    if (!document.getElementById('supabase-modal-backdrop')) {
+      const modal = document.createElement('div');
+      modal.id = 'supabase-modal-backdrop';
+      modal.className = 'supa-modal-backdrop';
+      modal.style.display = 'none';
+      modal.innerHTML = `
+        <div class="supa-modal-card">
+          <div class="supa-modal-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold, #c8a876)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+              </svg>
+              <h2 style="font-size:16px; font-weight:500; letter-spacing:0.04em; color:var(--text-main, #f0f0f2);">NEXORA CLOUD • SUPABASE</h2>
+            </div>
+            <button class="supa-modal-close" onclick="window.NexoraSupabase.closeModal()">&times;</button>
+          </div>
+
+          <div class="supa-tabs">
+            <button id="supa-tab-auth" class="supa-tab-btn active" onclick="window.NexoraSupabase.switchTab('auth')">Вход / Регистрация</button>
+            <button id="supa-tab-config" class="supa-tab-btn" onclick="window.NexoraSupabase.switchTab('config')">Подключение</button>
+          </div>
+
+          <!-- TAB 1: AUTH -->
+          <div id="supa-view-auth" class="supa-tab-content">
+            <!-- If signed in -->
+            <div id="supa-signed-in-box" style="display:none;">
+              <div class="supa-user-profile">
+                <div class="supa-user-avatar" id="supa-avatar-text">U</div>
+                <div>
+                  <div style="font-size:13px; font-weight:500; color:var(--text-main);" id="supa-profile-email">user@example.com</div>
+                  <div style="font-size:11px; color:var(--text-muted);" id="supa-profile-status">Синхронизировано</div>
+                </div>
+              </div>
+              <div style="margin:16px 0; display:flex; gap:8px;">
+                <button class="btn-header primary" style="flex:1;" onclick="window.NexoraSupabase.syncNow()">
+                  🔄 Синхронизировать сейчас
+                </button>
+                <button class="btn-header" style="flex:1;" onclick="window.NexoraSupabase.signOutUser()">
+                  Выйти
+                </button>
+              </div>
+            </div>
+
+            <!-- If signed out -->
+            <div id="supa-signed-out-box">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+                Войдите с Email и паролем, чтобы сохранять ваши 3D-проекты в облако Supabase и иметь к ним доступ с любого устройства.
+              </div>
+              
+              <div class="supa-input-group">
+                <label>Email</label>
+                <input type="email" id="supa-input-email" placeholder="name@domain.com" autocomplete="email">
+              </div>
+
+              <div class="supa-input-group">
+                <label>Пароль</label>
+                <input type="password" id="supa-input-password" placeholder="••••••••" autocomplete="current-password">
+              </div>
+
+              <div id="supa-auth-error" class="supa-error-msg" style="display:none;"></div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <button class="btn-header primary" style="flex:1; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.handleSignIn()">
+                  Войти
+                </button>
+                <button class="btn-header" style="flex:1; justify-content:center; padding:9px 16px;" onclick="window.NexoraSupabase.handleSignUp()">
+                  Создать аккаунт
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CONFIG -->
+          <div id="supa-view-config" class="supa-tab-content" style="display:none;">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5;">
+              Параметры вашего Supabase-проекта (URL и публичный anon key). Настройки сохраняются локально в браузере.
+            </div>
+
+            <div class="supa-input-group">
+              <label>SUPABASE_URL</label>
+              <input type="text" id="supa-cfg-url" placeholder="https://xxxxxxxxxxxx.supabase.co">
+            </div>
+
+            <div class="supa-input-group">
+              <label>SUPABASE_PUBLISHABLE_KEY (anon key)</label>
+              <input type="password" id="supa-cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+              <button class="btn-header primary" onclick="window.NexoraSupabase.saveConfig()">
+                Сохранить настройки
+              </button>
+            </div>
+          </div>
+
+          <div class="supa-modal-footer">
+            <span id="supa-footer-status">Готов</span>
+            <span style="color:var(--text-muted);">RLS Enabled</span>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    injectStyles();
+    updateHeaderWidget();
+  }
+
+  function injectStyles() {
+    if (document.getElementById('nexora-supabase-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'nexora-supabase-styles';
+    style.textContent = `
+      .cloud-dot-idle { display:inline-block; width:6px; height:6px; border-radius:50%; background:#888; margin-left:4px; }
+      .cloud-dot-synced { display:inline-block; width:6px; height:6px; border-radius:50%; background:#4ade80; box-shadow:0 0 6px rgba(74,222,128,0.5); margin-left:4px; }
+      .cloud-dot-syncing { display:inline-block; width:6px; height:6px; border-radius:50%; background:#38bdf8; animation:supaPulse 1s infinite alternate; margin-left:4px; }
+      .cloud-dot-error { display:inline-block; width:6px; height:6px; border-radius:50%; background:#f87171; margin-left:4px; }
+      
+      @keyframes supaPulse {
+        from { opacity: 0.3; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1.2); }
+      }
+
+      .supa-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .supa-modal-card {
+        background: var(--bg-card, #1c1c1f);
+        border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));
+        box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+        border-radius: 10px;
+        width: 440px;
+        max-width: 90vw;
+        overflow: hidden;
+        font-family: inherit;
+        color: var(--text-main, #f0f0f2);
+      }
+      .supa-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      }
+      .supa-modal-close {
+        background: none;
+        border: none;
+        color: var(--text-muted, #8e8e93);
+        font-size: 20px;
+        cursor: pointer;
+        padding: 4px;
+        line-height: 1;
+      }
+      .supa-modal-close:hover { color: #fff; }
+      .supa-tabs {
+        display: flex;
+        background: rgba(0,0,0,0.25);
+        border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      }
+      .supa-tab-btn {
+        flex: 1;
+        padding: 10px 16px;
+        background: none;
+        border: none;
+        color: var(--text-muted, #8e8e93);
+        font-size: 12px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s ease;
+      }
+      .supa-tab-btn.active {
+        color: var(--gold, #c8a876);
+        border-bottom-color: var(--gold, #c8a876);
+      }
+      .supa-tab-content {
+        padding: 20px;
+      }
+      .supa-input-group {
+        margin-bottom: 14px;
+      }
+      .supa-input-group label {
+        display: block;
+        font-size: 11px;
+        color: var(--text-muted, #8e8e93);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+      }
+      .supa-input-group input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 12px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border-subtle, rgba(255,255,255,0.12));
+        border-radius: 6px;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+        transition: border 0.2s;
+      }
+      .supa-input-group input:focus {
+        border-color: var(--gold, #c8a876);
+      }
+      .supa-error-msg {
+        color: #f87171;
+        background: rgba(248,113,113,0.1);
+        border: 1px solid rgba(248,113,113,0.2);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+      .supa-user-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(255,255,255,0.04);
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+      }
+      .supa-user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--gold, #c8a876);
+        color: #000;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+      }
+      .supa-modal-footer {
+        padding: 10px 20px;
+        background: rgba(0,0,0,0.3);
+        border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function updateHeaderWidget() {
+    const btnLabel = document.getElementById('cloud-btn-label');
+    const dot = document.getElementById('cloud-status-dot');
+    const profileEmail = document.getElementById('supa-profile-email');
+    const avatar = document.getElementById('supa-avatar-text');
+    const signedInBox = document.getElementById('supa-signed-in-box');
+    const signedOutBox = document.getElementById('supa-signed-out-box');
+
+    if (currentUser) {
+      if (btnLabel) btnLabel.innerText = currentUser.email.split('@')[0];
+      if (dot) {
+        dot.className = syncStatus === 'syncing' ? 'cloud-dot-syncing' : (syncStatus === 'error' ? 'cloud-dot-error' : 'cloud-dot-synced');
+      }
+      if (profileEmail) profileEmail.innerText = currentUser.email;
+      if (avatar) avatar.innerText = (currentUser.email[0] || 'U').toUpperCase();
+      if (signedInBox) signedInBox.style.display = 'block';
+      if (signedOutBox) signedOutBox.style.display = 'none';
+    } else {
+      if (btnLabel) btnLabel.innerText = 'Облако';
+      if (dot) dot.className = 'cloud-dot-idle';
+      if (signedInBox) signedInBox.style.display = 'none';
+      if (signedOutBox) signedOutBox.style.display = 'block';
+    }
+  }
+
+  function updateSyncIndicator() {
+    updateHeaderWidget();
+    const statusText = document.getElementById('supa-profile-status');
+    const footerStatus = document.getElementById('supa-footer-status');
+    if (statusText) statusText.innerText = syncMessage;
+    if (footerStatus) footerStatus.innerText = syncMessage;
+  }
+
+  function openCloudModal() {
+    const modal = document.getElementById('supabase-modal-backdrop');
+    if (!modal) return;
+    
+    // Fill current config inputs
+    const cfg = getConfig();
+    const urlInput = document.getElementById('supa-cfg-url');
+    const keyInput = document.getElementById('supa-cfg-key');
+    if (urlInput) urlInput.value = cfg.url;
+    if (keyInput) keyInput.value = cfg.anonKey;
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('supabase-modal-backdrop');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function switchTab(tabName) {
+    const tabAuth = document.getElementById('supa-tab-auth');
+    const tabConfig = document.getElementById('supa-tab-config');
+    const viewAuth = document.getElementById('supa-view-auth');
+    const viewConfig = document.getElementById('supa-view-config');
+
+    if (tabName === 'auth') {
+      tabAuth.classList.add('active');
+      tabConfig.classList.remove('active');
+      viewAuth.style.display = 'block';
+      viewConfig.style.display = 'none';
+    } else {
+      tabAuth.classList.remove('active');
+      tabConfig.classList.add('active');
+      viewAuth.style.display = 'none';
+      viewConfig.style.display = 'block';
+    }
+  }
+
+  async function handleSignIn() {
+    const email = document.getElementById('supa-input-email').value.trim();
+    const pass = document.getElementById('supa-input-password').value;
+    const errBox = document.getElementById('supa-auth-error');
+    errBox.style.display = 'none';
+
+    if (!email || !pass) {
+      errBox.innerText = 'Введите email и пароль';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    try {
+      await signIn(email, pass);
+      closeModal();
+    } catch (e) {
+      errBox.innerText = e.message || 'Ошибка входа';
+      errBox.style.display = 'block';
+    }
+  }
+
+  async function handleSignUp() {
+    const email = document.getElementById('supa-input-email').value.trim();
+    const pass = document.getElementById('supa-input-password').value;
+    const errBox = document.getElementById('supa-auth-error');
+    errBox.style.display = 'none';
+
+    if (!email || !pass) {
+      errBox.innerText = 'Введите email и пароль';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    if (pass.length < 6) {
+      errBox.innerText = 'Пароль должен содержать не менее 6 символов';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    try {
+      await signUp(email, pass);
+      closeModal();
+    } catch (e) {
+      errBox.innerText = e.message || 'Ошибка регистрации';
+      errBox.style.display = 'block';
+    }
+  }
+
+  function saveConfig() {
+    const url = document.getElementById('supa-cfg-url').value.trim();
+    const key = document.getElementById('supa-cfg-key').value.trim();
+    localStorage.setItem('nexora_supabase_url', url);
+    localStorage.setItem('nexora_supabase_key', key);
+    
+    if (global.NEXORA_SUPABASE_CONFIG) {
+      global.NEXORA_SUPABASE_CONFIG.url = url;
+      global.NEXORA_SUPABASE_CONFIG.anonKey = key;
+    }
+
+    initClient();
+    checkSession();
+    showToast('Параметры Supabase сохранены');
+    switchTab('auth');
+  }
+
+  function showToast(msg) {
+    if (typeof global.showToast === 'function') {
+      global.showToast(msg);
+    } else {
+      const t = document.getElementById('toast-pill');
+      if (t) {
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+      } else {
+        console.log('[Toast]', msg);
+      }
+    }
+  }
+
+  // Auto Bootstrap
+  function bootstrap() {
+    createUI();
+    patchProjectsDB();
+    patchSaveProjectSnapshot();
+    initClient();
+    checkSession();
+
+    // Listen to network status
+    window.addEventListener('online', () => {
+      setSyncState('synced', 'Сеть восстановлена');
+      if (currentUser) syncAllProjects();
+    });
+    window.addEventListener('offline', () => {
+      setSyncState('offline', 'Офлайн режим (IndexedDB)');
+    });
+  }
+
+  // Run bootstrap on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  } else {
+    setTimeout(bootstrap, 100);
+  }
+
+  // Public API
+  global.NexoraSupabase = {
+    initClient,
+    signIn,
+    signUp,
+    signOutUser: signOut,
+    syncNow: syncAllProjects,
+    openModal: openCloudModal,
+    closeModal,
+    switchTab,
+    handleSignIn,
+    handleSignUp,
+    saveConfig,
+    getState: () => ({ currentUser, syncStatus, syncMessage })
+  };
+
+})(window);
