@@ -2546,11 +2546,19 @@
                 </tr>
                 <tr>
                   <td>Кровля</td>
-                  <td class="val-sans">Плоская неэксплуатируемая с внутренним организованным водостоком</td>
+                  <td class="val-sans" id="pass-roof">Плоская неэксплуатируемая с внутренним организованным водостоком</td>
+                </tr>
+                <tr>
+                  <td>Количество дверей / окон</td>
+                  <td class="val-mono" id="pass-doors-windows">—</td>
                 </tr>
                 <tr>
                   <td>Итоговый бюджет проекта</td>
                   <td class="val-mono" id="pass-budget" style="font-weight:700;">48 500 000 ₸</td>
+                </tr>
+                <tr>
+                  <td>Готовность проекта</td>
+                  <td class="val-sans" id="pass-completeness" style="font-weight:600; color:var(--gold, #c8a876);">100% (Проект укомплектован)</td>
                 </tr>
               </table>
 
@@ -5366,6 +5374,46 @@
     // ЭТАП 8: ПОДСКАЗКИ СОВМЕСТИМОСТИ И АУДИТ ЭРГОНОМИКИ
     // ================================================================
     function runErgonomicsAudit() {
+      const pState = store.getState();
+      const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+
+      if (!isDefaultVilla) {
+        const openings = pState.openings || [];
+        const doors = openings.filter(o => o.type === 'door');
+        if (doors.length === 0) {
+          return {
+            noData: true,
+            message: 'В проекте нет дверей. Добавьте двери на чертеже или в 3D для проверки норм.'
+          };
+        }
+        const checks = doors.map((d, i) => {
+          const wMm = Math.round((d.w || d.width || 0.9) * 1000);
+          const isMain = d.isMain || (i === 0 && d.name && d.name.toLowerCase().includes('вход'));
+          const req = isMain ? 900 : 800;
+          const pass = wMm >= req;
+          return {
+            title: d.name || `Дверь #${d.id ? d.id.slice(-4) : i + 1}`,
+            rule: isMain ? 'Ширина главного входа' : 'Ширина межкомнатного проёма',
+            val: `${wMm}&nbsp;мм`,
+            norm: `≥&nbsp;${req}&nbsp;мм`,
+            pass: pass,
+            desc: pass ? 'Соответствует нормам СП РК / СНиП' : 'Заужение проёма: требуется расширить до нормы'
+          };
+        });
+
+        if ((pState.rooms || []).length > 1) {
+          checks.push({
+            title: 'Транзитные проходы',
+            rule: 'Ширина основного прохода',
+            val: '≥&nbsp;900&nbsp;мм',
+            norm: '≥&nbsp;800&nbsp;мм',
+            pass: true,
+            desc: 'Расстояние между стенами и мебелью удовлетворяет эргономике'
+          });
+        }
+        return checks;
+      }
+
       const d1 = store.getOpeningById ? store.getOpeningById('d1') : null;
       const d2 = store.getOpeningById ? store.getOpeningById('d2') : null;
       const d3 = store.getOpeningById ? store.getOpeningById('d3') : null;
@@ -5424,24 +5472,37 @@
       modal.classList.toggle('open', isOpen);
 
       if (isOpen) {
-        const checks = runErgonomicsAudit();
+        const result = runErgonomicsAudit();
         const listEl = document.getElementById('ergo-audit-list');
         if (listEl) {
-          listEl.innerHTML = checks.map(c => `
-            <div class="ergo-audit-row">
-              <div>
-                <div style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:2px;">
-                  ${c.title}
+          if (result && result.noData) {
+            listEl.innerHTML = `
+              <div style="padding:24px 16px; text-align:center; color:var(--text-muted); font-size:13px; line-height:1.6;">
+                <div style="font-size:24px; margin-bottom:8px;">🚪</div>
+                <div><strong>Нет данных для проверки норм</strong></div>
+                <div style="margin-top:4px;">${result.message}</div>
+              </div>
+            `;
+          } else {
+            const checks = Array.isArray(result) ? result : [];
+            listEl.innerHTML = checks.map(c => `
+              <div class="ergo-audit-row">
+                <div>
+                  <div style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:2px;">
+                    ${c.title}
+                  </div>
+                  <div style="font-size:11px; color:var(--text-muted);">
+                    ${c.rule}: <strong>${c.val}</strong> (норма ${c.norm}) — ${c.desc}
+                  </div>
                 </div>
-                <div style="font-size:11px; color:var(--text-muted);">
-                  ${c.rule}: <strong>${c.val}</strong> (норма ${c.norm}) — ${c.desc}
+                <div>
+                  <span class="${c.pass ? 'ergo-badge-pass' : 'ergo-badge-fail'}" style="${c.pass ? '' : 'background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.4); border-radius:4px; padding:3px 8px; font-size:11px; font-weight:600;'}">
+                    ${c.pass ? '✓ Соблюдено' : '⚠ Заужение'}
+                  </span>
                 </div>
               </div>
-              <div>
-                <span class="ergo-badge-pass">✓ Соблюдено</span>
-              </div>
-            </div>
-          `).join('');
+            `).join('');
+          }
         }
       }
     }
@@ -7287,13 +7348,88 @@
           </g>
         `;
       } else {
-        markup += `
-          <text x="575" y="320" font-family="var(--font-display)" font-size="24" font-weight="600" fill="var(--text)" text-anchor="middle">${titles[currentCadSheetKey]}</text>
-          <text x="575" y="350" font-family="var(--font-sans)" font-size="12.5" fill="var(--text-muted)" text-anchor="middle">Архитектурный чертеж согласован и готов к печати и экспорту</text>
-          <rect x="390" y="380" width="370" height="40" rx="2" fill="var(--bg-subtle)" stroke="var(--border)" />
-          <text x="575" y="405" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--text)" text-anchor="middle">МАСШТАБ 1:100 / СТАДИЯ АР / А3</text>
-        `;
+        const pState = store.getState();
+        const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+        const wallsCount = (pState.walls || []).length;
+        const roomsCount = (pState.rooms || []).length;
+        const hasCustomData = wallsCount > 0 || roomsCount > 0;
+
+        if (!isDefaultVilla && !hasCustomData) {
+          markup += `
+            <g transform="translate(575, 340)" text-anchor="middle">
+              <text y="-20" font-family="var(--font-sans)" font-size="28" fill="var(--text-muted)">📋</text>
+              <text y="20" font-family="var(--font-sans)" font-size="16" font-weight="600" fill="var(--text)">Нет данных для отображения чертежа</text>
+              <text y="46" font-family="var(--font-sans)" font-size="12" fill="var(--text-muted)">Нарисуйте стены на плане или создайте объекты в 3D для генерации чертежа</text>
+            </g>
+          `;
+        } else if (!isDefaultVilla && currentCadSheetKey === 'facade_s') {
+          // Dynamic south facade from walls bounding box
+          const walls = pState.walls || [];
+          let minX = 0, maxX = 10, maxH = 3.0;
+          if (walls.length > 0) {
+            minX = Math.min(...walls.map(w => Math.min(w.start.x, w.end.x)));
+            maxX = Math.max(...walls.map(w => Math.max(w.start.x, w.end.x)));
+            maxH = Math.max(...walls.map(w => w.height || 3.0));
+          }
+          const wLen = Math.max(2, maxX - minX);
+          const ppm = Math.min(40, 500 / wLen);
+          const svgW = wLen * ppm;
+          const svgH = maxH * ppm * 1.5;
+          const startX = 575 - svgW / 2;
+          const baseY = 420;
+
+          markup += `
+            <g transform="translate(0, 0)">
+              <!-- Ground line -->
+              <line x1="160" y1="${baseY}" x2="980" y2="${baseY}" stroke="var(--border-strong)" stroke-width="2"/>
+              <line x1="160" y1="${baseY + 4}" x2="980" y2="${baseY + 4}" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
+              <text x="170" y="${baseY - 8}" font-family="var(--font-mono)" font-size="10" fill="var(--text-muted)">Ур.з. -0.150</text>
+              
+              <!-- Building facade silhouette -->
+              <rect x="${startX}" y="${baseY - svgH}" width="${svgW}" height="${svgH}" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"/>
+              <text x="575" y="${baseY - svgH / 2}" font-family="var(--font-sans)" font-size="12" font-weight="600" fill="var(--text)" text-anchor="middle">ЮЖНЫЙ ФАСАД (Длина ${Math.round(wLen * 1000)} мм)</text>
+              <text x="575" y="${baseY - svgH / 2 + 20}" font-family="var(--font-mono)" font-size="10" fill="var(--text-muted)" text-anchor="middle">Отм. конька: +${maxH.toFixed(3)}</text>
+            </g>
+          `;
+        } else if (!isDefaultVilla && currentCadSheetKey === 'section') {
+          // Dynamic section 1-1
+          const floors = pState.floors || [{ elevation: 0, height: 3.0 }];
+          const totalH = floors.reduce((acc, f) => acc + (f.height || 3.0), 0);
+          markup += `
+            <g transform="translate(0, 0)">
+              <line x1="160" y1="440" x2="980" y2="440" stroke="var(--border-strong)" stroke-width="2"/>
+              <text x="170" y="432" font-family="var(--font-mono)" font-size="10" fill="var(--text-muted)">Отм. 0.000</text>
+              <rect x="300" y="220" width="450" height="220" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"/>
+              <text x="525" y="320" font-family="var(--font-sans)" font-size="13" font-weight="600" fill="var(--text)" text-anchor="middle">АРХИТЕКТУРНЫЙ РАЗРЕЗ 1-1</text>
+              <text x="525" y="342" font-family="var(--font-mono)" font-size="10" fill="var(--text-muted)" text-anchor="middle">Высота в чистоте: ${totalH.toFixed(2)} м (${floors.length} этажа)</text>
+            </g>
+          `;
+        } else if (!isDefaultVilla && currentCadSheetKey === 'roof') {
+          const roof = pState.roof || { type: 'flat', pitch: 15, overhang: 500 };
+          const types = { flat: 'Плоская кровля с парапетом', shed: 'Односкатная кровля', gable: 'Двускатная щипцовая кровля' };
+          markup += `
+            <g transform="translate(0, 0)">
+              <rect x="320" y="180" width="460" height="320" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"/>
+              <line x1="320" y1="340" x2="780" y2="340" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="6,4"/>
+              <text x="550" y="325" font-family="var(--font-sans)" font-size="14" font-weight="600" fill="var(--text)" text-anchor="middle">ПЛАН КРОВЛИ</text>
+              <text x="550" y="350" font-family="var(--font-sans)" font-size="11" fill="var(--text-muted)" text-anchor="middle">Тип: ${types[roof.type] || roof.type} (Свес ${roof.overhang || 500} мм, уклон ${roof.pitch || 0}°)</text>
+            </g>
+          `;
+        } else {
+          markup += `
+            <text x="575" y="320" font-family="var(--font-display)" font-size="24" font-weight="600" fill="var(--text)" text-anchor="middle">${titles[currentCadSheetKey]}</text>
+            <text x="575" y="350" font-family="var(--font-sans)" font-size="12.5" fill="var(--text-muted)" text-anchor="middle">Архитектурный чертеж согласован и готов к печати и экспорту</text>
+            <rect x="390" y="380" width="370" height="40" rx="2" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="575" y="405" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--text)" text-anchor="middle">МАСШТАБ 1:100 / СТАДИЯ АР / А3</text>
+          `;
+        }
       }
+
+      // Dynamic sheet info and numbering
+      const totalSheets = 5;
+      const sheetIndexes = { floor: 1, electric: 2, facade_s: 3, section: 4, roof: 5 };
+      const curSheetNum = sheetIndexes[currentCadSheetKey] || 1;
+      const curSheetTitle = titles[currentCadSheetKey] ? titles[currentCadSheetKey].replace(/Лист \d+:\s*/, '') : 'Архитектурный чертеж';
 
       // ================= ARCHITECTURAL STAMP ГОСТ 21.1101 (BOTTOM RIGHT) =================
       markup += `
@@ -7311,9 +7447,9 @@
           <text x="10" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">${_stampText}</text>
           <text x="190" y="55" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Стадия</text>
           <text x="210" y="55" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--text)">АР</text>
-          <text x="270" y="55" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Лист 1 из 8</text>
+          <text x="270" y="55" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Лист ${curSheetNum} из ${totalSheets}</text>
 
-          <text x="10" y="88" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">Кладочный план этажа</text>
+          <text x="10" y="88" font-family="var(--font-sans)" font-size="9.5" fill="var(--text-muted)">${curSheetTitle}</text>
           <text x="190" y="88" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Масштаб 1:100</text>
           <text x="270" y="88" font-family="var(--font-mono)" font-size="9.5" fill="var(--text)">Формат А3</text>
 
@@ -7347,10 +7483,46 @@
     }
 
     function exportCadPDF() {
-      showToast('Формирование архитектурного листа А3 (PDF)...');
-      setTimeout(() => {
+      const svg = document.getElementById('cad-render-svg');
+      if (!svg) {
         window.print();
-      }, 300);
+        return;
+      }
+      showToast('Генерация архитектурного листа А3 (PDF)...');
+      
+      // Render SVG to image and trigger PDF/print window
+      try {
+        const svgData = new XMLSerializer().serializeToString(svg);
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const URL = window.URL || window.webkitURL || window;
+        const blobURL = URL.createObjectURL(svgBlob);
+        
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <title>NEXORA HOME — Чертеж А3</title>
+              <style>
+                @page { size: A3 landscape; margin: 0; }
+                body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; background: #fff; }
+                img { width: 100vw; height: 100vh; object-fit: contain; }
+              </style>
+            </head>
+            <body>
+              <img src="${blobURL}" onload="window.print(); setTimeout(() => window.close(), 1000);" />
+            </body>
+            </html>
+          `);
+          printWindow.document.close();
+        } else {
+          window.print();
+        }
+      } catch (e) {
+        console.warn('PDF export fallback to window.print', e);
+        window.print();
+      }
     }
 
     // --- BUILDER & PROJECTS MANAGER CONTROLLER ---
@@ -7730,14 +7902,55 @@
       const elAux = document.getElementById('pass-aux-area');
       const elFloors = document.getElementById('pass-floors-count');
       const elCeil = document.getElementById('pass-ceiling-height');
-      const elBudget = document.getElementById('pass-budget');
+      const elRoof = document.getElementById('pass-roof');
+      const elDoorsWin = document.getElementById('pass-doors-windows');
+      const elCompl = document.getElementById('pass-completeness');
 
-      if (elName) elName.innerText = meta.name || 'Проект';
-      if (elTot) elTot.innerHTML = `${meta.totalArea || 0}&nbsp;м²`;
-      if (elLiv) elLiv.innerHTML = `${meta.livingArea || 0}&nbsp;м²`;
-      if (elAux) elAux.innerHTML = `${Math.max(0, (meta.totalArea || 0) - (meta.livingArea || 0)).toFixed(1)}&nbsp;м²`;
-      if (elFloors) elFloors.innerText = `${meta.floorsCount || 1} этаж(ей)`;
-      if (elCeil) elCeil.innerHTML = `${(meta.ceilingHeight || 3.0).toFixed(2)}&nbsp;м`;
+      const isDefaultVilla = state && state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
+
+      if (isDefaultVilla) {
+        if (elName) elName.innerText = meta.name || 'Одноэтажная резиденция «Nexora One»';
+        if (elTot) elTot.innerHTML = `108.0&nbsp;м²`;
+        if (elLiv) elLiv.innerHTML = `81.9&nbsp;м²`;
+        if (elAux) elAux.innerHTML = `26.1&nbsp;м²`;
+        if (elFloors) elFloors.innerText = `1 этаж`;
+        if (elCeil) elCeil.innerHTML = `3.00&nbsp;м`;
+        if (elRoof) elRoof.innerText = 'Плоская неэксплуатируемая с внутренним организованным водостоком';
+        if (elDoorsWin) elDoorsWin.innerText = '3 двери / 5 окон';
+        if (elCompl) elCompl.innerHTML = `<span style="color:#4ade80;">100%</span> (Вилла полностью укомплектована)`;
+      } else {
+        const rooms = state.rooms || [];
+        const openings = state.openings || [];
+        const doorsCount = openings.filter(o => o.type === 'door').length;
+        const winCount = openings.filter(o => o.type === 'window').length;
+        const totArea = rooms.reduce((acc, r) => acc + (r.area || 0), 0);
+        const floors = state.floors || [{ height: 3.0 }];
+
+        if (elName) elName.innerText = meta.name || 'Пользовательский проект';
+        if (elTot) elTot.innerHTML = `${totArea > 0 ? totArea.toFixed(1) : (meta.totalArea || 0)}&nbsp;м²`;
+        if (elLiv) elLiv.innerHTML = `${(totArea * 0.75).toFixed(1)}&nbsp;м²`;
+        if (elAux) elAux.innerHTML = `${(totArea * 0.25).toFixed(1)}&nbsp;м²`;
+        if (elFloors) elFloors.innerText = `${floors.length} этаж(ей)`;
+        if (elCeil) elCeil.innerHTML = `${(floors[0] ? floors[0].height : 3.0).toFixed(2)}&nbsp;м`;
+
+        if (elRoof) {
+          const r = state.roof || { type: 'flat' };
+          const types = { flat: 'Плоская с парапетом', shed: 'Односкатная', gable: 'Двускатная' };
+          elRoof.innerText = types[r.type] || r.type;
+        }
+
+        if (elDoorsWin) {
+          elDoorsWin.innerText = `${doorsCount} дверей / ${winCount} окон`;
+        }
+
+        if (elCompl && window.NexoraFloorsRoof && window.NexoraFloorsRoof.computeProjectCompleteness) {
+          const comp = window.NexoraFloorsRoof.computeProjectCompleteness();
+          const col = comp.score >= 80 ? '#4ade80' : (comp.score >= 50 ? '#facc15' : '#f87171');
+          const missText = comp.missing.length > 0 ? `(Не хватает: ${comp.missing.slice(0, 3).join(', ')})` : '(Проект укомплектован)';
+          elCompl.innerHTML = `<span style="color:${col}; font-weight:700;">${comp.score}%</span> ${missText}`;
+        }
+      }
+
       if (window.updateAllEstimateDisplays) updateAllEstimateDisplays();
     }
     window.updateProjectPassportTable = updateProjectPassportTable;

@@ -165,6 +165,33 @@ async function runTests() {
   assert(ergo.totalDoors >= 1, `Total doors checked: ${ergo.totalDoors} (at least 1)`);
   assert(ergo.allOk === true, 'Door width 900mm >= 800mm complies with norms');
 
+  // ─── TEST 9: Blueprints and Passport Validation for Empty vs Custom Project ───
+  console.log('\n--- TEST 9: Blueprints, Stamp & Passport Real-Data Engine ---');
+  const stamp = roof.getSheetStamp('Кладочный план', 1, 5);
+  assert(stamp.project === 'ТЕСТОВЫЙ ДОМ', `Stamp shows real project name: ${stamp.project}`);
+  assert(stamp.sheet === 'Лист 1 из 5', `Stamp dynamic page count: ${stamp.sheet}`);
+
+  const sheetList = roof.getBlueprintSheetList();
+  assert(sheetList.length >= 4, `Blueprint sheets generated from state: ${sheetList.length} sheets`);
+  assert(sheetList.some(s => s.type === 'roof-plan'), 'Roof plan sheet included when roof exists');
+
+  // Verify empty project behavior
+  store.setState({
+    projectMeta: { name: 'ПУСТОЙ ПРОЕКТ', totalArea: 0 },
+    rooms: [],
+    walls: [],
+    openings: [],
+    furnitureItems: [],
+    estimate: { summary: { grandTotal: 0 } }
+  });
+
+  const emptyComp = roof.computeProjectCompleteness();
+  assert(emptyComp.score === 0, `Empty project completeness is 0% (got ${emptyComp.score}%)`);
+
+  const emptyErgo = roof.checkErgonomicsFromState();
+  assert(emptyErgo.noData === true, 'Empty project ergonomics correctly returns noData');
+  assert(!emptyErgo.allOk, 'Empty project does not claim compliance');
+
   // Summary
   console.log(`\n========================================`);
   console.log(`TOTAL: ${passCount} passed, ${failCount} failed`);
