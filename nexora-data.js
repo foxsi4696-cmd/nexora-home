@@ -1635,6 +1635,12 @@
       if (!state.rooms) state.rooms = [];
       if (!state.openings) state.openings = [];
 
+      // Filter out any legacy roof objects if present in older states
+      state.objects = state.objects.filter(obj => {
+        const t = (obj.type || obj['тип'] || '').toLowerCase();
+        return !t.includes('roof') && !t.includes('крыш');
+      });
+
       state.objects.forEach(obj => {
         if (obj.type === 'wall' || obj['тип'] === 'wall' || obj['тип'] === 'стена') {
           if (!obj.start || !obj.end) {
@@ -1960,6 +1966,10 @@
     setState(newState) {
       if (newState && typeof newState === 'object') {
         state = newState;
+        // Gracefully ignore/remove legacy roof property if present in imported or older state
+        if (state.roof) {
+          delete state.roof;
+        }
         if (!state.objects) state.objects = [];
         this.syncCollectionsToObjects();
         this.syncObjectsToCollections();

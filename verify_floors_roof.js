@@ -132,31 +132,24 @@ async function runTests() {
   assert(floorsNow[1].elevation === 3.5, `Floor 2 elevation adjusted to 3.5m (got ${floorsNow[1].elevation})`);
   assert(floorsNow[2].elevation === 6.5, `Floor 3 elevation adjusted to 6.5m (got ${floorsNow[2].elevation})`);
 
-  // ─── TEST 6: Roof Generator Logic ───
-  console.log('\n--- TEST 6: Roof State & Types ---');
+  // ─── TEST 6: Legacy Roof Field Tolerance (Ignored Gracefully) ───
+  console.log('\n--- TEST 6: Legacy state.roof Tolerance ---');
   const roof = global.NexoraFloorsRoof;
   assert(roof != null, 'NexoraFloorsRoof module loaded');
 
-  roof.applyRoofParam('type', 'flat');
-  assert(store.getState().roof.type === 'flat', 'Roof type set to flat');
+  // Passing a legacy roof object must not crash and roof field is deleted from state
+  store.setState({
+    ...store.getState(),
+    roof: { type: 'gable', pitch: 25 }
+  });
+  assert(store.getState().roof === undefined, 'Legacy roof field was safely stripped from project state');
 
-  roof.applyRoofParam('pitch', 25);
-  assert(store.getState().roof.pitch === 25, 'Roof pitch set to 25 deg');
-
-  roof.applyRoofParam('overhang', 600);
-  assert(store.getState().roof.overhang === 600, 'Roof overhang set to 600 mm');
-
-  roof.applyRoofParam('type', 'gable');
-  assert(store.getState().roof.type === 'gable', 'Roof type changed to gable');
-
-  roof.applyRoofParam('type', 'shed');
-  assert(store.getState().roof.type === 'shed', 'Roof type changed to shed');
-
-  // ─── TEST 7: Project Completeness Score (Passport) ───
+  // ─── TEST 7: Project Completeness Score (Passport without Roof) ───
   console.log('\n--- TEST 7: Project Completeness (Passport Calculation) ---');
   const comp = roof.computeProjectCompleteness();
   assert(comp.score > 0, `Completeness calculated: ${comp.score}%`);
   assert(Array.isArray(comp.checks), 'Completeness returned checklist');
+  assert(!comp.checks.some(c => c.label.includes('Крыша')), 'No roof checks present in completeness checklist');
 
   // ─── TEST 8: Ergonomics Audit on Real Doors ───
   console.log('\n--- TEST 8: Ergonomics from Real Doors ---');
@@ -167,13 +160,13 @@ async function runTests() {
 
   // ─── TEST 9: Blueprints and Passport Validation for Empty vs Custom Project ───
   console.log('\n--- TEST 9: Blueprints, Stamp & Passport Real-Data Engine ---');
-  const stamp = roof.getSheetStamp('Кладочный план', 1, 5);
+  const stamp = roof.getSheetStamp('Кладочный план', 1, 4);
   assert(stamp.project === 'ТЕСТОВЫЙ ДОМ', `Stamp shows real project name: ${stamp.project}`);
-  assert(stamp.sheet === 'Лист 1 из 5', `Stamp dynamic page count: ${stamp.sheet}`);
+  assert(stamp.sheet === 'Лист 1 из 4', `Stamp dynamic page count: ${stamp.sheet}`);
 
   const sheetList = roof.getBlueprintSheetList();
   assert(sheetList.length >= 4, `Blueprint sheets generated from state: ${sheetList.length} sheets`);
-  assert(sheetList.some(s => s.type === 'roof-plan'), 'Roof plan sheet included when roof exists');
+  assert(!sheetList.some(s => s.type === 'roof-plan'), 'Roof plan sheet NOT included for custom project');
 
   // Verify empty project behavior
   store.setState({

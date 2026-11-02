@@ -1,14 +1,14 @@
 /**
- * NEXORA HOME — Floors 3D Switcher & Roof Generator Module
- * Version 1.0
+ * NEXORA HOME — Floors 3D Switcher & Multi-Floor Visualization Module
+ * Version 2.0 (Floors & Blueprints only - Roof generator removed per spec)
  *
  * Adds to the 3D viewport:
  *  - Floor switcher bar (All / Floor 1..N)
  *  - Exploded view mode with TWEEN animation
  *  - sync3DFloorVisibility() — filters 3D meshes by active floor
- *  - buildRoofFromState() — generates flat/shed/gable roof geometry
- *  - Roof state in NexoraStore
- *  - Roof inspector panel wiring
+ *  - Real data project completeness calculation (without roof)
+ *  - Ergonomics audit from real project doors
+ *  - Dynamic CAD blueprint sheets list & stamps
  *
  * Does NOT touch villa-sample code, Three.js scene setup, or IndexedDB.
  */
@@ -18,30 +18,12 @@
   // ─── Constants ────────────────────────────────────────────────────────────
   const EXPLODE_GAP   = 2.0;   // metres between floors in exploded view
   const EXPLODE_MS    = 700;   // animation duration ms
-  const ROOF_THICK    = 0.25;  // roof slab thickness (m)
 
   // ─── State ────────────────────────────────────────────────────────────────
   let explodedViewActive = false;
 
   // per-mesh original Y cache for exploded animation
   const origY = new WeakMap();
-
-  // ─── Roof defaults ────────────────────────────────────────────────────────
-  function ensureRoofState() {
-    const state = global.NexoraStore ? global.NexoraStore.getState() : null;
-    if (!state) return null;
-    if (!state.roof) {
-      state.roof = {
-        type: 'flat',      // 'flat' | 'shed' | 'gable'
-        pitch: 15,         // degrees
-        overhang: 500,     // mm
-        parapet: 300,      // mm
-        ridgeDir: 0,       // 0 = along X axis, 90 = along Z axis
-        material: 'plaster'
-      };
-    }
-    return state.roof;
-  }
 
   // ─── UI: 3D Floor Switcher Bar ────────────────────────────────────────────
 
@@ -81,7 +63,6 @@
   function set3DFloorView(floorIdOrAll) {
     if (!global.NexoraBuilder) return;
     if (floorIdOrAll === 'all') {
-      // Keep activeFloorId but show all
       global.NexoraBuilder.setFloorViewMode('all');
     } else {
       global.NexoraBuilder.setActiveFloor(floorIdOrAll);
@@ -134,7 +115,6 @@
         } else if (mode === 'ghost') {
           mesh.visible = true;
           if (mesh.material) {
-            // Save originals once
             if (mesh.material._origOpacity == null) {
               mesh.material._origOpacity    = mesh.material.opacity;
               mesh.material._wasTransparent = mesh.material.transparent;
@@ -151,7 +131,7 @@
     applyVisibility(dg);
     applyVisibility(fg);
 
-    // Roof visibility: show only when viewing all or topmost floor
+    // Roof visibility for villa: visible when viewing all or top floor
     if (rg) {
       const topFloorId = floors.length > 0 ? floors[floors.length - 1].id : null;
       rg.visible = (mode === 'all') || (mode === 'active' && activeId === topFloorId);
@@ -188,7 +168,6 @@
         const floorIdx = floors.findIndex(f => f.id === fid);
         if (floorIdx < 0) return;
 
-        // Cache original Y
         if (!origY.has(mesh)) origY.set(mesh, mesh.position.y);
         const baseY  = origY.get(mesh);
         const offset = explodedViewActive ? floorIdx * EXPLODE_GAP : 0;
@@ -206,7 +185,6 @@
     tweenGroup(dg);
     tweenGroup(fg);
 
-    // Roof sits on top floor: animate separately
     if (rg) {
       const lastIdx = floors.length - 1;
       const offset  = explodedViewActive ? lastIdx * EXPLODE_GAP : 0;
@@ -228,234 +206,7 @@
   global.toggle3DExplodedView = toggle3DExplodedView;
   global.explodedViewActive = () => explodedViewActive;
 
-  // ─── Roof Generator ───────────────────────────────────────────────────────
-  // Called from buildArchitecture() for NON-villa projects.
-  // Requires window._nexora3D_roofGroup and window._nexora3D_sharedMats to be set
-  // by the Three.js initializer.
-
-  function buildRoofFromState() {
-    const THREE    = global.THREE;
-    const roofGrp  = global._nexora3D_roofGroup;
-    const mats     = global._nexora3D_sharedMats;
-    if (!THREE || !roofGrp || !mats) return;
-
-    // Clear existing
-    while (roofGrp.children.length > 0) {
-      const c = roofGrp.children[0];
-      if (c.geometry) c.geometry.dispose();
-      roofGrp.remove(c);
-    }
-
-    const store = global.NexoraStore;
-    if (!store) return;
-    const state = store.getState();
-
-    // Do not touch villa
-    const isVilla = state.projectMeta &&
-      state.projectMeta.totalArea === 108.0 &&
-      state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
-    if (isVilla) return;
-
-    const roof = ensureRoofState();
-    if (!roof) return;
-
-    // Find top floor elevation + height
-    const floors = (state.floors && state.floors.length > 0)
-      ? state.floors
-      : [{ elevation: 0, height: 3.0 }];
-    const topFloor  = floors[floors.length - 1];
-    const topY      = topFloor.elevation + topFloor.height; // metres
-
-    // Compute bounding box of walls on top floor
-    const topFloorId = topFloor.id;
-    const walls = (state.walls || []).filter(w => !w.floorId || w.floorId === topFloorId);
-
-    if (walls.length === 0) return; // no walls — nothing to roof over
-
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    walls.forEach(w => {
-      if (w.start) { minX = Math.min(minX, w.start.x); maxX = Math.max(maxX, w.start.x); minZ = Math.min(minZ, w.start.z); maxZ = Math.max(maxZ, w.start.z); }
-      if (w.end)   { minX = Math.min(minX, w.end.x);   maxX = Math.max(maxX, w.end.x);   minZ = Math.min(minZ, w.end.z);   maxZ = Math.max(maxZ, w.end.z);   }
-    });
-
-    if (!isFinite(minX)) return;
-
-    const overhang  = (roof.overhang || 500) / 1000; // mm → m
-    const parapet   = (roof.parapet  || 300) / 1000;
-    const pitch     = roof.pitch || 15;             // degrees
-    const pitchRad  = (pitch * Math.PI) / 180;
-    const mat       = mats[roof.material] || mats.plaster;
-
-    const bW = (maxX - minX) + overhang * 2; // total width with overhang
-    const bD = (maxZ - minZ) + overhang * 2; // total depth with overhang
-    const cx = (minX + maxX) / 2;
-    const cz = (minZ + maxZ) / 2;
-
-    function addBox(w, h, d, x, y, z, m) {
-      const g = new THREE.BoxGeometry(w, h, d);
-      g.setAttribute('uv2', g.attributes.uv.clone());
-      const mesh = new THREE.Mesh(g, m);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData.isRoof = true;
-      roofGrp.add(mesh);
-      return mesh;
-    }
-
-    if (roof.type === 'flat') {
-      // Flat slab
-      addBox(bW, ROOF_THICK, bD, cx, topY + ROOF_THICK / 2, cz, mat);
-
-      // Parapet walls
-      if (parapet > 0.05) {
-        // North
-        addBox(bW, parapet, 0.20, cx, topY + parapet / 2, minZ - overhang, mat);
-        // South
-        addBox(bW, parapet, 0.20, cx, topY + parapet / 2, maxZ + overhang, mat);
-        // West
-        addBox(0.20, parapet, bD, minX - overhang, topY + parapet / 2, cz, mat);
-        // East
-        addBox(0.20, parapet, bD, maxX + overhang, topY + parapet / 2, cz, mat);
-      }
-
-    } else if (roof.type === 'gable') {
-      // Gable roof — ridge along ridgeDir (0 = X axis = E-W ridge)
-      const ridgeAlong = (roof.ridgeDir || 0); // 0 = E-W ridge, 90 = N-S ridge
-      const ridgeAlongX = (ridgeAlong % 180) < 45 || (ridgeAlong % 180) > 135;
-
-      let roofSpan, roofLen, ridgeH;
-      if (ridgeAlongX) {
-        roofSpan = bD / 2; // half-span
-        roofLen  = bW;
-        ridgeH   = Math.tan(pitchRad) * roofSpan;
-      } else {
-        roofSpan = bW / 2;
-        roofLen  = bD;
-        ridgeH   = Math.tan(pitchRad) * roofSpan;
-      }
-
-      const slopeLen = Math.sqrt(roofSpan * roofSpan + ridgeH * ridgeH);
-
-      if (ridgeAlongX) {
-        // South slope
-        const sPlane = new THREE.PlaneGeometry(roofLen, slopeLen);
-        const sMesh  = new THREE.Mesh(sPlane, mat);
-        sMesh.position.set(cx, topY + ridgeH / 2, cz + roofSpan / 2);
-        sMesh.rotation.x = -pitchRad;
-        sMesh.castShadow = true; sMesh.receiveShadow = true;
-        sMesh.userData.isRoof = true;
-        roofGrp.add(sMesh);
-
-        // North slope
-        const nPlane = new THREE.PlaneGeometry(roofLen, slopeLen);
-        const nMesh  = new THREE.Mesh(nPlane, mat);
-        nMesh.position.set(cx, topY + ridgeH / 2, cz - roofSpan / 2);
-        nMesh.rotation.x = pitchRad;
-        nMesh.castShadow = true; nMesh.receiveShadow = true;
-        nMesh.userData.isRoof = true;
-        roofGrp.add(nMesh);
-
-        // Gable triangles (east & west)
-        const triShape = new THREE.Shape();
-        triShape.moveTo(-roofSpan, 0);
-        triShape.lineTo( roofSpan, 0);
-        triShape.lineTo(0, ridgeH);
-        triShape.closePath();
-        const triGeo = new THREE.ShapeGeometry(triShape);
-        [-bW / 2, bW / 2].forEach((xOff, i) => {
-          const tm = new THREE.Mesh(triGeo, mat);
-          tm.position.set(cx + xOff, topY, cz);
-          tm.rotation.y = i === 0 ? Math.PI / 2 : -Math.PI / 2;
-          tm.userData.isRoof = true;
-          roofGrp.add(tm);
-        });
-      } else {
-        // Ridge along Z (N-S)
-        const wPlane = new THREE.PlaneGeometry(roofLen, slopeLen);
-        const wMesh  = new THREE.Mesh(wPlane, mat);
-        wMesh.position.set(cx - roofSpan / 2, topY + ridgeH / 2, cz);
-        wMesh.rotation.y = Math.PI / 2;
-        wMesh.rotation.x = -pitchRad;
-        wMesh.castShadow = true; wMesh.receiveShadow = true;
-        wMesh.userData.isRoof = true;
-        roofGrp.add(wMesh);
-
-        const ePlane = new THREE.PlaneGeometry(roofLen, slopeLen);
-        const eMesh  = new THREE.Mesh(ePlane, mat);
-        eMesh.position.set(cx + roofSpan / 2, topY + ridgeH / 2, cz);
-        eMesh.rotation.y = -Math.PI / 2;
-        eMesh.rotation.x = -pitchRad;
-        eMesh.castShadow = true; eMesh.receiveShadow = true;
-        eMesh.userData.isRoof = true;
-        roofGrp.add(eMesh);
-      }
-
-    } else if (roof.type === 'shed') {
-      // Shed roof — single slope
-      const ridgeH = Math.tan(pitchRad) * bD;
-      const slopeLen = Math.sqrt(bD * bD + ridgeH * ridgeH);
-
-      const sPlane = new THREE.PlaneGeometry(bW, slopeLen);
-      const sMesh  = new THREE.Mesh(sPlane, mat);
-      sMesh.position.set(cx, topY + ridgeH / 2, cz);
-      sMesh.rotation.x = -pitchRad;
-      sMesh.castShadow = true; sMesh.receiveShadow = true;
-      sMesh.userData.isRoof = true;
-      roofGrp.add(sMesh);
-    }
-
-    // Store roof area in state for estimate
-    const roofAreaM2 = bW * bD;
-    if (state.roof) state.roof._areaM2 = Math.round(roofAreaM2 * 100) / 100;
-  }
-  global.buildRoofFromState = buildRoofFromState;
-
-  // ─── Roof Inspector Panel ─────────────────────────────────────────────────
-
-  function updateRoofInspector() {
-    const panel = document.getElementById('roof-inspector-panel');
-    if (!panel) return;
-    const roof = ensureRoofState();
-    if (!roof) return;
-
-    const typeEl      = panel.querySelector('#roof-type-select');
-    const pitchEl     = panel.querySelector('#roof-pitch-input');
-    const overhangEl  = panel.querySelector('#roof-overhang-input');
-    const parapetEl   = panel.querySelector('#roof-parapet-input');
-    const ridgeDirEl  = panel.querySelector('#roof-ridgedir-input');
-    const areaEl      = panel.querySelector('#roof-area-display');
-
-    if (typeEl)     typeEl.value     = roof.type;
-    if (pitchEl)    pitchEl.value    = roof.pitch;
-    if (overhangEl) overhangEl.value = roof.overhang;
-    if (parapetEl)  parapetEl.value  = roof.parapet;
-    if (ridgeDirEl) ridgeDirEl.value = roof.ridgeDir;
-    if (areaEl)     areaEl.textContent = roof._areaM2 != null ? `${roof._areaM2} м²` : '—';
-
-    // Show/hide pitch controls depending on type
-    const pitchRow   = panel.querySelector('.roof-pitch-row');
-    const parapetRow = panel.querySelector('.roof-parapet-row');
-    if (pitchRow)   pitchRow.style.display   = roof.type === 'flat' ? 'none' : '';
-    if (parapetRow) parapetRow.style.display = roof.type === 'flat' ? ''     : 'none';
-  }
-  global.updateRoofInspector = updateRoofInspector;
-
-  function applyRoofParam(key, value) {
-    const store = global.NexoraStore;
-    if (!store) return;
-    const state = store.getState();
-    const roof  = ensureRoofState();
-    if (!roof) return;
-    roof[key] = value;
-    store.saveState();
-    buildRoofFromState();
-    updateRoofInspector();
-    if (global.showToast) global.showToast('Крыша обновлена');
-  }
-  global.applyRoofParam = applyRoofParam;
-
-  // ─── Completeness / Passport helpers ─────────────────────────────────────
+  // ─── Completeness / Passport helpers (No roof) ───────────────────────────
 
   function computeProjectCompleteness() {
     const store = global.NexoraStore;
@@ -467,6 +218,7 @@
     const openings = s.openings || [];
     const furn     = s.furnitureItems || [];
 
+    // 8 balanced checks (without roof):
     const checks = [
       { label: 'Стены нарисованы',                   ok: walls.length > 0 },
       { label: 'Замкнутые комнаты (полы)',             ok: rooms.some(r => r.points && r.points.length >= 3) },
@@ -474,7 +226,6 @@
       { label: 'Есть окна',                           ok: openings.some(o => o.type === 'window') },
       { label: 'Материалы стен заданы',               ok: walls.some(w => w.material && w.material !== 'plaster') },
       { label: 'Материалы полов заданы',              ok: rooms.some(r => r.floorMatId || (r.floorType && r.floorType !== '')) },
-      { label: 'Крыша добавлена',                     ok: !!(s.roof && s.roof.type) },
       { label: 'Мебель расставлена',                  ok: furn.length > 0 },
       { label: 'Смета не нулевая',                    ok: !!(s.estimate && s.estimate.summary && s.estimate.summary.grandTotal > 0) },
     ];
@@ -522,13 +273,17 @@
   }
   global.checkErgonomicsFromState = checkErgonomicsFromState;
 
-  // ─── Blueprint sheet data from state ─────────────────────────────────────
+  // ─── Blueprint sheet data from state (No roof for custom) ────────────────
 
   function getBlueprintSheetList() {
     const store = global.NexoraStore;
     if (!store) return [];
     const s = store.getState();
     const floors = s.floors || [];
+
+    const isVilla = s.projectMeta &&
+      s.projectMeta.totalArea === 108.0 &&
+      s.rooms && s.rooms.some(r => r.id === 'rm_great_room');
 
     const sheets = [];
 
@@ -543,7 +298,7 @@
 
     // Electrical if outlets/lights exist
     const elems = (s.objects || []).filter(o => ['light', 'outlet', 'switch'].includes(o.type));
-    if (elems.length > 0) {
+    if (elems.length > 0 || isVilla) {
       sheets.push({ id: 'electrical', name: 'ЭОМ. Освещение и розетки', type: 'electrical', floorId: null });
     }
 
@@ -554,8 +309,8 @@
     // Section 1-1
     sheets.push({ id: 'section-1', name: 'Разрез 1-1', type: 'section' });
 
-    // Roof plan if roof exists
-    if (s.roof) {
+    // Roof plan sheet ONLY for villa-sample
+    if (isVilla) {
       sheets.push({ id: 'roof-plan', name: 'План кровли', type: 'roof-plan' });
     }
 
@@ -589,10 +344,6 @@
   // ─── Init ─────────────────────────────────────────────────────────────────
 
   function init() {
-    // Ensure roof state exists
-    ensureRoofState();
-
-    // Initial render after DOM ready
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         render3DFloorPills();
@@ -611,13 +362,11 @@
     set3DFloorView,
     sync3DFloorVisibility,
     toggle3DExplodedView,
-    buildRoofFromState,
-    updateRoofInspector,
-    applyRoofParam,
     computeProjectCompleteness,
     checkErgonomicsFromState,
     getBlueprintSheetList,
-    getSheetStamp
+    getSheetStamp,
+    update3DCreateBarFloorLabel
   };
 
 })(window);

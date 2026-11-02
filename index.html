@@ -383,29 +383,6 @@
       color: var(--bg, #1a1a18);
       border-color: var(--gold, #c8a876);
     }
-    /* Roof inspector panel */
-    #roof-inspector-panel {
-      position: absolute;
-      top: 50%;
-      right: 12px;
-      transform: translateY(-50%);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      z-index: 25;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.14);
-      display: none;
-      min-width: 210px;
-    }
-    #roof-inspector-panel.visible { display: block; }
-    .roof-insp-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:12px; }
-    .roof-insp-row label { color:var(--text-muted); flex:1; }
-    .roof-insp-row input, .roof-insp-row select {
-      width: 90px; padding: 3px 6px; font-size:12px;
-      background: var(--bg-input, var(--surface-2));
-      border: 1px solid var(--border); border-radius: 4px; color: var(--text);
-    }
 
     .viewport-create-bar {
       position: absolute;
@@ -2384,7 +2361,7 @@
                 <button class="cad-sheet-pill" onclick="selectCadSheet('electric')">Электрика и освещение (ЭОМ)</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('facade_s')">Южный фасад</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('section')">Разрез 1-1</button>
-                <button class="cad-sheet-pill" onclick="selectCadSheet('roof')">План кровли</button>
+                <button class="cad-sheet-pill" id="cad-sheet-pill-roof" onclick="selectCadSheet('roof')">План кровли</button>
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn-header" onclick="exportCadSVG()">Экспорт SVG</button>
@@ -4207,12 +4184,6 @@
         for (let k in doorPivots) delete doorPivots[k];
         if (window.ceilingSpots) {
           Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
-        }
-        // Build roof from state for custom project
-        if (window.NexoraFloorsRoof && window.NexoraFloorsRoof.buildRoofFromState) {
-          window._nexora3D_sharedMats = sharedMats;
-          window.NexoraFloorsRoof.buildRoofFromState();
-          roofGroup.visible = !isCutaway;
         }
       }
       if (window.sync3DFloorVisibility) {
@@ -7404,17 +7375,6 @@
               <text x="525" y="342" font-family="var(--font-mono)" font-size="10" fill="var(--text-muted)" text-anchor="middle">Высота в чистоте: ${totalH.toFixed(2)} м (${floors.length} этажа)</text>
             </g>
           `;
-        } else if (!isDefaultVilla && currentCadSheetKey === 'roof') {
-          const roof = pState.roof || { type: 'flat', pitch: 15, overhang: 500 };
-          const types = { flat: 'Плоская кровля с парапетом', shed: 'Односкатная кровля', gable: 'Двускатная щипцовая кровля' };
-          markup += `
-            <g transform="translate(0, 0)">
-              <rect x="320" y="180" width="460" height="320" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2"/>
-              <line x1="320" y1="340" x2="780" y2="340" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="6,4"/>
-              <text x="550" y="325" font-family="var(--font-sans)" font-size="14" font-weight="600" fill="var(--text)" text-anchor="middle">ПЛАН КРОВЛИ</text>
-              <text x="550" y="350" font-family="var(--font-sans)" font-size="11" fill="var(--text-muted)" text-anchor="middle">Тип: ${types[roof.type] || roof.type} (Свес ${roof.overhang || 500} мм, уклон ${roof.pitch || 0}°)</text>
-            </g>
-          `;
         } else {
           markup += `
             <text x="575" y="320" font-family="var(--font-display)" font-size="24" font-weight="600" fill="var(--text)" text-anchor="middle">${titles[currentCadSheetKey]}</text>
@@ -7425,9 +7385,20 @@
         }
       }
 
-      // Dynamic sheet info and numbering
-      const totalSheets = 5;
-      const sheetIndexes = { floor: 1, electric: 2, facade_s: 3, section: 4, roof: 5 };
+      // Dynamic sheet info and numbering (4 sheets for custom project, 5 sheets for default villa)
+      const isDefaultVillaProject = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+      const roofPill = document.getElementById('cad-sheet-pill-roof');
+      if (roofPill) {
+        roofPill.style.display = isDefaultVillaProject ? '' : 'none';
+      }
+      if (!isDefaultVillaProject && currentCadSheetKey === 'roof') {
+        currentCadSheetKey = 'floor';
+      }
+
+      const totalSheets = isDefaultVillaProject ? 5 : 4;
+      const sheetIndexes = isDefaultVillaProject
+        ? { floor: 1, electric: 2, facade_s: 3, section: 4, roof: 5 }
+        : { floor: 1, electric: 2, facade_s: 3, section: 4 };
       const curSheetNum = sheetIndexes[currentCadSheetKey] || 1;
       const curSheetTitle = titles[currentCadSheetKey] ? titles[currentCadSheetKey].replace(/Лист \d+:\s*/, '') : 'Архитектурный чертеж';
 
@@ -7934,9 +7905,7 @@
         if (elCeil) elCeil.innerHTML = `${(floors[0] ? floors[0].height : 3.0).toFixed(2)}&nbsp;м`;
 
         if (elRoof) {
-          const r = state.roof || { type: 'flat' };
-          const types = { flat: 'Плоская с парапетом', shed: 'Односкатная', gable: 'Двускатная' };
-          elRoof.innerText = types[r.type] || r.type;
+          elRoof.innerText = 'По проекту / конструктив перекрытия';
         }
 
         if (elDoorsWin) {
