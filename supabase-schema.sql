@@ -204,17 +204,21 @@ CREATE POLICY "Users can delete own underlays"
 CREATE TABLE IF NOT EXISTS public.user_prices (
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     item_id TEXT NOT NULL,
-    price_kzt NUMERIC NOT NULL,
+    price_kzt NUMERIC NOT NULL CHECK (price_kzt >= 0),
     source TEXT DEFAULT 'не указан',
     status TEXT DEFAULT 'ориентировочно',
+    price_date DATE NOT NULL DEFAULT CURRENT_DATE,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
     PRIMARY KEY (user_id, item_id)
 );
 
+ALTER TABLE public.user_prices ADD COLUMN IF NOT EXISTS price_date DATE NOT NULL DEFAULT CURRENT_DATE;
+
 COMMENT ON TABLE public.user_prices IS 'Индивидуальные пользовательские цены материалов и мебели';
 COMMENT ON COLUMN public.user_prices.user_id IS 'Идентификатор пользователя из auth.users';
 COMMENT ON COLUMN public.user_prices.item_id IS 'Идентификатор позиции из каталога цен (item id)';
-COMMENT ON COLUMN public.user_prices.price_kzt IS 'Пользовательская цена в тенге';
+COMMENT ON COLUMN public.user_prices.price_kzt IS 'Пользовательская цена в тенге (неотрицательная)';
+COMMENT ON COLUMN public.user_prices.price_date IS 'Дата актуальности цены позиции';
 
 CREATE INDEX IF NOT EXISTS idx_user_prices_user_id ON public.user_prices(user_id);
 

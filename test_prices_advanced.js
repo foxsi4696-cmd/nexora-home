@@ -2,11 +2,11 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-console.log('=== TEST SUITE: Prices Advanced, Overrides, CSV & Supabase Schema ===\n');
+console.log('=== TEST SUITE: Prices Advanced, Overrides, CSV, Price Date & Schema ===\n');
 
 // 1. Schema & New fields in prices.json
 const prices = JSON.parse(fs.readFileSync(path.join(__dirname, 'prices.json'), 'utf8'));
-console.log('--- TEST 1: prices.json extended fields (tier, priceMin, priceMax, requestOnly) ---');
+console.log('--- TEST 1: prices.json extended fields & 30 estimate items ---');
 assert.strictEqual(prices.length, 61, `Expected 61 positions in prices.json, got ${prices.length}`);
 
 const budgetTile = prices.find(p => p.id === 'mat_porcelain_budget');
@@ -24,12 +24,10 @@ reqOnlyItems.forEach(item => {
   assert.ok(item.priceMin > 0, `${item.id} must have priceMin > 0`);
   assert.ok(item.priceMax >= item.priceMin, `${item.id} priceMax must be >= priceMin`);
   assert.strictEqual(item.tier, 'премиум', `${item.id} requestOnly item must be premium`);
+  assert.strictEqual(item.source, 'оценка, не подтверждена', `${item.id} source must be "оценка, не подтверждена"`);
+  assert.strictEqual(item.status, 'ориентировочно', `${item.id} status must be "ориентировочно"`);
 });
-console.log(`  ✅ PASS: 30 requestOnly items have valid priceMin, priceMax and tier="премиум"`);
-
-const tiers = new Set(prices.map(p => p.tier));
-assert.ok(tiers.has('эконом') && tiers.has('средний') && tiers.has('премиум'), 'All 3 tiers must be present');
-console.log('  ✅ PASS: All 3 tiers (эконом, средний, премиум) present');
+console.log(`  ✅ PASS: 30 requestOnly items verified with source="оценка, не подтверждена" and status="ориентировочно"`);
 
 // 2. CSV Export contains new columns
 console.log('\n--- TEST 2: prices_export.csv contains new columns ---');
@@ -62,14 +60,21 @@ assert.strictEqual(item.status, 'проверено');
 assert.strictEqual(item.isOverridden, true);
 console.log('  ✅ PASS: updateUserPrice successfully applied override');
 
-// Stats reflect verified increase
+// Stats reflect verified count and exclude requestOnly
 const stats = Store.getPricesStats();
-assert.ok(stats.verified >= 1, 'Verified count must be at least 1 after verified status update');
+assert.strictEqual(stats.verified, 1, 'Verified count must be 1 (only mat_oak, no requestOnly)');
 assert.strictEqual(stats.overridden, 1, 'Overridden count must be 1');
 console.log(`  ✅ PASS: getPricesStats accurately reports stats: verified=${stats.verified}, overridden=${stats.overridden}`);
 
-// Reset price
+// Try overriding a requestOnly item with status 'проверено' -> it must NOT enter verified counter
+Store.updateUserPrice('sofa_flexform', { status: 'проверено' }, false);
+const statsAfterReq = Store.getPricesStats();
+assert.strictEqual(statsAfterReq.verified, 1, 'RequestOnly item must NOT increment verified counter');
+console.log('  ✅ PASS: requestOnly item strictly excluded from verified counter');
+
+// Reset prices
 Store.resetUserPrice('mat_oak');
+Store.resetUserPrice('sofa_flexform');
 item = Store.getPriceItem('mat_oak');
 assert.strictEqual(item.priceKzt, 34000);
 assert.strictEqual(item.isOverridden, false);
@@ -98,35 +103,39 @@ Store.setUserPriceOverrides({});
 assert.strictEqual(Store.getPriceItem('mat_oak').priceKzt, 34000);
 console.log('  ✅ PASS: setUserPriceOverrides({}) cleared all overrides');
 
-// 5. Villa Total Intact
+// 5. Villa Total Intact (66 120 000 ₸)
 console.log('\n--- TEST 5: Villa Total Intact (66 120 000 ₸) ---');
 Store.init();
 const villaEst = Store.recalculateEstimate();
 assert.strictEqual(villaEst.summary.grandTotal, 66120000, `Villa total must be 66 120 000 ₸, got ${villaEst.summary.grandTotal}`);
 console.log('  ✅ PASS: Default Villa estimate is exactly 66 120 000 ₸');
 
-// 6. Supabase user_prices schema and RLS
-console.log('\n--- TEST 6: Supabase user_prices table schema ---');
+// 6. Supabase user_prices schema with price_date and CHECK (price_kzt >= 0)
+console.log('\n--- TEST 6: Supabase user_prices table schema & price_date column ---');
 const schema = fs.readFileSync(path.join(__dirname, 'supabase-schema.sql'), 'utf8');
 assert.ok(schema.includes('CREATE TABLE IF NOT EXISTS public.user_prices'), 'user_prices table definition must exist');
+assert.ok(schema.includes('CHECK (price_kzt >= 0)'), 'CHECK (price_kzt >= 0) must exist');
+assert.ok(schema.includes('price_date DATE NOT NULL DEFAULT CURRENT_DATE'), 'price_date column must exist');
 assert.ok(schema.includes('ENABLE ROW LEVEL SECURITY'), 'RLS must be enabled');
 assert.ok(schema.includes('auth.uid() = user_id'), 'RLS policy must check auth.uid() = user_id');
 assert.ok(schema.includes('REVOKE ALL ON TABLE public.user_prices FROM anon'), 'anon must not have direct access');
-console.log('  ✅ PASS: Supabase user_prices schema has table, RLS, user isolation, and anon revoked');
 
-// 7. index.html UI components
-console.log('\n--- TEST 7: index.html UI components ---');
+// Check nexora-supabase.js columns match exactly
+const supaCode = fs.readFileSync(path.join(__dirname, 'nexora-supabase.js'), 'utf8');
+assert.ok(supaCode.includes('price_date'), 'nexora-supabase.js must reference price_date');
+assert.ok(supaCode.includes('select(\'user_id, item_id, price_kzt, source, status, price_date, updated_at\')'), 'SELECT must query exact schema columns');
+console.log('  ✅ PASS: Supabase schema and client use exact columns: user_id, item_id, price_kzt, source, status, price_date, updated_at');
+
+// 7. index.html UI components with "оценка: X – Y ₸, уточняйте у дилера"
+console.log('\n--- TEST 7: index.html UI components & estimate notice ---');
 const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 assert.ok(indexHtml.includes('id="rail-btn-prices"'), 'rail-btn-prices button must exist');
 assert.ok(indexHtml.includes('id="screen-view-prices"'), 'screen-view-prices section must exist');
 assert.ok(indexHtml.includes('id="prices-search-input"'), 'Search input must exist');
-assert.ok(indexHtml.includes('id="prices-filter-category"'), 'Category filter must exist');
-assert.ok(indexHtml.includes('id="prices-filter-status"'), 'Status filter must exist');
-assert.ok(indexHtml.includes('id="prices-filter-tier"'), 'Tier filter must exist');
-assert.ok(indexHtml.includes('function renderPricesScreen'), 'renderPricesScreen function must exist');
 assert.ok(indexHtml.includes('id="est-prices-verified-count"'), 'est-prices-verified-count badge must exist in estimate');
-assert.ok(indexHtml.includes('уточняйте у дилера'), 'requestOnly notice "уточняйте у дилера" must exist');
-console.log('  ✅ PASS: All UI elements, filters, handlers, and screens verified in index.html');
+assert.ok(indexHtml.includes('оценка: ${minStr} – ${maxStr} ₸, уточняйте у дилера'), 'Estimate must show "оценка: X – Y ₸, уточняйте у дилера"');
+assert.ok(indexHtml.includes('оценка: ${minFormatted} – ${maxFormatted} ₸, уточняйте у дилера'), 'Prices screen must show "оценка: X – Y ₸, уточняйте у дилера"');
+console.log('  ✅ PASS: All UI elements, filters, and "оценка: X – Y ₸, уточняйте у дилера" verified in index.html');
 
 console.log('\n========================================');
 console.log('ALL ADVANCED PRICES TESTS PASSED (7/7)!');

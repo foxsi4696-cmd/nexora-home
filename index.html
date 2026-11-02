@@ -9732,20 +9732,24 @@
           if (isReqOnly) {
             const minStr = (pInfo.priceMin || 0).toLocaleString('ru-RU');
             const maxStr = (pInfo.priceMax || 0).toLocaleString('ru-RU');
-            priceText = `<span style="font-style:italic; color:var(--text-muted); font-size:11px;">${minStr} – ${maxStr} ₸</span><div style="font-size:10px; color:var(--gold, #c8a876); font-style:italic;">уточняйте у дилера</div>`;
+            priceText = `<div style="font-size:11px; color:var(--text-muted); font-style:italic;">оценка: ${minStr} – ${maxStr} ₸, уточняйте у дилера</div>`;
             sumText = `<span style="font-style:italic; color:var(--text-muted); font-size:11px;">${((pInfo.priceMin||0)*(f.qty||1)).toLocaleString('ru-RU')} – ${((pInfo.priceMax||0)*(f.qty||1)).toLocaleString('ru-RU')} ₸</span>`;
           } else {
             priceText = (f.price || 0).toLocaleString('ru-RU') + ' ₸';
             sumText = ((f.price || 0) * (f.qty || 1)).toLocaleString('ru-RU') + ' ₸';
           }
 
+          const badgeDisplay = isReqOnly
+            ? '<span class="mat-badge-approx" style="font-size:10px; font-weight:500;">ориентировочно</span>'
+            : `<span class="${badgeClass}" style="font-size:10px; font-weight:500;">${badgeText}</span>`;
+
           html += `
             <tr>
               <td>
                 <div style="font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px;">
                   <span>${f.name}</span>
-                  <span class="${badgeClass}" style="font-size:10px; font-weight:500;">${badgeText}</span>
-                  ${isReqOnly ? '<span style="font-size:10px; color:var(--gold, #c8a876); font-weight:500;">(по запросу)</span>' : ''}
+                  ${badgeDisplay}
+                  ${isReqOnly ? '<span style="font-size:10px; color:var(--gold, #c8a876); font-style:italic;">(оценка)</span>' : ''}
                 </div>
                 <div style="font-size:11px; color:var(--text-muted);">${f.category} · ${getRoomName(f.roomId)}</div>
               </td>
@@ -11046,10 +11050,9 @@
           const minFormatted = (p.priceMin || 0).toLocaleString('ru-RU');
           const maxFormatted = (p.priceMax || 0).toLocaleString('ru-RU');
           priceCellHtml = `
-            <div style="font-size:11px; font-weight:500; color:var(--text);">${minFormatted} – ${maxFormatted} ₸</div>
-            <div style="font-size:10px; color:var(--gold, #c8a876); font-style:italic;">уточняйте у дилера</div>
-            <input type="number" value="${p.priceKzt}" min="0" step="500" title="Базовая расчетная цена"
-                   style="width:105px; margin-top:2px; padding:3px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text); text-align:right;"
+            <div style="font-size:11px; font-weight:500; color:var(--text); line-height:1.35;">оценка: ${minFormatted} – ${maxFormatted} ₸, уточняйте у дилера</div>
+            <input type="number" value="${p.priceKzt}" min="0" step="500" title="Базовая расчетная цена для сметы"
+                   style="width:105px; margin-top:3px; padding:3px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text); text-align:right;"
                    onchange="savePriceRowEdit('${p.id}', this.value, null, null, null)">
           `;
         } else {
@@ -11061,15 +11064,20 @@
           `;
         }
 
-        const statusSelectHtml = `
-          <select style="padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
-                  onchange="savePriceRowEdit('${p.id}', null, null, null, this.value)">
-            <option value="ориентировочно" ${p.status === 'ориентировочно' ? 'selected' : ''}>ориентировочно</option>
-            <option value="проверено" ${p.status === 'проверено' ? 'selected' : ''}>проверено</option>
-          </select>
-        `;
+        let statusSelectHtml = '';
+        if (isReqOnly) {
+          statusSelectHtml = '<span class="mat-badge-approx" style="font-size:10.5px;">ориентировочно</span>';
+        } else {
+          statusSelectHtml = `
+            <select style="padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
+                    onchange="savePriceRowEdit('${p.id}', null, null, null, this.value)">
+              <option value="ориентировочно" ${p.status === 'ориентировочно' ? 'selected' : ''}>ориентировочно</option>
+              <option value="проверено" ${p.status === 'проверено' ? 'selected' : ''}>проверено</option>
+            </select>
+          `;
+        }
 
-        const sourceInputHtml = `
+                const sourceInputHtml = `
           <input type="text" value="${(p.source || '').replace(/"/g, '&quot;')}" placeholder="Магазин или URL"
                  style="width:100%; padding:4px 6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text);"
                  onchange="savePriceRowEdit('${p.id}', null, this.value, null, null)"

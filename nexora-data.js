@@ -1727,7 +1727,8 @@
       let requestOnly = 0;
       let overridden = 0;
       all.forEach(p => {
-        if (p.status === 'проверено') verified++;
+        const isRange = p.requestOnly || (p.priceMin && p.priceMax && p.priceMin !== p.priceMax);
+        if (p.status === 'проверено' && !isRange) verified++;
         else approx++;
         if (p.requestOnly) requestOnly++;
         if (p.isOverridden) overridden++;

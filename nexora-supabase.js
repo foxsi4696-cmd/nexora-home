@@ -1152,7 +1152,7 @@
     try {
       const { data, error } = await supabaseClient
         .from('user_prices')
-        .select('item_id, price_kzt, source, status, updated_at')
+        .select('user_id, item_id, price_kzt, source, status, price_date, updated_at')
         .eq('user_id', currentUser.id);
       if (error) throw error;
       const overrides = {};
@@ -1161,7 +1161,7 @@
           priceKzt: Number(row.price_kzt),
           source: row.source || 'не указан',
           status: row.status || 'ориентировочно',
-          updatedAt: (row.updated_at || '').split('T')[0]
+          updatedAt: row.price_date || (row.updated_at || '').split('T')[0]
         };
       });
       if (global.NexoraStore && typeof global.NexoraStore.setUserPriceOverrides === 'function') {
@@ -1181,6 +1181,7 @@
         price_kzt: data.priceKzt,
         source: data.source || 'не указан',
         status: data.status || 'ориентировочно',
+        price_date: data.updatedAt || new Date().toISOString().split('T')[0],
         updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,item_id' });
     } catch (err) {
