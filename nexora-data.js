@@ -1637,10 +1637,31 @@
 
       state.objects.forEach(obj => {
         if (obj.type === 'wall' || obj['тип'] === 'wall' || obj['тип'] === 'стена') {
+          if (!obj.start || !obj.end) {
+            const hw = (obj.length || obj['длина'] || obj.width || obj['ширина'] || 3.0) / 2;
+            const px = obj.position ? (obj.position.x || 0) : 0;
+            const pz = obj.position ? (obj.position.z || 0) : 0;
+            obj.start = { x: px - hw, z: pz };
+            obj.end = { x: px + hw, z: pz };
+          }
           const existing = state.walls.find(w => w.id === obj.id);
           if (!existing) state.walls.push(obj);
           else Object.assign(existing, obj);
         } else if (obj.type === 'floor' || obj['тип'] === 'floor' || obj['тип'] === 'пол') {
+          if (!obj.points || obj.points.length < 3) {
+            const hw = (obj.width || obj['ширина'] || 4.0) / 2;
+            const hd = (obj.length || obj['длина'] || obj.thickness || obj['толщина'] || 4.0) / 2;
+            const px = obj.position ? (obj.position.x || 0) : 0;
+            const pz = obj.position ? (obj.position.z || 0) : 0;
+            obj.points = [
+              { x: px - hw, z: pz - hd },
+              { x: px + hw, z: pz - hd },
+              { x: px + hw, z: pz + hd },
+              { x: px - hw, z: pz + hd }
+            ];
+            obj.area = (hw * 2) * (hd * 2);
+            if (!obj.name) obj.name = 'Пользовательский пол';
+          }
           const existing = state.rooms.find(r => r.id === obj.id);
           if (!existing) state.rooms.push(obj);
           else Object.assign(existing, obj);

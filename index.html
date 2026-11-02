@@ -2984,6 +2984,35 @@
         }
       }
 
+      if (obj.userData && (obj.userData.isCustomObject || obj.userData.isWall || obj.userData.isFloor)) {
+        const objId = obj.userData.objectId || obj.userData.wallId || obj.userData.roomId;
+        if (objId) {
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          if (obj.scale.x !== 1 || obj.scale.y !== 1 || obj.scale.z !== 1) {
+            obj.scale.set(1, 1, 1);
+            if (obj.geometry) {
+              obj.geometry.dispose();
+              obj.geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
+              obj.geometry.setAttribute('uv2', obj.geometry.attributes.uv.clone());
+            }
+          }
+          store.updateProjectObject(objId, {
+            position: { x: Math.round(obj.position.x * 100) / 100, y: Math.round(obj.position.y * 100) / 100, z: Math.round(obj.position.z * 100) / 100 },
+            'позиция': { x: Math.round(obj.position.x * 100) / 100, y: Math.round(obj.position.y * 100) / 100, z: Math.round(obj.position.z * 100) / 100 },
+            rotation: { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
+            'поворот': { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
+            width: size.x, 'ширина': size.x,
+            height: size.y, 'высота': size.y,
+            length: size.z, 'длина': size.z,
+            thickness: size.z, 'толщина': size.z
+          });
+          if (typeof updateInspectorForCustomObject3D === 'function') updateInspectorForCustomObject3D(obj);
+          if (typeof renderCADSheet === 'function') renderCADSheet();
+        }
+      }
+
       updateInspectorTransformFields(obj);
     }
 
@@ -3032,6 +3061,19 @@
         }
       }
 
+      if (obj.userData && (obj.userData.isCustomObject || obj.userData.isWall || obj.userData.isFloor)) {
+        const objId = obj.userData.objectId || obj.userData.wallId || obj.userData.roomId;
+        if (objId) {
+          store.updateProjectObject(objId, {
+            position: { x: obj.position.x, y: obj.position.y, z: obj.position.z },
+            'позиция': { x: obj.position.x, y: obj.position.y, z: obj.position.z },
+            rotation: { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
+            'поворот': { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z }
+          });
+          if (typeof renderCADSheet === 'function') renderCADSheet();
+        }
+      }
+
       onGizmoChange();
     }
     window.onInspectorTransformInput = onInspectorTransformInput;
@@ -3068,6 +3110,8 @@
         const parsed = JSON.parse(last.data);
         store.setState(parsed);
         rebuildFurniture();
+        rebuild3DArchitecture();
+        if (typeof renderCADSheet === 'function') renderCADSheet();
         if (selectedFurnitureId) {
           const it = store.getFurnitureById(selectedFurnitureId);
           if (it) {
@@ -3096,6 +3140,8 @@
         const parsed = JSON.parse(next.data);
         store.setState(parsed);
         rebuildFurniture();
+        rebuild3DArchitecture();
+        if (typeof renderCADSheet === 'function') renderCADSheet();
         showToast('Повтор выполнен');
       } catch (e) {
         console.error('Redo error', e);
@@ -3390,6 +3436,13 @@
         const glassMat = new THREE.MeshStandardMaterial({ color: 0x99B3C2, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.45 });
 
         pState.walls.forEach(w => {
+          if (!w.start || !w.end) {
+            const hw = (w.length || w.width || 3.0) / 2;
+            const px = w.position ? (w.position.x || 0) : 0;
+            const pz = w.position ? (w.position.z || 0) : 0;
+            w.start = { x: px - hw, z: pz };
+            w.end = { x: px + hw, z: pz };
+          }
           const dx = w.end.x - w.start.x;
           const dz = w.end.z - w.start.z;
           const len = Math.sqrt(dx * dx + dz * dz);
@@ -3411,7 +3464,7 @@
             wallMesh.rotation.y = -angle;
             wallMesh.castShadow = true;
             wallMesh.receiveShadow = true;
-            wallMesh.userData = { isWall: true, wallId: w.id, floorId: w.floorId };
+            wallMesh.userData = { isWall: true, wallId: w.id, objectId: w.id, floorId: w.floorId };
             wallsGroup.add(wallMesh);
           } else {
             // Sort openings along wall by offsetRatio
@@ -3586,30 +3639,36 @@
           const rMesh = new THREE.Mesh(geom, mat);
           rMesh.position.y = 0.05;
           rMesh.receiveShadow = true;
-          rMesh.userData = { isFloor: true, roomId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
+          rMesh.userData = { isFloor: true, roomId: r.id, objectId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
           floorMeshes[r.id] = rMesh;
           wallsGroup.add(rMesh);
         });
       }
 
-      // Render custom primitives, slabs, columns from state.objects
+      // Render custom primitives, slabs, columns, walls, floors from state.objects
       if (pState.objects && pState.objects.length > 0) {
         pState.objects.forEach(obj => {
           const type = (obj.type || obj['тип'] || '').toLowerCase();
-          if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна'].includes(type)) {
-            const w = obj.width || obj['ширина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : 1.0);
-            const h = obj.height || obj['высота'] || (type.includes('slab') || type.includes('перекрытие') ? 0.20 : (type.includes('column') || type.includes('колонна') ? 3.0 : 1.0));
-            const d = obj.length || obj['длина'] || obj.thickness || obj['толщина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : 1.0);
+          if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна', 'wall', 'стена', 'floor', 'пол'].includes(type)) {
+            if ((type.includes('wall') || type.includes('стена')) && (pState.walls || []).some(w => w.id === obj.id)) return;
+            if ((type.includes('floor') || type.includes('пол')) && (pState.rooms || []).some(r => r.id === obj.id)) return;
+
+            const w = obj.width || obj['ширина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : ((type.includes('wall') || type.includes('стена')) ? 3.0 : ((type.includes('floor') || type.includes('пол')) ? 4.0 : 1.0)));
+            const h = obj.height || obj['высота'] || (type.includes('slab') || type.includes('перекрытие') ? 0.20 : (type.includes('column') || type.includes('колонна') ? 3.0 : ((type.includes('wall') || type.includes('стена')) ? 3.0 : ((type.includes('floor') || type.includes('пол')) ? 0.05 : 1.0))));
+            const d = obj.thickness || obj['толщина'] || obj.length || obj['длина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : ((type.includes('wall') || type.includes('стена')) ? 0.20 : ((type.includes('floor') || type.includes('пол')) ? 4.0 : 1.0)));
             const pos = obj.position || obj['позиция'] || { x: 0, y: h / 2, z: 0 };
             const rot = obj.rotation || obj['поворот'] || { x: 0, y: 0, z: 0 };
             let mat = sharedMats.plaster;
             if (type.includes('slab') || type.includes('перекрытие')) mat = sharedMats.wallCutCap || sharedMats.plaster;
             else if (type.includes('column') || type.includes('колонна')) mat = sharedMats.travertine || sharedMats.plaster;
+            else if (type.includes('floor') || type.includes('пол')) mat = sharedMats.oak;
             else if (obj.material === 'oak' || obj['материал'] === 'oak') mat = sharedMats.oak;
 
             const mesh = createBox(w, h, d, pos.x, pos.y, pos.z, mat);
             mesh.rotation.y = rot.y || 0;
             mesh.userData = { isCustomObject: true, objectId: obj.id, objType: type, objData: obj };
+            if (type.includes('wall') || type.includes('стена')) mesh.userData.isWall = true;
+            if (type.includes('floor') || type.includes('пол')) mesh.userData.isFloor = true;
             wallsGroup.add(mesh);
           }
         });
@@ -6557,16 +6616,19 @@
           });
         }
 
-        // 3b. Custom Primitives (Cube, Column, Slab) on CAD
+        // 3b. Custom Primitives (Cube, Column, Slab, Wall, Floor) on CAD
         if (pState.objects && pState.objects.length > 0) {
           pState.objects.forEach(obj => {
             const type = (obj.type || obj['тип'] || '').toLowerCase();
-            if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна'].includes(type)) {
+            if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна', 'wall', 'стена', 'floor', 'пол'].includes(type)) {
+              if ((type.includes('wall') || type.includes('стена')) && (pState.walls || []).some(w => w.id === obj.id)) return;
+              if ((type.includes('floor') || type.includes('пол')) && (pState.rooms || []).some(r => r.id === obj.id)) return;
+
               const pos = obj.position || obj['позиция'] || { x: 0, z: 0 };
               const sp = window.toSvgCoords(pos.x, pos.z);
-              const w = (obj.width || obj['ширина'] || 1.0) * 50;
-              const d = (obj.length || obj['длина'] || obj.thickness || obj['толщина'] || 1.0) * 50;
-              const label = (type.includes('column') || type.includes('колонна')) ? 'Колонна' : ((type.includes('slab') || type.includes('перекрытие')) ? 'Плита' : 'Куб');
+              const w = (obj.width || obj['ширина'] || (type.includes('column') || type.includes('колонна') ? 0.4 : ((type.includes('wall') || type.includes('стена')) ? 3.0 : ((type.includes('floor') || type.includes('пол')) ? 4.0 : 1.0)))) * 50;
+              const d = (obj.thickness || obj['толщина'] || obj.length || obj['длина'] || (type.includes('column') || type.includes('колонна') ? 0.4 : ((type.includes('wall') || type.includes('стена')) ? 0.2 : ((type.includes('floor') || type.includes('пол')) ? 4.0 : 1.0)))) * 50;
+              const label = (type.includes('column') || type.includes('колонна')) ? 'Колонна' : ((type.includes('slab') || type.includes('перекрытие')) ? 'Плита' : ((type.includes('wall') || type.includes('стена')) ? 'Стена' : ((type.includes('floor') || type.includes('пол')) ? 'Пол' : 'Куб')));
               markup += `
                 <g class="cad-primitive-group">
                   <rect x="${sp.x - w/2}" y="${sp.y - d/2}" width="${w}" height="${d}" fill="rgba(120, 120, 120, 0.12)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="2,2"/>
@@ -7484,6 +7546,254 @@
       renderCADSheet();
     }
     window.setBuilderTool = setBuilderTool;
+    // --- 3D VIEWPORT CREATION TOOLBAR & SELECTION SYSTEM ---
+    let currentCreateTool3D = null;
+    window.currentCreateTool3D = null;
+    let selectedCustomObjectId = null;
+    window.selectedCustomObjectId = null;
+
+    function set3DCreateTool(toolType) {
+      currentCreateTool3D = (currentCreateTool3D === toolType) ? null : toolType;
+      window.currentCreateTool3D = currentCreateTool3D;
+      document.querySelectorAll('.create-tool-btn').forEach(btn => btn.classList.remove('active'));
+      if (currentCreateTool3D) {
+        const btn = document.getElementById(`btn-create-${currentCreateTool3D}`);
+        if (btn) btn.classList.add('active');
+        const names = { wall: 'Стена', floor: 'Пол', ceiling: 'Перекрытие', cube: 'Куб', column: 'Колонна' };
+        showToast(`Инструмент: ${names[currentCreateTool3D] || currentCreateTool3D}. Кликните на сетку в 3D.`);
+      }
+    }
+    window.set3DCreateTool = set3DCreateTool;
+
+    function place3DObject(type, x, z) {
+      recordUndoState(`Создание: ${type}`);
+      const defaults = {
+        wall:    { w: 3.0, h: 3.0, d: 0.20 },
+        floor:   { w: 4.0, h: 0.05, d: 4.0 },
+        ceiling: { w: 4.0, h: 0.20, d: 4.0 },
+        cube:    { w: 1.0, h: 1.0, d: 1.0 },
+        column:  { w: 0.40, h: 3.0, d: 0.40 }
+      };
+      const def = defaults[type] || { w: 1.0, h: 1.0, d: 1.0 };
+      const id = `obj_${type}_${Date.now()}`;
+      const yPos = def.h / 2;
+      const newObj = {
+        id,
+        type,
+        'тип': type,
+        floor: 1,
+        'этаж': 1,
+        position: { x, y: yPos, z },
+        'позиция': { x, y: yPos, z },
+        rotation: { x: 0, y: 0, z: 0 },
+        'поворот': { x: 0, y: 0, z: 0 },
+        length: def.w,
+        'длина': def.w,
+        width: def.w,
+        'ширина': def.w,
+        height: def.h,
+        'высота': def.h,
+        thickness: def.d,
+        'толщина': def.d,
+        material: type === 'floor' ? 'oak' : (type === 'column' ? 'travertine' : 'plaster'),
+        'материал': type === 'floor' ? 'oak' : (type === 'column' ? 'travertine' : 'plaster')
+      };
+
+      if (type === 'wall') {
+        newObj.start = { x: x - def.w / 2, z: z };
+        newObj.end = { x: x + def.w / 2, z: z };
+      } else if (type === 'floor') {
+        const hw = def.w / 2;
+        const hd = def.d / 2;
+        newObj.points = [
+          { x: x - hw, z: z - hd },
+          { x: x + hw, z: z - hd },
+          { x: x + hw, z: z + hd },
+          { x: x - hw, z: z + hd }
+        ];
+        newObj.name = 'Пользовательский пол';
+        newObj.area = def.w * def.d;
+      }
+
+      store.addProjectObject(newObj);
+      rebuild3DArchitecture();
+      renderCADSheet();
+
+      // Find mesh and select
+      const mesh = wallsGroup.children.find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
+      if (mesh) {
+        selectCustomObject(mesh);
+      }
+      const names = { wall: 'Стена', floor: 'Пол', ceiling: 'Перекрытие', cube: 'Куб', column: 'Колонна' };
+      showToast(`Создан объект: ${names[type] || type} (${Math.round(def.w * 1000)}×${Math.round(def.d * 1000)}×${Math.round(def.h * 1000)} мм)`);
+    }
+    window.place3DObject = place3DObject;
+
+    function selectCustomObject(mesh) {
+      if (!mesh) return;
+      selectedFurnitureId = null;
+      window.selectedFurnitureId = null;
+      selectedCustomObjectId = mesh.userData.objectId || mesh.userData.wallId || mesh.userData.roomId || null;
+      window.selectedCustomObjectId = selectedCustomObjectId;
+
+      updateSelectionOutline(mesh);
+      attachGizmo(mesh);
+      updateInspectorForCustomObject3D(mesh);
+      showWallDimBadge(mesh);
+    }
+    window.selectCustomObject = selectCustomObject;
+
+    function updateInspectorForCustomObject3D(mesh) {
+      const ud = mesh.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const st = store.getState();
+      const obj = (st.objects || []).find(o => o.id === objId);
+
+      const fCard = document.getElementById('inspect-furniture-card');
+      const dCard = document.getElementById('inspect-door-card');
+      const eCard = document.getElementById('inspect-empty-card');
+      if (fCard) fCard.style.display = 'block';
+      if (dCard) dCard.style.display = 'none';
+      if (eCard) eCard.style.display = 'none';
+
+      const badgeId = document.getElementById('inspector-badge-id');
+      if (badgeId) badgeId.innerText = `ID: #${objId || 'custom'}`;
+
+      const type = ud.objType || (ud.isWall ? 'wall' : ud.isFloor ? 'floor' : 'object');
+      const typeNames = {
+        wall: 'Стена',
+        floor: 'Пол',
+        ceiling: 'Перекрытие',
+        cube: 'Куб',
+        column: 'Колонна',
+        slab: 'Перекрытие'
+      };
+
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+
+      const nameEl = document.getElementById('inspect-obj-name');
+      if (nameEl) nameEl.innerText = `${typeNames[type] || 'Конструкция'} ${Math.round(size.x * 1000)} мм`;
+
+      const brandEl = document.getElementById('inspect-obj-brand');
+      if (brandEl) brandEl.innerText = 'Архитектурный элемент';
+
+      const dimsEl = document.getElementById('inspect-dims');
+      if (dimsEl) dimsEl.innerHTML = `${Math.round(size.x * 1000)} × ${Math.round(size.z * 1000)} × ${Math.round(size.y * 1000)}&nbsp;мм`;
+
+      const matEl = document.getElementById('inspect-material');
+      if (matEl) matEl.innerText = obj?.material || 'Минеральная штукатурка';
+
+      const priceEl = document.getElementById('inspect-price');
+      if (priceEl) priceEl.innerText = 'Включено в смету АР';
+
+      const roomEl = document.getElementById('inspect-room-name');
+      if (roomEl) roomEl.innerText = 'Архитектура проекта';
+
+      const inpL = document.getElementById('inp-gizmo-dim-length');
+      const inpH = document.getElementById('inp-gizmo-dim-height');
+      const inpT = document.getElementById('inp-gizmo-dim-thick');
+      if (inpL) inpL.value = size.x.toFixed(2);
+      if (inpH) inpH.value = size.y.toFixed(2);
+      if (inpT) inpT.value = size.z.toFixed(2);
+
+      updateInspectorTransformFields(mesh);
+    }
+    window.updateInspectorForCustomObject3D = updateInspectorForCustomObject3D;
+
+    function onInspectorDimInput(dim, val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) return;
+      if (!attachedGizmoTarget) return;
+
+      recordUndoState(`Изменение размера ${dim}`);
+      const mesh = attachedGizmoTarget;
+      const ud = mesh.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+
+      const box = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+
+      let newW = size.x;
+      let newH = size.y;
+      let newD = size.z;
+
+      if (dim === 'length') newW = num;
+      if (dim === 'height') newH = num;
+      if (dim === 'thickness') newD = num;
+
+      if (mesh.geometry) mesh.geometry.dispose();
+      mesh.geometry = new THREE.BoxGeometry(newW, newH, newD);
+      mesh.geometry.setAttribute('uv2', mesh.geometry.attributes.uv.clone());
+      mesh.position.y = newH / 2;
+
+      if (objId) {
+        store.updateProjectObject(objId, {
+          width: newW, 'ширина': newW,
+          height: newH, 'высота': newH,
+          length: newD, 'длина': newD,
+          thickness: newD, 'толщина': newD,
+          position: { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z },
+          'позиция': { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z }
+        });
+        const st = store.getState();
+        const w = (st.walls || []).find(ww => ww.id === objId);
+        if (w) {
+          w.height = newH;
+          w.thickness = newD;
+          if (dim === 'length' && w.start && w.end) {
+            const dx = w.end.x - w.start.x;
+            const dz = w.end.z - w.start.z;
+            const angle = Math.atan2(dz, dx);
+            w.end.x = w.start.x + Math.cos(angle) * num;
+            w.end.z = w.start.z + Math.sin(angle) * num;
+          }
+          store.saveState();
+        }
+      }
+
+      updateSelectionOutline(mesh);
+      showWallDimBadge(mesh);
+      renderCADSheet();
+    }
+    window.onInspectorDimInput = onInspectorDimInput;
+
+    function showWallDimBadge(mesh) {
+      const badge = document.getElementById('wall-3d-dim-badge');
+      if (!badge) return;
+      if (!mesh || !renderer || !camera) {
+        badge.style.display = 'none';
+        return;
+      }
+      const box = new THREE.Box3().setFromObject(mesh);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+
+      const topCenter = new THREE.Vector3(center.x, box.max.y + 0.15, center.z);
+      const scr = topCenter.clone().project(camera);
+      if (scr.z > 1) {
+        badge.style.display = 'none';
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = ((scr.x + 1) * 0.5) * rect.width;
+      const y = ((-scr.y + 1) * 0.5) * rect.height;
+
+      const lenMm = Math.round(size.x * 1000);
+      const thickMm = Math.round(size.z * 1000);
+      const hMm = Math.round(size.y * 1000);
+
+      badge.style.display = 'block';
+      badge.style.left = `${Math.round(x)}px`;
+      badge.style.top = `${Math.round(y)}px`;
+      badge.innerHTML = `<strong>${lenMm}</strong>&nbsp;мм&nbsp;<span style="opacity:0.75; font-size:10px;">(${thickMm}×${hMm})</span>`;
+    }
+    window.showWallDimBadge = showWallDimBadge;
+
 
     async function handleUnderlayFileUpload(event) {
       const file = event.target.files[0];
@@ -8006,6 +8316,10 @@
 
     function selectFurnitureObject(group, animateCam = true) {
       if (typeof deselectDoorObject === 'function') deselectDoorObject();
+      selectedCustomObjectId = null;
+      window.selectedCustomObjectId = null;
+      const dimBadge = document.getElementById('wall-3d-dim-badge');
+      if (dimBadge) dimBadge.style.display = 'none';
       if (!group || !group.userData || !group.userData.item) return;
       selectedFurnitureId = group.userData.id;
       window.selectedFurnitureId = selectedFurnitureId;
@@ -8033,6 +8347,10 @@
     function deselectFurnitureObject(animateCam = false) {
       selectedFurnitureId = null;
       window.selectedFurnitureId = null;
+      selectedCustomObjectId = null;
+      window.selectedCustomObjectId = null;
+      const dimBadge = document.getElementById('wall-3d-dim-badge');
+      if (dimBadge) dimBadge.style.display = 'none';
       updateSelectionOutline(null);
       if (typeof transformControls !== 'undefined' && transformControls) {
         transformControls.detach();
@@ -8272,6 +8590,19 @@
     function onSingleClickCanvas() {
       raycaster.setFromCamera(mousePos, camera);
 
+      // 0. Handle 3D creation tool click
+      if (currentCreateTool3D) {
+        const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const targetPoint = new THREE.Vector3();
+        raycaster.ray.intersectPlane(groundPlane, targetPoint);
+        if (targetPoint) {
+          const sx = Math.round(targetPoint.x / 0.05) * 0.05;
+          const sz = Math.round(targetPoint.z / 0.05) * 0.05;
+          place3DObject(currentCreateTool3D, sx, sz);
+        }
+        return;
+      }
+
       // 1. Check architectural opening doors (Д-1, Д-2, Д-3)
       const doorHits = raycaster.intersectObjects(doorsGroup.children, true);
       if (doorHits.length > 0) {
@@ -8283,7 +8614,7 @@
         }
       }
 
-      // 2. Check wall switches and custom openings
+      // 2. Check wall switches and custom openings, plus custom objects, walls, floors
       const wallHits = raycaster.intersectObjects(wallsGroup.children, true);
       for (let i = 0; i < wallHits.length; i++) {
         let cur = wallHits[i].object;
@@ -8299,6 +8630,10 @@
           }
           if (cur.userData && cur.userData.isWallSwitch && cur.userData.roomId) {
             toggleRoomLighting(cur.userData.roomId);
+            return;
+          }
+          if (cur.userData && (cur.userData.isCustomObject || cur.userData.isWall || cur.userData.isFloor)) {
+            selectCustomObject(cur);
             return;
           }
           cur = cur.parent;
@@ -8346,6 +8681,17 @@
       // 4. Clicked on empty floor or exterior:
       if (selectedFurnitureId !== null) {
         deselectFurnitureObject(false);
+      }
+      if (selectedCustomObjectId !== null) {
+        selectedCustomObjectId = null;
+        window.selectedCustomObjectId = null;
+        const dimBadge = document.getElementById('wall-3d-dim-badge');
+        if (dimBadge) dimBadge.style.display = 'none';
+        if (typeof transformControls !== 'undefined' && transformControls) {
+          transformControls.detach();
+        }
+        updateSelectionOutline(null);
+        resetInspectorToEmpty();
       }
     }
 
@@ -8501,6 +8847,26 @@
     }
 
     function duplicateSelectedObject() {
+      if (selectedCustomObjectId) {
+        recordUndoState('Дублирование объекта');
+        const st = store.getState();
+        const orig = (st.objects || []).find(o => o.id === selectedCustomObjectId);
+        if (orig) {
+          const copy = JSON.parse(JSON.stringify(orig));
+          copy.id = `obj_${copy.type || 'item'}_${Date.now()}`;
+          if (copy.position) {
+            copy.position.x += 0.5;
+            if (copy['позиция']) copy['позиция'].x += 0.5;
+          }
+          store.addProjectObject(copy);
+          rebuild3DArchitecture();
+          renderCADSheet();
+          const mesh = wallsGroup.children.find(c => c.userData && c.userData.objectId === copy.id);
+          if (mesh) selectCustomObject(mesh);
+          showToast('Копия объекта создана');
+        }
+        return;
+      }
       recordUndoState('Дублирование объекта');
       const copy = store.duplicateFurniture(selectedFurnitureId);
       if (copy) {
@@ -8513,6 +8879,20 @@
     }
 
     function deleteSelectedObject() {
+      if (selectedCustomObjectId) {
+        recordUndoState('Удаление объекта');
+        store.deleteProjectObject(selectedCustomObjectId);
+        selectedCustomObjectId = null;
+        window.selectedCustomObjectId = null;
+        detachGizmo();
+        const dimBadge = document.getElementById('wall-3d-dim-badge');
+        if (dimBadge) dimBadge.style.display = 'none';
+        rebuild3DArchitecture();
+        renderCADSheet();
+        resetInspectorToEmpty();
+        showToast('Объект удален');
+        return;
+      }
       recordUndoState('Удаление объекта');
       if (store.deleteFurniture(selectedFurnitureId)) {
         detachGizmo();
@@ -8603,6 +8983,10 @@
       TWEEN.update(time);
       if (controls && controls.enabled) {
         controls.update();
+      }
+      if (attachedGizmoTarget && attachedGizmoTarget.userData && 
+          (attachedGizmoTarget.userData.isWall || attachedGizmoTarget.userData.isCustomObject || attachedGizmoTarget.userData.isFloor)) {
+        if (typeof showWallDimBadge === 'function') showWallDimBadge(attachedGizmoTarget);
       }
       if (window.walkMode && typeof updateWalkMovement === 'function') {
         updateWalkMovement(time);
