@@ -32,6 +32,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="supabase-config.js"></script>
   <script src="nexora-supabase.js"></script>
+  <script src="nexora-floors-roof.js"></script>
 
   <style>
     * {
@@ -349,6 +350,63 @@
     }
 
     /* 3D Creation Toolbar */
+    .viewport-floor-bar {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px 8px;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      white-space: nowrap;
+    }
+    .floor-pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 9px;
+      transition: all 0.15s;
+      font-family: var(--font-mono, monospace);
+    }
+    .floor-pill-btn:hover { border-color: var(--border); color: var(--text); }
+    .floor-pill-btn.active {
+      background: var(--gold, #c8a876);
+      color: var(--bg, #1a1a18);
+      border-color: var(--gold, #c8a876);
+    }
+    /* Roof inspector panel */
+    #roof-inspector-panel {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      z-index: 25;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.14);
+      display: none;
+      min-width: 210px;
+    }
+    #roof-inspector-panel.visible { display: block; }
+    .roof-insp-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:12px; }
+    .roof-insp-row label { color:var(--text-muted); flex:1; }
+    .roof-insp-row input, .roof-insp-row select {
+      width: 90px; padding: 3px 6px; font-size:12px;
+      background: var(--bg-input, var(--surface-2));
+      border: 1px solid var(--border); border-radius: 4px; color: var(--text);
+    }
+
     .viewport-create-bar {
       position: absolute;
       top: 52px;
@@ -2056,6 +2114,17 @@
           </button>
         </div>
 
+        <!-- 3D Floor Switcher Bar -->
+        <div class="viewport-floor-bar" id="viewport-floor-bar">
+          <span class="create-bar-title" id="3d-active-floor-label">Все этажи</span>
+          <div id="3d-floor-pills" style="display:inline-flex;gap:3px;align-items:center;"></div>
+          <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
+          <button class="mode-pill-btn" id="btn-explode-view" onclick="toggle3DExplodedView()" title="Разнесённый вид по этажам с анимацией">💥 Разнесённый</button>
+          <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
+          <span style="font-size:10px;color:var(--text-muted);padding:2px 4px;">Актив.&nbsp;этаж:</span>
+          <span id="3d-active-floor-badge" style="font-size:11px;font-weight:600;color:var(--gold,#c8a876);padding:2px 6px;background:var(--surface-2);border-radius:4px;"></span>
+        </div>
+
         <!-- 3D Creation Toolbar: Стена, Пол, Перекрытие, Куб, Колонна -->
         <div class="viewport-create-bar" id="viewport-create-bar">
           <span class="create-bar-title">Создать:</span>
@@ -3195,6 +3264,12 @@
     window.wallsGroup = wallsGroup;
     window.floorMeshes = floorMeshes;
 
+    // Expose to nexora-floors-roof.js
+    window._nexora3D_wallsGroup     = wallsGroup;
+    window._nexora3D_roofGroup      = roofGroup;
+    window._nexora3D_doorsGroup     = doorsGroup;
+    window._nexora3D_furnitureGroup = furnitureGroup;
+
     // --- UNITY-STYLE TRANSFORM CONTROLS (GIZMO & TWO-WAY BINDING) ---
     let transformControls = null;
     let attachedGizmoTarget = null;
@@ -4125,6 +4200,15 @@
         if (window.ceilingSpots) {
           Object.keys(window.ceilingSpots).forEach(k => { window.ceilingSpots[k] = []; });
         }
+        // Build roof from state for custom project
+        if (window.NexoraFloorsRoof && window.NexoraFloorsRoof.buildRoofFromState) {
+          window._nexora3D_sharedMats = sharedMats;
+          window.NexoraFloorsRoof.buildRoofFromState();
+          roofGroup.visible = !isCutaway;
+        }
+      }
+      if (window.sync3DFloorVisibility) {
+        window.sync3DFloorVisibility();
       }
     }
 
@@ -7695,14 +7779,19 @@
         column:  { w: 0.40, h: 3.0, d: 0.40 }
       };
       const def = defaults[type] || { w: 1.0, h: 1.0, d: 1.0 };
+      const activeFloor = (window.NexoraBuilder && window.NexoraBuilder.getActiveFloor) ? window.NexoraBuilder.getActiveFloor() : { id: 'floor_1', index: 1, elevation: 0.0, height: 3.0 };
+      const floorIdx = activeFloor.index || 1;
+      const floorId = activeFloor.id || `floor_${floorIdx}`;
+      const elevation = activeFloor.elevation || 0.0;
       const id = `obj_${type}_${Date.now()}`;
-      const yPos = def.h / 2;
+      const yPos = elevation + (def.h / 2);
       const newObj = {
         id,
         type,
         'тип': type,
-        floor: 1,
-        'этаж': 1,
+        floor: floorIdx,
+        'этаж': floorIdx,
+        floorId: floorId,
         position: { x, y: yPos, z },
         'позиция': { x, y: yPos, z },
         rotation: { x: 0, y: 0, z: 0 },
@@ -8560,7 +8649,8 @@
         const h = obj.height || 3;
         const d = obj.thickness || 0.2;
         const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
-        const name = obj.name || `${groups[t].title.slice(0, -1)} #${obj.id ? obj.id.slice(-4) : '1'}`;
+        const objFloor = obj.floor || obj['этаж'] || (obj.floorId ? obj.floorId.replace('floor_', '') : '1');
+        const name = `${obj.name || `${groups[t].title.slice(0, -1)} #${obj.id ? obj.id.slice(-4) : '1'}`} [Этаж ${objFloor}]`;
 
         groups[t].items.push({
           id: obj.id,
@@ -8887,6 +8977,10 @@
         html += `<button class="cad-tool-btn ${f.id === activeId ? 'active' : ''}" onclick="setActiveFloorFromUI('${f.id}')">${f.name}</button>`;
       });
       container.innerHTML = html;
+      if (window.render3DFloorPills) window.render3DFloorPills();
+      if (window.NexoraFloorsRoof && window.NexoraFloorsRoof.update3DCreateBarFloorLabel) {
+        window.NexoraFloorsRoof.update3DCreateBarFloorLabel();
+      }
     }
     window.renderFloorsPills = renderFloorsPills;
 
@@ -8898,6 +8992,40 @@
       }
     }
     window.addFloorFromUI = addFloorFromUI;
+
+    function duplicateFloorFromUI(floorId, includeFurn) {
+      if (window.NexoraBuilder) {
+        const fId = floorId || window.NexoraBuilder.activeFloorId;
+        window.NexoraBuilder.duplicateFloor(fId, includeFurn);
+        renderFloorsPills();
+        rebuild3DArchitecture();
+      }
+    }
+    window.duplicateFloorFromUI = duplicateFloorFromUI;
+
+    function deleteFloorFromUI(floorId) {
+      if (window.NexoraBuilder) {
+        const fId = floorId || window.NexoraBuilder.activeFloorId;
+        const floors = window.NexoraBuilder.getFloors();
+        const fObj = floors.find(f => f.id === fId);
+        const name = fObj ? fObj.name : 'этаж';
+        if (confirm(`Вы уверены, что хотите удалить ${name}?`)) {
+          window.NexoraBuilder.deleteFloor(fId);
+          renderFloorsPills();
+          rebuild3DArchitecture();
+        }
+      }
+    }
+    window.deleteFloorFromUI = deleteFloorFromUI;
+
+    function setFloorHeightFromUI(floorId, heightM) {
+      if (window.NexoraBuilder) {
+        window.NexoraBuilder.setFloorHeight(floorId, heightM);
+        renderFloorsPills();
+        rebuild3DArchitecture();
+      }
+    }
+    window.setFloorHeightFromUI = setFloorHeightFromUI;
 
     function setActiveFloorFromUI(id) {
       if (window.NexoraBuilder) {

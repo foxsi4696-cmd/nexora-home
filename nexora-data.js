@@ -1793,15 +1793,23 @@
         ? customPos.z
         : (room && room.bounds ? (room.bounds.minZ + room.bounds.maxZ) / 2 : 0);
 
+      const activeFloor = (global.NexoraBuilder && global.NexoraBuilder.getActiveFloor) ? global.NexoraBuilder.getActiveFloor() : null;
+      const floorIdx = activeFloor ? (activeFloor.index || 1) : 1;
+      const floorId = activeFloor ? (activeFloor.id || `floor_${floorIdx}`) : 'floor_1';
+      const floorElev = activeFloor ? (activeFloor.elevation || 0.0) : 0.0;
+
       const newItem = {
         id: `furn_${catItem.meshType}_${Date.now()}`,
         name: catItem.name,
         category: catItem.category,
         roomId: targetRoomId,
+        floor: floorIdx,
+        'этаж': floorIdx,
+        floorId: floorId,
         brand: catItem.brand,
         meshType: catItem.meshType,
         posX: Math.round(posX * 100) / 100,
-        posY: 0.16,
+        posY: Math.round((floorElev + 0.16) * 100) / 100,
         posZ: Math.round(posZ * 100) / 100,
         rotY: 0,
         w: catItem.w,

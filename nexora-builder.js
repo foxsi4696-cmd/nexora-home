@@ -284,7 +284,7 @@
       return false;
     }
 
-    duplicateFloor(floorId) {
+    duplicateFloor(floorId, includeFurniture = false) {
       const floors = this.getFloors();
       if (floors.length >= 6) {
         if (window.showToast) window.showToast('Максимум 6 этажей');
@@ -293,19 +293,88 @@
       const target = floors.find(f => f.id === floorId);
       if (!target) return null;
       const added = this.addFloor();
-      // copy walls and rooms on this floor
       const state = global.NexoraStore.getState();
+      
+      // 1. Copy walls
+      const wallIdMap = {};
       if (state.walls) {
         const floorWalls = state.walls.filter(w => w.floorId === floorId);
         floorWalls.forEach(w => {
           const wCopy = JSON.parse(JSON.stringify(w));
-          wCopy.id = `wall_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          const newId = `wall_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          wallIdMap[w.id] = newId;
+          wCopy.id = newId;
           wCopy.floorId = added.id;
+          wCopy.floor = added.index;
+          wCopy['этаж'] = added.index;
+          if (wCopy.position) {
+            wCopy.position.y = added.elevation + ((wCopy.height || 3.0) / 2);
+          }
           state.walls.push(wCopy);
+          if (state.objects) {
+            const norm = (global.normalizeProjectObject) ? global.normalizeProjectObject({ ...wCopy, type: 'wall' }) : wCopy;
+            state.objects.push(norm);
+          }
         });
       }
+
+      // 2. Copy rooms (polygons)
+      if (state.rooms) {
+        const floorRooms = state.rooms.filter(r => r.floorId === floorId || (!r.floorId && floorId === 'floor_1'));
+        floorRooms.forEach(r => {
+          const rCopy = JSON.parse(JSON.stringify(r));
+          rCopy.id = `rm_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          rCopy.floorId = added.id;
+          rCopy.floor = added.index;
+          rCopy['этаж'] = added.index;
+          state.rooms.push(rCopy);
+          if (state.objects) {
+            const norm = (global.normalizeProjectObject) ? global.normalizeProjectObject({ ...rCopy, type: 'floor' }) : rCopy;
+            state.objects.push(norm);
+          }
+        });
+      }
+
+      // 3. Copy openings (doors/windows linked to duplicated walls)
+      if (state.openings) {
+        const floorOpenings = state.openings.filter(o => o.floorId === floorId || wallIdMap[o.wallId]);
+        floorOpenings.forEach(op => {
+          const oCopy = JSON.parse(JSON.stringify(op));
+          oCopy.id = `op_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          oCopy.floorId = added.id;
+          oCopy.floor = added.index;
+          oCopy['этаж'] = added.index;
+          if (wallIdMap[op.wallId]) oCopy.wallId = wallIdMap[op.wallId];
+          state.openings.push(oCopy);
+          if (state.objects) {
+            const norm = (global.normalizeProjectObject) ? global.normalizeProjectObject({ ...oCopy, type: oCopy.type || 'door' }) : oCopy;
+            state.objects.push(norm);
+          }
+        });
+      }
+
+      // 4. Optionally copy furniture
+      if (includeFurniture && state.furnitureItems) {
+        const floorFurn = state.furnitureItems.filter(f => f.floorId === floorId || f.floor === target.index);
+        floorFurn.forEach(f => {
+          const fCopy = JSON.parse(JSON.stringify(f));
+          fCopy.id = `furn_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          fCopy.floorId = added.id;
+          fCopy.floor = added.index;
+          fCopy['этаж'] = added.index;
+          fCopy.posY = added.elevation + 0.16;
+          state.furnitureItems.push(fCopy);
+        });
+      }
+
+      if (global.NexoraStore) {
+        global.NexoraStore.saveState();
+        global.NexoraStore.recalculateEstimate();
+      }
+
       if (window.showToast) window.showToast(`Этаж дублирован как ${added.name}`);
       this.notify();
+      if (window.rebuild3DArchitecture) window.rebuild3DArchitecture();
       return added;
     }
 
