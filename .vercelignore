@@ -1,0 +1,47 @@
+# Dev server
+server.js
+server.log
+server-err.log
+
+# Logs
+*.log
+
+# Test / diagnostic scripts
+verify_*.js
+smoke-test*.js
+take_screenshot.js
+capture_*.js
+check_*.js
+debug_*.js
+diagnose_*.js
+inspect_*.js
+find_*.js
+fix_*.js
+generate_*.js
+analyze_*.js
+test_*.js
+update_*.js
+diag_*.js
+list_*.js
+scene_inspection.json
+
+# Screenshots and test images
+screenshots/
+ref_*.jpg
+ref_*.png
+villa_cutaway*.jpg
+villa_cutaway*.png
+test_shot.png
+
+# PowerShell scripts
+*.ps1
+
+# SQL schema (reference only, not served)
+supabase-schema.sql
+
+# Docs not needed in production
+PROGRESS.md
+LICENSES.md
+
+# Tools directory (if present)
+tools/
