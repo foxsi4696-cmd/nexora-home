@@ -1354,22 +1354,55 @@
   }
 ];
 
-  // --- MATERIALS LIBRARY ---
+  // --- MATERIALS LIBRARY (prices sourced from prices.json) ---
   const defaultMaterials = {
     floor: [
-      { id: 'mat_oak_nat', code: 'MAT-OAK-01', name: 'Дуб натуральный', desc: 'Инженерная доска с матовым УФ-лаком', color: 'var(--col-oak)', price: 34000 },
-      { id: 'mat_walnut', code: 'MAT-WAL-02', name: 'Орех американский', desc: 'Глубокий шоколадный оттенок, шелковистая текстура', color: 'var(--col-walnut)', price: 46000 },
-      { id: 'mat_travertine', code: 'MAT-TRV-03', name: 'Камень травертин', desc: 'Светло-бежевый природный камень с открытыми кавернами', color: 'var(--col-travertine)', price: 38000 },
-      { id: 'mat_marble_cal', code: 'MAT-MRB-04', name: 'Мрамор Calacatta', desc: 'Белоснежный итальянский мрамор с золотисто-серыми прожилками', color: 'var(--col-marble)', price: 62000 },
-      { id: 'mat_concrete', code: 'MAT-CNC-05', name: 'Бетон шлифованный', desc: 'Минеральный полированный микроцемент', color: 'var(--col-concrete)', price: 22000 },
-      { id: 'mat_porcelain_grey', code: 'MAT-POR-06', name: 'Керамогранит серый', desc: 'Крупноформатные плиты 1200×2800 мм с фактурой камня', color: 'var(--border)', price: 28000 }
+      { id: 'mat_oak_nat', code: 'MAT-OAK-01', name: 'Дуб натуральный', desc: 'Инженерная доска с матовым УФ-лаком', color: 'var(--col-oak)' },
+      { id: 'mat_walnut', code: 'MAT-WAL-02', name: 'Орех американский', desc: 'Глубокий шоколадный оттенок, шелковистая текстура', color: 'var(--col-walnut)' },
+      { id: 'mat_travertine', code: 'MAT-TRV-03', name: 'Камень травертин', desc: 'Светло-бежевый природный камень с открытыми кавернами', color: 'var(--col-travertine)' },
+      { id: 'mat_marble_cal', code: 'MAT-MRB-04', name: 'Мрамор Calacatta', desc: 'Белоснежный итальянский мрамор с золотисто-серыми прожилками', color: 'var(--col-marble)' },
+      { id: 'mat_concrete', code: 'MAT-CNC-05', name: 'Бетон шлифованный', desc: 'Минеральный полированный микроцемент', color: 'var(--col-concrete)' },
+      { id: 'mat_porcelain_grey', code: 'MAT-POR-06', name: 'Керамогранит серый', desc: 'Крупноформатные плиты 1200×2800 мм с фактурой камня', color: 'var(--border)' }
     ],
     wall: [
-      { id: 'mat_plaster_ivory', code: 'MAT-PLS-07', name: 'Штукатурка слоновая кость', desc: 'Дышащая минеральная известковая штукатурка', color: 'var(--col-plaster)', price: 12000 },
-      { id: 'mat_wood_slats', code: 'MAT-SLT-08', name: 'Деревянные рейки дуб', desc: 'Акустические реечные панели из шпонированного МДФ', color: 'var(--col-oak)', price: 28000 },
-      { id: 'mat_stone_panels', code: 'MAT-STN-09', name: 'Панели травертин', desc: 'Облицовочные стеновые плиты 600×1200 мм', color: 'var(--col-travertine)', price: 42000 },
-      { id: 'mat_graphite_panel', code: 'MAT-GRP-10', name: 'Графитовые панели', desc: 'Матовые крупноформатные фасадные панели', color: 'var(--col-graphite)', price: 31000 }
+      { id: 'mat_plaster_ivory', code: 'MAT-PLS-07', name: 'Штукатурка слоновая кость', desc: 'Дышащая минеральная известковая штукатурка', color: 'var(--col-plaster)' },
+      { id: 'mat_wood_slats', code: 'MAT-SLT-08', name: 'Деревянные рейки дуб', desc: 'Акустические реечные панели из шпонированного МДФ', color: 'var(--col-oak)' },
+      { id: 'mat_stone_panels', code: 'MAT-STN-09', name: 'Панели травертин', desc: 'Облицовочные стеновые плиты 600×1200 мм', color: 'var(--col-travertine)' },
+      { id: 'mat_graphite_panel', code: 'MAT-GRP-10', name: 'Графитовые панели', desc: 'Матовые крупноформатные фасадные панели', color: 'var(--col-graphite)' }
     ]
+  };
+
+  // Legacy fallback prices (used ONLY if an item is not found in prices.json)
+  const legacyFallbackPrices = {
+    mat_oak: 34000,
+    oak: 34000,
+    mat_oak_nat: 34000,
+    mat_walnut: 46000,
+    walnut: 46000,
+    mat_travertine: 38000,
+    travertine: 38000,
+    mat_marble_cal: 62000,
+    mat_marble: 62000,
+    marble: 62000,
+    mat_concrete: 22000,
+    concrete: 22000,
+    mat_porcelain_grey: 28000,
+    mat_porcelain: 28000,
+    porcelain: 28000,
+    mat_plaster_ivory: 12000,
+    mat_plaster: 12000,
+    plaster: 12000,
+    mat_wood_slats: 28000,
+    mat_slats: 28000,
+    slats: 28000,
+    mat_stone_panels: 42000,
+    mat_stone: 42000,
+    stone: 42000,
+    mat_graphite_panel: 31000,
+    mat_graphite: 31000,
+    graphite: 31000,
+    door_generic: 180000,
+    window_generic: 120000
   };
 
   // --- HARMONIZED ESTIMATE ---
@@ -1450,6 +1483,10 @@
   global.normalizeProjectObject = normalizeProjectObject;
 
   // --- STATE CONTAINER ---
+  const pricesStore = new Map();
+  let oldestPricesDate = '2026-11-03';
+  let pricesLoaded = false;
+
   let state = {
     projectMeta: {
       name: 'NEXORA CONTEMPORARY VILLA',
@@ -1481,6 +1518,109 @@
   }
 
   const NexoraStore = {
+    loadPrices(pricesArray) {
+      if (!Array.isArray(pricesArray)) return;
+      pricesStore.clear();
+      let oldestDate = null;
+      pricesArray.forEach(p => {
+        if (!p || !p.id) return;
+        const priceItem = {
+          id: p.id,
+          name: p.name || '',
+          category: p.category || '',
+          unit: p.unit || 'шт',
+          priceKzt: Number(p.priceKzt) || 0,
+          status: p.status || 'ориентировочно',
+          source: p.source || 'не указан',
+          updatedAt: p.updatedAt || '2026-11-03'
+        };
+        pricesStore.set(p.id, priceItem);
+        if (p.updatedAt) {
+          if (!oldestDate || p.updatedAt < oldestDate) {
+            oldestDate = p.updatedAt;
+          }
+        }
+      });
+      oldestPricesDate = oldestDate || '2026-11-03';
+      pricesLoaded = true;
+
+      // Synchronize catalog items
+      if (state.catalog) {
+        state.catalog.forEach(cat => {
+          const p = pricesStore.get(cat.id);
+          if (p) {
+            cat.price = p.priceKzt;
+            cat.priceStatus = p.status;
+            cat.priceMissing = false;
+            cat.priceUpdatedAt = p.updatedAt;
+          }
+        });
+      }
+
+      // Synchronize furniture items
+      if (state.furnitureItems) {
+        state.furnitureItems.forEach(f => {
+          const p = pricesStore.get(f.id) || pricesStore.get(f.meshType);
+          if (p) {
+            f.price = p.priceKzt;
+            f.priceStatus = p.status;
+            f.priceMissing = false;
+            f.priceUpdatedAt = p.updatedAt;
+          }
+        });
+      }
+
+      this.recalculateEstimate();
+      notify();
+    },
+
+    getPriceItem(id) {
+      if (!id) return null;
+      if (pricesStore.has(id)) {
+        const p = pricesStore.get(id);
+        return {
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          unit: p.unit,
+          priceKzt: p.priceKzt,
+          status: p.status,
+          source: p.source,
+          updatedAt: p.updatedAt,
+          missing: false
+        };
+      }
+      // Check prefix aliases
+      if (id.startsWith('mat_') && pricesStore.has(id.replace('mat_', ''))) {
+        const p = pricesStore.get(id.replace('mat_', ''));
+        return { ...p, missing: false };
+      }
+      if (!id.startsWith('mat_') && pricesStore.has('mat_' + id)) {
+        const p = pricesStore.get('mat_' + id);
+        return { ...p, missing: false };
+      }
+      // Fallback: position is NOT in prices.json
+      const fallback = (legacyFallbackPrices && legacyFallbackPrices[id] !== undefined)
+        ? legacyFallbackPrices[id]
+        : 0;
+      return {
+        id: id,
+        name: id,
+        priceKzt: fallback,
+        status: 'цена не найдена',
+        source: 'не указан',
+        updatedAt: oldestPricesDate || '2026-11-03',
+        missing: true
+      };
+    },
+
+    getPricesRelevanceDate() {
+      return oldestPricesDate || '2026-11-03';
+    },
+
+    getAllPrices() {
+      return Array.from(pricesStore.values());
+    },
     getState() {
       return state;
     },
@@ -1804,6 +1944,12 @@
       const floorId = activeFloor ? (activeFloor.id || `floor_${floorIdx}`) : 'floor_1';
       const floorElev = activeFloor ? (activeFloor.elevation || 0.0) : 0.0;
 
+      const pInfo = this.getPriceItem(catItem.id);
+      const itemPrice = (pInfo && !pInfo.missing) ? pInfo.priceKzt : (catItem.price || 0);
+      const itemStatus = (pInfo && !pInfo.missing) ? pInfo.status : 'цена не найдена';
+      const itemMissing = !pInfo || pInfo.missing;
+      const itemUpdatedAt = pInfo ? pInfo.updatedAt : null;
+
       const newItem = {
         id: `furn_${catItem.meshType}_${Date.now()}`,
         name: catItem.name,
@@ -1821,7 +1967,10 @@
         w: catItem.w,
         h: catItem.h,
         d: catItem.d,
-        price: catItem.price,
+        price: itemPrice,
+        priceStatus: itemStatus,
+        priceMissing: itemMissing,
+        priceUpdatedAt: itemUpdatedAt,
         qty: 1,
         color: catItem.color,
         materials: catItem.materials,
@@ -1836,7 +1985,22 @@
     },
 
     recalculateEstimate() {
-      const furnSum = (state.furnitureItems || []).reduce((acc, f) => acc + (f.price * (f.qty || 1)), 0);
+      // Furniture pricing sourced from prices.json by item.id
+      let furnSum = 0;
+      (state.furnitureItems || []).forEach(f => {
+        const pInfo = this.getPriceItem(f.id) || (f.meshType ? this.getPriceItem(f.meshType) : null);
+        if (pInfo && !pInfo.missing) {
+          f.price = pInfo.priceKzt;
+          f.priceStatus = pInfo.status;
+          f.priceMissing = false;
+          f.priceUpdatedAt = pInfo.updatedAt;
+        } else {
+          f.price = (typeof f.price === 'number') ? f.price : ((legacyFallbackPrices && legacyFallbackPrices[f.id]) || 0);
+          f.priceMissing = true;
+          f.priceStatus = 'цена не найдена';
+        }
+        furnSum += (f.price || 0) * (f.qty || 1);
+      });
       state.estimate.summary.furnitureAppliances = furnSum;
 
       // Dynamic calculation of materials/finishing from unified objects list
@@ -1862,9 +2026,37 @@
             area = 2 * (w*h + w*d + h*d);
           }
 
-          const unitP = obj.pricePerM2 || (obj.material === 'oak' ? 34000 : (obj.material === 'travertine' ? 38000 : 0));
+          const matKey = obj.materialId || obj.material || obj.id;
+          const pMat = this.getPriceItem(matKey);
+          let unitP = 0;
+          if (pMat && !pMat.missing) {
+            unitP = pMat.priceKzt;
+            obj.pricePerM2 = unitP;
+            obj.priceStatus = pMat.status;
+            obj.priceMissing = false;
+          } else {
+            unitP = obj.pricePerM2 || (legacyFallbackPrices && legacyFallbackPrices[matKey]) || 0;
+            obj.priceMissing = true;
+            obj.priceStatus = 'цена не найдена';
+          }
           const cost = obj.finishCost || Math.round(area * unitP);
           objectsFinishingSum += cost;
+        });
+      }
+
+      // Openings (doors and windows)
+      if (state.openings && state.openings.length > 0) {
+        state.openings.forEach(op => {
+          const pOp = this.getPriceItem(op.id) || this.getPriceItem(op.type === 'door' ? 'door_generic' : 'window_generic');
+          if (pOp && !pOp.missing) {
+            op.price = pOp.priceKzt;
+            op.priceStatus = pOp.status;
+            op.priceMissing = false;
+          } else {
+            op.price = (typeof op.price === 'number') ? op.price : ((legacyFallbackPrices && legacyFallbackPrices[op.id]) || (op.type === 'door' ? 180000 : 120000));
+            op.priceMissing = true;
+            op.priceStatus = 'цена не найдена';
+          }
         });
       }
 
@@ -1912,11 +2104,11 @@
 
     exportEstimateCSV() {
       const rows = [
-        ['№', 'Наименование позиции', 'Категория', 'Помещение / Раздел', 'Кол-во', 'Цена (₸)', 'Сумма (₸)']
+        ['№', 'Наименование позиции', 'Категория', 'Помещение / Раздел', 'Кол-во', 'Цена (₸)', 'Сумма (₸)', 'Статус цены']
       ];
 
       state.estimate.breakdown.forEach((b, i) => {
-        rows.push([i + 1, `"${b.category}"`, 'Раздел сметы', 'Вся вилла', '1 компл', b.sum, b.sum]);
+        rows.push([i + 1, `"${b.category}"`, 'Раздел сметы', 'Вся вилла', '1 компл', b.sum, b.sum, 'ориентировочно']);
       });
 
       rows.push([]);
@@ -1930,17 +2122,20 @@
           room ? `"${room.name}"` : 'Интерьер',
           f.qty || 1,
           f.price,
-          f.price * (f.qty || 1)
+          f.price * (f.qty || 1),
+          f.priceStatus || (f.priceMissing ? 'цена не найдена' : 'ориентировочно')
         ]);
       });
 
       rows.push([]);
-      rows.push(['', 'СТРОИТЕЛЬНО-МОНТАЖНЫЕ РАБОТЫ', '', '', '', '', state.estimate.summary.constructionMaterials]);
-      rows.push(['', 'ЧИСТОВАЯ ОТДЕЛКА', '', '', '', '', state.estimate.summary.interiorFinishing]);
-      rows.push(['', 'МЕБЕЛЬ И САНТЕХНИКА', '', '', '', '', state.estimate.summary.furnitureAppliances]);
-      rows.push(['', 'ИНЖЕНЕРНЫЕ СИСТЕМЫ', '', '', '', '', state.estimate.summary.engineeringInstall]);
-      rows.push(['', 'ОСВЕЩЕНИЕ', '', '', '', '', state.estimate.summary.lightingDecor]);
-      rows.push(['', 'ИТОГОВАЯ СМЕТА ПРОЕКТА', '', '', '', '', state.estimate.summary.grandTotal]);
+      rows.push(['', 'СТРОИТЕЛЬНО-МОНТАЖНЫЕ РАБОТЫ', '', '', '', '', state.estimate.summary.constructionMaterials, 'ориентировочно']);
+      rows.push(['', 'ЧИСТОВАЯ ОТДЕЛКА', '', '', '', '', state.estimate.summary.interiorFinishing, 'ориентировочно']);
+      rows.push(['', 'МЕБЕЛЬ И САНТЕХНИКА', '', '', '', '', state.estimate.summary.furnitureAppliances, 'ориентировочно']);
+      rows.push(['', 'ИНЖЕНЕРНЫЕ СИСТЕМЫ', '', '', '', '', state.estimate.summary.engineeringInstall, 'ориентировочно']);
+      rows.push(['', 'ОСВЕЩЕНИЕ', '', '', '', '', state.estimate.summary.lightingDecor, 'ориентировочно']);
+      rows.push(['', 'ИТОГОВАЯ СМЕТА ПРОЕКТА', '', '', '', '', state.estimate.summary.grandTotal, 'ориентировочно']);
+      rows.push([]);
+      rows.push(['', '* Цены справочные, уточняйте у поставщика', '', '', '', '', '', '']);
 
       const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1997,6 +2192,18 @@
       return false;
     }
   };
+
+  // Auto-load prices.json synchronously in Node.js test environment if available
+  if (typeof require !== 'undefined' && (typeof window === 'undefined' || !window.document)) {
+    try {
+      const _fs = require('fs');
+      const _path = require('path');
+      const _pPath = _path.join(__dirname, 'prices.json');
+      if (_fs.existsSync(_pPath)) {
+        NexoraStore.loadPrices(JSON.parse(_fs.readFileSync(_pPath, 'utf8')));
+      }
+    } catch(e) {}
+  }
 
   global.NexoraStore = NexoraStore;
 })(window);

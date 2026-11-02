@@ -2394,10 +2394,15 @@
               <div class="est-sum-badge">
                 <h2>Сводная смета строительства и комплектации</h2>
                 <p id="est-proj-subtitle">Проект: Одноэтажная резиденция «Nexora One» 108.0&nbsp;м² / Алматы, Казахстан</p>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:11.5px; color:var(--text-muted);">
+                  <span>Актуальность цен: <strong id="est-prices-relevance-val" style="color:var(--text); font-family:var(--font-mono);">2026-11-03</strong></span>
+                  <span class="mat-badge-approx" id="est-prices-badge">ориентировочно</span>
+                  <span style="font-style:italic; opacity:0.85;">· Цены справочные, уточняйте у поставщика</span>
+                </div>
               </div>
               <div style="text-align:right;">
                 <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:2px; font-family:var(--font-sans);">Итоговая стоимость проекта:</div>
-                <div class="est-total-num" id="est-grand-sum">48 500 000 ₸</div>
+                <div class="est-total-num" id="est-grand-sum">66 120 000 ₸</div>
               </div>
             </div>
 
@@ -2431,9 +2436,14 @@
               </tbody>
             </table>
 
-            <div style="display:flex; justify-content:flex-end; gap:8px;">
-              <button class="btn-header" onclick="exportEstimateCSV()">Экспорт CSV</button>
-              <button class="btn-header" onclick="window.print()">Распечатать смету</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:11.5px; color:var(--text-muted); font-style:italic;" id="est-table-disclaimer">
+                * Цены справочные, уточняйте у поставщика
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-header" onclick="exportEstimateCSV()">Экспорт CSV</button>
+                <button class="btn-header" onclick="window.print()">Распечатать смету</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2596,9 +2606,19 @@
             </tr>
             <tr>
               <td>Стоимость</td>
-              <td class="val-mono" id="inspect-price">1 450 000 ₸</td>
+              <td class="val-mono">
+                <span id="inspect-price">1 450 000 ₸</span>
+                <span class="mat-badge-approx" id="inspect-price-status" style="margin-left:6px; font-size:10px;">ориентировочно</span>
+              </td>
+            </tr>
+            <tr id="inspect-price-date-row">
+              <td>Актуальность цен</td>
+              <td class="val-mono" id="inspect-price-date" style="font-size:11px; color:var(--text-muted);">2026-11-03</td>
             </tr>
           </table>
+          <div style="font-size:10.5px; color:var(--text-muted); font-style:italic; padding:6px 0 2px;" id="inspect-price-disclaimer">
+            Цены справочные, уточняйте у поставщика
+          </div>
 
           <!-- Material & Texture Preset Picker -->
           <div class="inspect-material-section" id="inspect-material-section">
@@ -4769,6 +4789,17 @@
       }
       const priceEl = document.getElementById('inspect-price');
       if (priceEl) priceEl.innerText = 'Включено в смету АР';
+      const statusEl = document.getElementById('inspect-price-status');
+      if (statusEl) {
+        statusEl.innerText = 'ориентировочно';
+        statusEl.style.color = '';
+        statusEl.style.background = '';
+        statusEl.style.borderColor = '';
+      }
+      const dateEl = document.getElementById('inspect-price-date');
+      if (dateEl) {
+        dateEl.innerText = (store && store.getPricesRelevanceDate) ? store.getPricesRelevanceDate() : '2026-11-03';
+      }
       const roomEl = document.getElementById('inspect-room-name');
       if (roomEl) roomEl.innerText = 'Контур здания';
     }
@@ -6667,7 +6698,8 @@
       if (window.NexoraBuilder && window.NexoraBuilder.updateAutoFit) {
         window.NexoraBuilder.updateAutoFit();
       }
-      const _pStateMeta = (store && store.getState && store.getState().projectMeta) || {};
+      const pState = (store && store.getState) ? store.getState() : {};
+      const _pStateMeta = pState.projectMeta || {};
       const _stampName = _pStateMeta.name || 'Проект';
       const _stampArea = (_pStateMeta.totalArea || 0).toFixed(1);
       const _stampText = (_pStateMeta.totalArea && _pStateMeta.totalArea > 0)
@@ -6690,7 +6722,6 @@
       `;
 
       if (currentCadSheetKey === 'floor') {
-        const pState = store.getState();
         const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
 
         // 1. Floor Plan Underlay Image
@@ -8115,6 +8146,17 @@
 
       const priceEl = document.getElementById('inspect-price');
       if (priceEl) priceEl.innerText = 'Включено в смету АР';
+      const statusEl = document.getElementById('inspect-price-status');
+      if (statusEl) {
+        statusEl.innerText = 'ориентировочно';
+        statusEl.style.color = '';
+        statusEl.style.background = '';
+        statusEl.style.borderColor = '';
+      }
+      const dateEl = document.getElementById('inspect-price-date');
+      if (dateEl) {
+        dateEl.innerText = (store && store.getPricesRelevanceDate) ? store.getPricesRelevanceDate() : '2026-11-03';
+      }
 
       const roomEl = document.getElementById('inspect-room-name');
       if (roomEl) roomEl.innerText = 'Архитектура проекта';
@@ -9551,6 +9593,11 @@
         elSubtitle.innerHTML = `Проект: ${pMeta.name || 'Новый проект'} ${(pMeta.totalArea || 0).toFixed(1)}&nbsp;м² / Алматы, Казахстан`;
       }
 
+      // Update prices relevance date
+      const relDate = (store && store.getPricesRelevanceDate) ? store.getPricesRelevanceDate() : '2026-11-03';
+      const elRelVal = document.getElementById('est-prices-relevance-val');
+      if (elRelVal) elRelVal.innerText = relDate;
+
       const colTitle = document.getElementById('est-col-title');
       if (colTitle) colTitle.innerText = (tab === 'sections') ? 'Раздел строительной сметы' : 'Помещение / Комплектация';
 
@@ -9562,7 +9609,12 @@
         optData.sections.forEach(b => {
           html += `
             <tr>
-              <td>${b.category}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span>${b.category}</span>
+                  <span class="mat-badge-approx" style="font-size:10px; font-weight:500;">ориентировочно</span>
+                </div>
+              </td>
               <td class="num-cell">${b.sum.toLocaleString('ru-RU')} ₸</td>
               <td class="num-cell">${b.percent} %</td>
             </tr>
@@ -9573,7 +9625,10 @@
           html += `
             <tr>
               <td>
-                <div style="font-weight:600; color:var(--text);">${r.room}</div>
+                <div style="font-weight:600; color:var(--text); display:flex; align-items:center; gap:6px;">
+                  <span>${r.room}</span>
+                  <span class="mat-badge-approx" style="font-size:10px; font-weight:500;">ориентировочно</span>
+                </div>
                 <div style="font-size:11px; color:var(--text-muted);">${r.note}</div>
               </td>
               <td class="num-cell">${r.sum.toLocaleString('ru-RU')} ₸</td>
@@ -10127,6 +10182,33 @@
       document.getElementById('inspect-coords').innerText = `X: ${item.posX} м, Z: ${item.posZ} м`;
       document.getElementById('inspect-price').innerText = `${item.price.toLocaleString('ru-RU')} ₸`;
 
+      const pInfo = (store && store.getPriceItem) ? store.getPriceItem(item.id) : null;
+      const statusEl = document.getElementById('inspect-price-status');
+      const dateEl = document.getElementById('inspect-price-date');
+      const isMissing = pInfo ? pInfo.missing : (item.priceMissing || false);
+      const isApprox = pInfo ? (pInfo.status === 'ориентировочно') : true;
+      const relDate = (pInfo && pInfo.updatedAt) ? pInfo.updatedAt : ((store && store.getPricesRelevanceDate) ? store.getPricesRelevanceDate() : '2026-11-03');
+
+      if (dateEl) dateEl.innerText = relDate;
+      if (statusEl) {
+        if (isMissing) {
+          statusEl.innerText = 'цена не найдена';
+          statusEl.style.color = '#e74c3c';
+          statusEl.style.background = 'rgba(231,76,60,0.1)';
+          statusEl.style.borderColor = 'rgba(231,76,60,0.3)';
+        } else if (isApprox) {
+          statusEl.innerText = 'ориентировочно';
+          statusEl.style.color = '';
+          statusEl.style.background = '';
+          statusEl.style.borderColor = '';
+        } else {
+          statusEl.innerText = 'проверено';
+          statusEl.style.color = '#27ae60';
+          statusEl.style.background = 'rgba(39,174,96,0.1)';
+          statusEl.style.borderColor = 'rgba(39,174,96,0.3)';
+        }
+      }
+
       // Zone name
       const roomEl = document.getElementById('inspect-room-name');
       if (roomEl) {
@@ -10659,6 +10741,37 @@
 
     // --- SYNCHRONOUS INITIALIZATION ---
     store.init();
+
+    // Fetch prices.json with relative path and populate estimate & catalogs
+    fetch('prices.json')
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(pricesData => {
+        if (store && store.loadPrices) {
+          store.loadPrices(pricesData);
+        }
+        if (typeof MATERIAL_CATALOG !== 'undefined' && Array.isArray(MATERIAL_CATALOG)) {
+          MATERIAL_CATALOG.forEach(m => {
+            const p = store.getPriceItem(m.id);
+            if (p && !p.missing) {
+              m.pricePerM2 = p.priceKzt;
+              m.isApprox = (p.status === 'ориентировочно');
+              m.updatedAt = p.updatedAt;
+            }
+          });
+          if (typeof renderMaterialPresetsGrid === 'function') {
+            renderMaterialPresetsGrid();
+          }
+        }
+        renderCatalogGrid();
+        renderEstimateScreen();
+      })
+      .catch(err => {
+        console.warn('Could not load prices.json via fetch:', err);
+      });
+
     buildArchitecture();
     rebuildFurniture();
     renderCatalogGrid();
