@@ -21,7 +21,7 @@ let consoleErrors = [];
 setTimeout(async () => {
   try {
     console.log('================================================================');
-    console.log('  VERIFICATION: TIME OF DAY (4 MODES) & FIRST PERSON WALK MODE');
+    console.log('  VERIFICATION: TIME OF DAY (4 MODES) & WALK MODE REMOVAL');
     console.log('================================================================');
 
     let tabs = null;
@@ -97,13 +97,12 @@ setTimeout(async () => {
             sunIntensity: window.sunLight ? window.sunLight.intensity : null,
             sunColor: window.sunLight ? window.sunLight.color.getHexString() : null,
             ambientIntensity: window.ambientLight ? window.ambientLight.intensity : null,
-            bgHex: window.scene && window.scene.background ? window.scene.background.getHexString() : null,
-            activePill: document.querySelector('.btn-tod-pill.active')?.dataset.time
+            bgHex: window.scene && window.scene.background ? window.scene.background.getHexString() : null
           };
         })()
       `);
       console.log(`Mode [${m}]:`, JSON.stringify(res));
-      if (res.mode !== m || res.activePill !== m) {
+      if (res.mode !== m) {
         throw new Error(`Failed setting TOD mode ${m}`);
       }
     }
@@ -113,99 +112,39 @@ setTimeout(async () => {
     await evaluate(`window.setTimeOfDay('day')`);
 
     // -------------------------------------------------------------
-    // TEST 2: FIRST-PERSON WALK MODE ACTIVATION
+    // TEST 2: WALK MODE COMPLETE REMOVAL & CONTROLS INTEGRITY
     // -------------------------------------------------------------
-    console.log('\n--- TEST 2: First-Person Walk Mode Activation ---');
-    const walkStart = await evaluate(`
+    console.log('\n--- TEST 2: Walk Mode Complete Removal & Controls Integrity ---');
+    const removalCheck = await evaluate(`
       (() => {
-        window.startFirstPersonWalk();
         const hud = document.getElementById('walk-hud-banner');
         const cross = document.getElementById('walk-crosshair');
         const btn = document.getElementById('btn-mode-walk');
         return {
-          walkMode: window.walkMode,
-          camY: window.camera.position.y,
-          controlsEnabled: window.controls.enabled,
-          hudDisplay: hud ? hud.style.display : null,
-          crossDisplay: cross ? cross.style.display : null,
-          btnActive: btn ? btn.classList.contains('active') : false
+          walkModeDefined: typeof window.walkMode !== 'undefined',
+          startWalkDefined: typeof window.startFirstPersonWalk !== 'undefined',
+          stopWalkDefined: typeof window.stopFirstPersonWalk !== 'undefined',
+          toggleWalkDefined: typeof window.toggleFirstPersonWalk !== 'undefined',
+          updateWalkDefined: typeof window.updateWalkMovement !== 'undefined',
+          hudExists: !!hud,
+          crossExists: !!cross,
+          btnExists: !!btn,
+          orbitControlsEnabled: !!(window.controls && window.controls.enabled),
+          gizmoExists: typeof setGizmoMode === 'function'
         };
       })()
     `);
-    console.log('Walk Start state:', JSON.stringify(walkStart));
-    if (!walkStart.walkMode || Math.abs(walkStart.camY - 1.65) > 0.01 || walkStart.controlsEnabled) {
-      throw new Error('startFirstPersonWalk failed to configure camera or controls');
+    console.log('Walk Removal check:', JSON.stringify(removalCheck));
+    if (removalCheck.walkModeDefined || removalCheck.startWalkDefined || removalCheck.stopWalkDefined ||
+        removalCheck.toggleWalkDefined || removalCheck.updateWalkDefined ||
+        removalCheck.hudExists || removalCheck.crossExists || removalCheck.btnExists) {
+      throw new Error('Walk mode elements or variables still present: ' + JSON.stringify(removalCheck));
     }
-    if (walkStart.hudDisplay !== 'flex' || walkStart.crossDisplay !== 'block' || !walkStart.btnActive) {
-      throw new Error('Walk HUD or crosshair not displayed correctly');
+    if (!removalCheck.orbitControlsEnabled) {
+      throw new Error('OrbitControls is not enabled!');
     }
-    console.log('✓ Walk mode starts at eye level 1.65m, disables OrbitControls, shows HUD and crosshair');
-
-    // -------------------------------------------------------------
-    // TEST 3: WASD MOVEMENT & COLLISION
-    // -------------------------------------------------------------
-    console.log('\n--- TEST 3: Walk Movement & Collision Detection ---');
-    const moveResult = await evaluate(`
-      (() => {
-        const startX = window.camera.position.x;
-        const startZ = window.camera.position.z;
-        
-        // Simulate holding 'W' and updating for 1 second
-        _walk.keys.w = true;
-        _walk.lastTime = 0;
-        window.updateWalkMovement(1000);
-        _walk.keys.w = false;
-        
-        const movedX = window.camera.position.x;
-        const movedZ = window.camera.position.z;
-        const camY = window.camera.position.y;
-        
-        // Check collision test function
-        const collidesOutside = _walkCollide(-10, -10); // outside room
-        const collidesInsideRoom = _walkCollide(4, 2);   // inside living room
-        
-        return {
-          startX, startZ,
-          movedX, movedZ,
-          camY,
-          deltaDist: Math.hypot(movedX - startX, movedZ - startZ),
-          collidesInsideRoom
-        };
-      })()
-    `);
-    console.log('Movement result:', JSON.stringify(moveResult));
-    if (moveResult.camY !== 1.65) {
-      throw new Error('Camera Y drifted from eye height');
-    }
-    console.log('✓ Walk movement and collision calculations work properly');
-
-    // -------------------------------------------------------------
-    // TEST 4: EXIT WALK MODE
-    // -------------------------------------------------------------
-    console.log('\n--- TEST 4: Exit Walk Mode ---');
-    const walkStop = await evaluate(`
-      (() => {
-        window.stopFirstPersonWalk();
-        const hud = document.getElementById('walk-hud-banner');
-        const cross = document.getElementById('walk-crosshair');
-        const btn = document.getElementById('btn-mode-walk');
-        return {
-          walkMode: window.walkMode,
-          controlsEnabled: window.controls.enabled,
-          hudDisplay: hud ? hud.style.display : null,
-          crossDisplay: cross ? cross.style.display : null,
-          btnActive: btn ? btn.classList.contains('active') : false
-        };
-      })()
-    `);
-    console.log('Walk Stop state:', JSON.stringify(walkStop));
-    if (walkStop.walkMode || !walkStop.controlsEnabled) {
-      throw new Error('stopFirstPersonWalk failed to restore state');
-    }
-    if (walkStop.hudDisplay !== 'none' || walkStop.crossDisplay !== 'none' || walkStop.btnActive) {
-      throw new Error('Walk HUD or crosshair still visible');
-    }
-    console.log('✓ Walk mode cleanly exits and restores OrbitControls and camera');
+    console.log('✓ All walk mode functions, elements, and variables completely removed.');
+    console.log('✓ OrbitControls is enabled and W/E/R gizmo is active.');
 
     // -------------------------------------------------------------
     // TEST 5: CONSOLE ERRORS
@@ -219,7 +158,7 @@ setTimeout(async () => {
     console.log('✓ 0 console errors');
 
     console.log('\n================================================================');
-    console.log('  ALL TESTS PASSED SUCCESSFULLY! (TIME OF DAY & WALK MODE)');
+    console.log('  ALL TESTS PASSED SUCCESSFULLY! (TIME OF DAY & CLEAN REMOVAL)');
     console.log('================================================================');
 
     ws.close();

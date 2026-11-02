@@ -1442,7 +1442,7 @@
         color: #111111 !important;
       }
       .app-header, .nav-rail, .viewport-mode-bar, .viewport-gizmo-bar, .cad-sheet-footer-controls,
-      .inspector-panel, .floating-actions, .style-presets-bar, #walk-hud-banner, #walk-crosshair,
+      .inspector-panel, .floating-actions, .style-presets-bar,
       #ruler-3d-badge, .ergo-modal-backdrop, .btn-header, button {
         display: none !important;
       }
@@ -1860,10 +1860,6 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Экстерьер с кровлей</span>
           </button>
-          <button class="mode-pill-btn" id="btn-mode-walk" onclick="toggleFirstPersonWalk()" title="Режим прогулки от первого лица (WASD + мышь)">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M10 22l2-7 3 3v4"/><path d="M14 15l-1-4-3 1-2 5"/><path d="M9 12l2-3 3 1"/></svg>
-            <span>🚶 Прогулка (WASD)</span>
-          </button>
           <div style="width:1px; height:14px; background:var(--border); margin:0 2px;"></div>
           <button class="mode-pill-btn" id="btn-mode-ruler" onclick="toggleRulerTool()" title="Линейка: кликните две точки в 3D для измерения расстояния в мм">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/><line x1="7.5" y1="10.5" x2="9" y2="12"/><line x1="10.5" y1="7.5" x2="12" y2="9"/><line x1="13.5" y1="4.5" x2="15" y2="6"/></svg>
@@ -1932,21 +1928,6 @@
           </div>
         </div>
 
-        <!-- First Person Walk Reticle & HUD -->
-        <div id="walk-crosshair" style="display:none; position:absolute; top:50%; left:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(230,226,220,0.85); box-shadow:0 0 4px rgba(0,0,0,0.5); pointer-events:none; z-index:45;"></div>
-        <div id="walk-hud-banner" style="display:none; position:absolute; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(26,24,22,0.88); backdrop-filter:blur(8px); border:1px solid var(--border-strong); padding:8px 18px; border-radius:24px; font-size:11px; color:var(--text); z-index:45; align-items:center; gap:14px; box-shadow:0 8px 24px rgba(0,0,0,0.3);">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent); background:var(--bg-surface); padding:2px 6px; border-radius:4px; border:1px solid var(--border);">W A S D</span>
-            <span>Движение</span>
-          </div>
-          <div style="width:1px; height:12px; background:var(--border);"></div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent); background:var(--bg-surface); padding:2px 6px; border-radius:4px; border:1px solid var(--border);">МЫШЬ</span>
-            <span>Обзор 360°</span>
-          </div>
-          <div style="width:1px; height:12px; background:var(--border);"></div>
-          <button class="btn-inspect-act danger" style="padding:3px 10px; font-size:10px; border-radius:12px;" onclick="stopFirstPersonWalk()">Выйти (Esc)</button>
-        </div>
 
         <!-- Floating Gizmo & History Toolbar (Unity Style) -->
         <div class="viewport-gizmo-bar" id="viewport-gizmo-bar">
@@ -4911,216 +4892,6 @@
       showToast(preset.toast);
     }
     window.setTimeOfDay = setTimeOfDay;
-
-    // ================================================================
-    // РЕЖИМ ПРОГУЛКИ — First-Person WASD + Pointer Lock
-    // ================================================================
-    window.walkMode = false;
-    const _walk = {
-      keys: { w: false, a: false, s: false, d: false },
-      speed: 2.0,         // м/с
-      eyeHeight: 1.65,    // м
-      turnSensitivity: 0.0018,
-      pitch: 0,           // рад
-      yaw: 0,             // рад
-      savedPos: null,
-      savedTarget: null,
-      lastTime: 0,
-      locked: false
-    };
-
-    // Зоны-стены для AABB-коллизий в режиме прогулки
-    // (x1,z1) — (x2,z2) — ограничивающий прямоугольник каждой стены виллы, ширина 0.25м
-    const _walkWallBoxes = [
-      // Периметр виллы (примерно -0.15..12.2 x -0.15..9.2)
-      { minX: -0.25, maxX: 12.25, minZ: -0.25, maxZ:  0.00 }, // S wall
-      { minX: -0.25, maxX:  0.00, minZ: -0.25, maxZ:  9.25 }, // W wall
-      { minX: 12.00, maxX: 12.25, minZ: -0.25, maxZ:  9.25 }, // E wall
-      { minX: -0.25, maxX: 12.25, minZ:  9.00, maxZ:  9.25 }, // N wall
-      // Внутренние стены
-      { minX:  7.55, maxX:  7.80, minZ:  0.00, maxZ:  5.00 }, // коридор/гостиная
-      { minX:  0.00, maxX:  7.80, minZ:  4.75, maxZ:  5.00 }, // спальня/гостиная
-      { minX:  7.55, maxX: 12.00, minZ:  4.75, maxZ:  5.00 }, // санузел/кухня
-    ];
-
-    function _walkCollide(nx, nz) {
-      const r = 0.28; // радиус персонажа
-      for (const w of _walkWallBoxes) {
-        const cx = Math.max(w.minX, Math.min(nx, w.maxX));
-        const cz = Math.max(w.minZ, Math.min(nz, w.maxZ));
-        if ((nx - cx) * (nx - cx) + (nz - cz) * (nz - cz) < r * r) return true;
-      }
-      // Динамические стены из конструктора
-      if (window.state && window.state.walls) {
-        for (const wall of window.state.walls) {
-          const dx = wall.x2 - wall.x1, dz = wall.z2 - wall.z1;
-          const len = Math.sqrt(dx*dx + dz*dz);
-          if (len < 0.01) continue;
-          const ux = dx/len, uz = dz/len;
-          const px = nx - wall.x1, pz = nz - wall.z1;
-          const t = Math.max(0, Math.min(len, px*ux + pz*uz));
-          const cx2 = wall.x1 + t*ux, cz2 = wall.z1 + t*uz;
-          const thick = (wall.thickness || 200) / 1000;
-          if ((nx-cx2)*(nx-cx2) + (nz-cz2)*(nz-cz2) < (r + thick*0.5)*(r + thick*0.5)) return true;
-        }
-      }
-      return false;
-    }
-
-    function _walkOnPointerMove(e) {
-      if (!_walk.locked) return;
-      _walk.yaw   -= e.movementX * _walk.turnSensitivity;
-      _walk.pitch -= e.movementY * _walk.turnSensitivity;
-      _walk.pitch  = Math.max(-1.2, Math.min(1.2, _walk.pitch));
-    }
-
-    function _walkOnKeyDown(e) {
-      if (!window.walkMode) return;
-      const k = e.key.toLowerCase();
-      if (k === 'w' || k === 'arrowup')    _walk.keys.w = true;
-      if (k === 'a' || k === 'arrowleft')  _walk.keys.a = true;
-      if (k === 's' || k === 'arrowdown')  _walk.keys.s = true;
-      if (k === 'd' || k === 'arrowright') _walk.keys.d = true;
-      if (k === 'escape') stopFirstPersonWalk();
-    }
-    function _walkOnKeyUp(e) {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || k === 'arrowup')    _walk.keys.w = false;
-      if (k === 'a' || k === 'arrowleft')  _walk.keys.a = false;
-      if (k === 's' || k === 'arrowdown')  _walk.keys.s = false;
-      if (k === 'd' || k === 'arrowright') _walk.keys.d = false;
-    }
-
-    function updateWalkMovement(time) {
-      if (!window.walkMode) return;
-      const dt = Math.min((time - _walk.lastTime) / 1000, 0.1);
-      _walk.lastTime = time;
-      if (dt <= 0) return;
-
-      const spd = _walk.speed * dt;
-      const sinY = Math.sin(_walk.yaw), cosY = Math.cos(_walk.yaw);
-
-      let dx = 0, dz = 0;
-      if (_walk.keys.w) { dx += sinY * spd; dz -= cosY * spd; }
-      if (_walk.keys.s) { dx -= sinY * spd; dz += cosY * spd; }
-      if (_walk.keys.a) { dx -= cosY * spd; dz -= sinY * spd; }
-      if (_walk.keys.d) { dx += cosY * spd; dz += sinY * spd; }
-
-      const cur = camera.position;
-      const nx = cur.x + dx, nz = cur.z + dz;
-      if (!_walkCollide(nx, cur.z)) camera.position.x = nx;
-      if (!_walkCollide(camera.position.x, nz)) camera.position.z = nz;
-      camera.position.y = _walk.eyeHeight;
-
-      // Применить поворот камеры
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = _walk.yaw;
-      camera.rotation.x = _walk.pitch;
-    }
-    window.updateWalkMovement = updateWalkMovement;
-
-    function toggleFirstPersonWalk() {
-      if (window.walkMode) {
-        stopFirstPersonWalk();
-      } else {
-        startFirstPersonWalk();
-      }
-    }
-    window.toggleFirstPersonWalk = toggleFirstPersonWalk;
-
-    function startFirstPersonWalk() {
-      window.walkMode = true;
-      _walk.locked = false;
-      _walk.lastTime = 0;
-
-      // Сохранить состояние камеры
-      _walk.savedPos    = camera.position.clone();
-      _walk.savedTarget = controls.target.clone();
-
-      // Начальный yaw из текущего направления камеры
-      const dir = new THREE.Vector3();
-      camera.getWorldDirection(dir);
-      _walk.yaw   = Math.atan2(dir.x, -dir.z);
-      _walk.pitch = Math.asin(Math.max(-1, Math.min(1, dir.y)));
-
-      // Опустить камеру на уровень глаз
-      camera.position.y = _walk.eyeHeight;
-
-      // Отключить OrbitControls
-      controls.enabled = false;
-
-      // Pointer Lock
-      const canvas = renderer.domElement;
-      canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
-      if (canvas.requestPointerLock) {
-        canvas.requestPointerLock();
-      }
-
-      // UI
-      const hud = document.getElementById('walk-hud-banner');
-      const cross = document.getElementById('walk-crosshair');
-      if (hud)   { hud.style.display   = 'flex'; }
-      if (cross) { cross.style.display = 'block'; }
-      const btn = document.getElementById('btn-mode-walk');
-      if (btn) btn.classList.add('active');
-
-      // Pointer Lock события
-      document.addEventListener('pointerlockchange', _onPointerLockChange);
-      document.addEventListener('mousemove',         _walkOnPointerMove, { passive: true });
-      document.addEventListener('keydown', _walkOnKeyDown);
-      document.addEventListener('keyup',   _walkOnKeyUp);
-
-      showToast('🚶 Режим прогулки: WASD — движение, мышь — взгляд, Esc — выход');
-    }
-    window.startFirstPersonWalk = startFirstPersonWalk;
-
-    function _onPointerLockChange() {
-      const canvas = renderer.domElement;
-      _walk.locked = (document.pointerLockElement === canvas ||
-                      document.mozPointerLockElement === canvas);
-      if (!_walk.locked && window.walkMode) {
-        // Pointer Lock снят извне — можно двигаться без мыши
-      }
-    }
-
-    function stopFirstPersonWalk() {
-      window.walkMode = false;
-      _walk.locked = false;
-      Object.keys(_walk.keys).forEach(k => _walk.keys[k] = false);
-
-      // Освободить Pointer Lock
-      if (document.exitPointerLock) document.exitPointerLock();
-      if (document.mozExitPointerLock) document.mozExitPointerLock();
-
-      // Восстановить камеру
-      if (_walk.savedPos) {
-        camera.position.copy(_walk.savedPos);
-        camera.rotation.set(0, 0, 0);
-        camera.rotation.order = 'XYZ';
-      }
-      if (_walk.savedTarget) {
-        controls.target.copy(_walk.savedTarget);
-      }
-      controls.enabled = true;
-      controls.update();
-
-      // UI
-      const hud = document.getElementById('walk-hud-banner');
-      const cross = document.getElementById('walk-crosshair');
-      if (hud)   { hud.style.display   = 'none'; }
-      if (cross) { cross.style.display = 'none'; }
-      const btn = document.getElementById('btn-mode-walk');
-      if (btn) btn.classList.remove('active');
-
-      // Удалить слушателей
-      document.removeEventListener('pointerlockchange', _onPointerLockChange);
-      document.removeEventListener('mousemove',         _walkOnPointerMove);
-      document.removeEventListener('keydown', _walkOnKeyDown);
-      document.removeEventListener('keyup',   _walkOnKeyUp);
-
-      showToast('Вышли из режима прогулки');
-    }
-    window.stopFirstPersonWalk = stopFirstPersonWalk;
 
     // ================================================================
     // ЭТАП 6: СВЕРХВЫСОКОЕ РАЗРЕШЕНИЕ 4K (3840×2160 PNG)
@@ -9743,9 +9514,6 @@
       if (attachedGizmoTarget && attachedGizmoTarget.userData && 
           (attachedGizmoTarget.userData.isWall || attachedGizmoTarget.userData.isCustomObject || attachedGizmoTarget.userData.isFloor)) {
         if (typeof showWallDimBadge === 'function') showWallDimBadge(attachedGizmoTarget);
-      }
-      if (window.walkMode && typeof updateWalkMovement === 'function') {
-        updateWalkMovement(time);
       }
 
       // Animated shower water particles & steam (when shower is ON)
