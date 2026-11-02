@@ -343,6 +343,73 @@
       color: var(--text-inverse);
     }
 
+    /* 3D Creation Toolbar */
+    .viewport-create-bar {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px 6px;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .create-bar-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 2px 4px 2px 2px;
+    }
+    .create-tool-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+    .create-tool-btn:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+    .create-tool-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    #wall-3d-dim-badge {
+      position: absolute;
+      display: none;
+      pointer-events: none;
+      z-index: 35;
+      transform: translate(-50%, -100%);
+      background: rgba(26,24,22,0.92);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      white-space: nowrap;
+    }
+
     /* 3D Viewport Navigation Gizmo / Bottom Controls */
     .viewport-bottom-bar {
       position: absolute;
@@ -1660,6 +1727,26 @@
           </button>
         </div>
 
+        <!-- 3D Creation Toolbar: Стена, Пол, Перекрытие, Куб, Колонна -->
+        <div class="viewport-create-bar" id="viewport-create-bar">
+          <span class="create-bar-title">Создать:</span>
+          <button class="create-tool-btn" id="btn-create-wall" onclick="set3DCreateTool('wall')" title="Стена: кликните или протяните по сетке 50 мм">
+            <span>🧱</span> <span>Стена</span>
+          </button>
+          <button class="create-tool-btn" id="btn-create-floor" onclick="set3DCreateTool('floor')" title="Пол: кликните или протяните прямоугольник по сетке 50 мм">
+            <span>📐</span> <span>Пол</span>
+          </button>
+          <button class="create-tool-btn" id="btn-create-ceiling" onclick="set3DCreateTool('ceiling')" title="Перекрытие: кликните или протяните по сетке 50 мм (отм. +3.10)">
+            <span>🏗️</span> <span>Перекрытие</span>
+          </button>
+          <button class="create-tool-btn" id="btn-create-cube" onclick="set3DCreateTool('cube')" title="Куб: кликните по сетке 50 мм для размещения куба">
+            <span>📦</span> <span>Куб</span>
+          </button>
+          <button class="create-tool-btn" id="btn-create-column" onclick="set3DCreateTool('column')" title="Колонна: кликните по сетке 50 мм для установки колонны">
+            <span>🏛️</span> <span>Колонна</span>
+          </button>
+        </div>
+
         <!-- Interior Style Presets Bar (Stage 9) -->
         <div class="style-presets-bar" id="style-presets-bar">
           <span style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); padding:2px 4px;">Стиль:</span>
@@ -1670,6 +1757,8 @@
 
         <!-- 3D Ruler Floating Badge -->
         <div id="ruler-3d-badge"></div>
+        <!-- 3D Selected Wall Dimension Badge -->
+        <div id="wall-3d-dim-badge"></div>
 
         <!-- Ergonomics Audit Modal (Stage 8) -->
         <div class="ergo-modal-backdrop" id="ergo-modal-backdrop" onclick="if(event.target===this) toggleErgonomicsPanel(false)">
@@ -2177,6 +2266,22 @@
               </div>
             </div>
             
+            <!-- Dimensions (Длина, Высота, Толщина / Ширина) -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Длина (м):</label>
+                <input type="number" id="inp-gizmo-dim-length" step="0.05" min="0.05" style="width:100%; padding:3px 5px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorDimInput('length', this.value)">
+              </div>
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Высота (м):</label>
+                <input type="number" id="inp-gizmo-dim-height" step="0.05" min="0.05" style="width:100%; padding:3px 5px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorDimInput('height', this.value)">
+              </div>
+              <div>
+                <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Толщина (м):</label>
+                <input type="number" id="inp-gizmo-dim-thick" step="0.01" min="0.01" style="width:100%; padding:3px 5px; font-family:var(--font-mono); font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text);" oninput="onInspectorDimInput('thickness', this.value)">
+              </div>
+            </div>
+
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
               <div>
                 <label style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">X (м):</label>
@@ -3484,6 +3589,29 @@
           rMesh.userData = { isFloor: true, roomId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
           floorMeshes[r.id] = rMesh;
           wallsGroup.add(rMesh);
+        });
+      }
+
+      // Render custom primitives, slabs, columns from state.objects
+      if (pState.objects && pState.objects.length > 0) {
+        pState.objects.forEach(obj => {
+          const type = (obj.type || obj['тип'] || '').toLowerCase();
+          if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна'].includes(type)) {
+            const w = obj.width || obj['ширина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : 1.0);
+            const h = obj.height || obj['высота'] || (type.includes('slab') || type.includes('перекрытие') ? 0.20 : (type.includes('column') || type.includes('колонна') ? 3.0 : 1.0));
+            const d = obj.length || obj['длина'] || obj.thickness || obj['толщина'] || (type.includes('column') || type.includes('колонна') ? 0.40 : 1.0);
+            const pos = obj.position || obj['позиция'] || { x: 0, y: h / 2, z: 0 };
+            const rot = obj.rotation || obj['поворот'] || { x: 0, y: 0, z: 0 };
+            let mat = sharedMats.plaster;
+            if (type.includes('slab') || type.includes('перекрытие')) mat = sharedMats.wallCutCap || sharedMats.plaster;
+            else if (type.includes('column') || type.includes('колонна')) mat = sharedMats.travertine || sharedMats.plaster;
+            else if (obj.material === 'oak' || obj['материал'] === 'oak') mat = sharedMats.oak;
+
+            const mesh = createBox(w, h, d, pos.x, pos.y, pos.z, mat);
+            mesh.rotation.y = rot.y || 0;
+            mesh.userData = { isCustomObject: true, objectId: obj.id, objType: type, objData: obj };
+            wallsGroup.add(mesh);
+          }
         });
       }
 
@@ -6426,6 +6554,26 @@
               <text x="${cx}" y="${cy - badgeH/2 + 27}" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--accent)" text-anchor="middle">${(r.area || 0).toFixed(2)}&nbsp;м²</text>
               ${dimLine ? `<text x="${cx}" y="${cy - badgeH/2 + 41}" font-family="var(--font-mono)" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">${dimLine}</text>` : ''}
             `;
+          });
+        }
+
+        // 3b. Custom Primitives (Cube, Column, Slab) on CAD
+        if (pState.objects && pState.objects.length > 0) {
+          pState.objects.forEach(obj => {
+            const type = (obj.type || obj['тип'] || '').toLowerCase();
+            if (['slab', 'ceiling', 'перекрытие', 'cube', 'куб', 'column', 'колонна'].includes(type)) {
+              const pos = obj.position || obj['позиция'] || { x: 0, z: 0 };
+              const sp = window.toSvgCoords(pos.x, pos.z);
+              const w = (obj.width || obj['ширина'] || 1.0) * 50;
+              const d = (obj.length || obj['длина'] || obj.thickness || obj['толщина'] || 1.0) * 50;
+              const label = (type.includes('column') || type.includes('колонна')) ? 'Колонна' : ((type.includes('slab') || type.includes('перекрытие')) ? 'Плита' : 'Куб');
+              markup += `
+                <g class="cad-primitive-group">
+                  <rect x="${sp.x - w/2}" y="${sp.y - d/2}" width="${w}" height="${d}" fill="rgba(120, 120, 120, 0.12)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="2,2"/>
+                  <text x="${sp.x}" y="${sp.y + 3}" font-family="var(--font-mono)" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">${label}</text>
+                </g>
+              `;
+            }
           });
         }
 
