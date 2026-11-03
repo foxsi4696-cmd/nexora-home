@@ -24,10 +24,11 @@ assert.ok(privacyHtml.includes('project_underlays'), 'Must explain storage in pr
 assert.ok(privacyHtml.includes('user_prices'), 'Must explain storage in user_prices table');
 assert.ok(privacyHtml.includes('Row Level Security') || privacyHtml.includes('RLS'), 'Must mention Row Level Security');
 assert.ok(privacyHtml.includes('Удалить мои данные'), 'Must document the in-app "Удалить мои данные" button');
-assert.ok(privacyHtml.includes('Foxsi4696@gmail.com'), 'Must include contact email Foxsi4696@gmail.com');
+assert.ok(privacyHtml.includes('zasur9099@gmail.com'), 'Must include contact email zasur9099@gmail.com');
 assert.ok(!privacyHtml.includes('privacy@nexora.kz'), 'Must NOT include old privacy@nexora.kz email');
+assert.ok(!privacyHtml.includes('Foxsi4696@gmail.com'), 'Must NOT include old Foxsi4696@gmail.com email');
 assert.ok(privacyHtml.includes('href="index.html"'), 'Must have back link to studio index.html');
-console.log('  ✅ PASS: privacy.html contains updated operator, neutral legal statement, deletion instructions and Foxsi4696@gmail.com');
+console.log('  ✅ PASS: privacy.html contains updated operator, neutral legal statement, deletion instructions and zasur9099@gmail.com');
 
 // 2. Verify links to privacy.html in index.html and nexora-supabase.js
 console.log('\n--- TEST 2: Links to privacy.html in Footer and Registration Form ---');
@@ -65,10 +66,11 @@ assert.ok(deleteFunc.includes("'projects'") && deleteFunc.includes('.delete()'),
 assert.ok(deleteFunc.includes("'project_underlays'") && deleteFunc.includes('.delete()'), 'Must delete user rows from project_underlays');
 assert.ok(deleteFunc.includes("'user_prices'") && deleteFunc.includes('.delete()'), 'Must delete user rows from user_prices');
 assert.ok(deleteFunc.includes('window.confirm'), 'Must require confirmation before deleting');
-assert.ok(deleteFunc.includes('Foxsi4696@gmail.com'), 'Must use Foxsi4696@gmail.com in post-deletion message');
+assert.ok(deleteFunc.includes('zasur9099@gmail.com'), 'Must use zasur9099@gmail.com in post-deletion message');
 assert.ok(!deleteFunc.includes('privacy@nexora.kz'), 'Must NOT use old email in handleDeleteUserData');
+assert.ok(!deleteFunc.includes('Foxsi4696@gmail.com'), 'Must NOT use old Foxsi4696@gmail.com in handleDeleteUserData');
 assert.ok(deleteFunc.includes('Данные удалены. Для удаления аккаунта напишите на ') && deleteFunc.includes('contactEmail'), 'Must show post-deletion message template');
-console.log('  ✅ PASS: handleDeleteUserData prompts confirmation and deletes from projects, project_underlays, user_prices with Foxsi4696@gmail.com');
+console.log('  ✅ PASS: handleDeleteUserData prompts confirmation and deletes from projects, project_underlays, user_prices with zasur9099@gmail.com');
 
 // 5. Verify security: No service_role key anywhere in client code
 console.log('\n--- TEST 5: Security Boundary Check (No service_role in client) ---');
