@@ -623,6 +623,12 @@
                   Выйти
                 </button>
               </div>
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+                <button id="btn-delete-user-data" class="btn-header" style="width:100%; justify-content:center; color:#f87171; border-color:rgba(248,113,113,0.3); font-size:11.5px; padding:8px 12px; cursor:pointer;" onclick="window.NexoraSupabase.handleDeleteUserData()">
+                  🗑️ Удалить мои данные
+                </button>
+                <div id="supa-delete-msg" style="display:none; margin-top:10px; font-size:11.5px; line-height:1.45; border-radius:6px; padding:10px;"></div>
+              </div>
             </div>
 
             <!-- View 1: Default Sign In / Sign Up Form -->
@@ -642,6 +648,13 @@
                   <a href="#" class="supa-link" onclick="window.NexoraSupabase.showForgotView(event)">Забыли пароль?</a>
                 </div>
                 <input type="password" id="supa-input-password" placeholder="••••••••" autocomplete="current-password">
+              </div>
+
+              <div class="supa-input-group" id="supa-privacy-group" style="display:flex; align-items:center; gap:8px; margin-top:10px; margin-bottom:12px;">
+                <input type="checkbox" id="supa-consent-checkbox" style="width:16px; height:16px; margin:0; accent-color:var(--gold, #c8a876); cursor:pointer;">
+                <label for="supa-consent-checkbox" style="font-size:11.5px; color:var(--text-muted); cursor:pointer; text-transform:none; letter-spacing:normal; margin-bottom:0;">
+                  Я согласен с <a href="privacy.html" target="_blank" class="supa-link">политикой конфиденциальности</a>
+                </label>
               </div>
 
               <div id="supa-auth-error" class="supa-error-msg" style="display:none;"></div>
@@ -726,7 +739,7 @@
 
           <div class="supa-modal-footer">
             <span id="supa-footer-status">Готов</span>
-            <span style="color:var(--text-muted);">RLS Enabled • Strict Isolation</span>
+            <span style="color:var(--text-muted);"><a href="privacy.html" target="_blank" class="supa-link" style="font-size:11px;">Политика конфиденциальности</a> • RLS Enabled</span>
           </div>
         </div>
       `;
@@ -1010,8 +1023,17 @@
   async function handleSignUp() {
     const email = document.getElementById('supa-input-email').value.trim();
     const pass = document.getElementById('supa-input-password').value;
+    const consentChecked = document.getElementById('supa-consent-checkbox') ? document.getElementById('supa-consent-checkbox').checked : false;
     const errBox = document.getElementById('supa-auth-error');
     if (errBox) errBox.style.display = 'none';
+
+    if (!consentChecked) {
+      if (errBox) {
+        errBox.innerText = 'Необходимо согласиться с политикой конфиденциальности';
+        errBox.style.display = 'block';
+      }
+      return;
+    }
 
     if (!email || !pass) {
       if (errBox) {
@@ -1231,6 +1253,123 @@
     setTimeout(bootstrap, 100);
   }
 
+
+  async function handleDeleteUserData() {
+    if (!supabaseClient || !currentUser) {
+      showToast('Вы не авторизованы');
+      return;
+    }
+
+    const confirmed = window.confirm('Вы уверены, что хотите удалить все свои данные (проекты, подложки и сохранённые цены)? Это действие необратимо.');
+    if (!confirmed) return;
+
+    const deleteBtn = document.getElementById('btn-delete-user-data');
+    const msgBox = document.getElementById('supa-delete-msg');
+    if (deleteBtn) {
+      deleteBtn.disabled = true;
+      deleteBtn.innerText = 'Удаление данных...';
+    }
+    if (msgBox) {
+      msgBox.style.display = 'none';
+    }
+
+    setSyncState('syncing', 'Удаление данных пользователя...');
+
+    try {
+      const userId = currentUser.id;
+
+      // 1. Delete user project_underlays (fetch project IDs first)
+      try {
+        const { data: userProjs } = await supabaseClient
+          .from('projects')
+          .select('id')
+          .eq('user_id', userId);
+        
+        const pIds = (userProjs || []).map(p => p.id);
+        if (pIds.length > 0) {
+          await supabaseClient
+            .from('project_underlays')
+            .delete()
+            .in('project_id', pIds);
+        }
+      } catch (eUnderlay) {
+        console.warn('[Supabase] Underlays delete error:', eUnderlay);
+      }
+
+      // 2. Delete user projects
+      const { error: errProj } = await supabaseClient
+        .from('projects')
+        .delete()
+        .eq('user_id', userId);
+      if (errProj) console.warn('[Supabase] Projects delete error:', errProj);
+
+      // 3. Delete user prices
+      const { error: errPrices } = await supabaseClient
+        .from('user_prices')
+        .delete()
+        .eq('user_id', userId);
+      if (errPrices) console.warn('[Supabase] User prices delete error:', errPrices);
+
+      // 4. Clear local cache
+      try {
+        localStorage.removeItem('nexora_user_prices_' + userId);
+        localStorage.removeItem('nexora_projects_' + userId);
+        localStorage.removeItem('nexora_active_project_id');
+        if (global.NexoraStore && typeof global.NexoraStore.setUserPriceOverrides === 'function') {
+          global.NexoraStore.setUserPriceOverrides({});
+        }
+      } catch (eStorage) {}
+
+      // 5. Attempt auth deletion if custom RPC exists (without elevated admin keys on client)
+      let authDeleted = false;
+      try {
+        const { error: rpcErr } = await supabaseClient.rpc('delete_user_account');
+        if (!rpcErr) authDeleted = true;
+      } catch (eRpc) {
+        authDeleted = false;
+      }
+
+      setSyncState('synced', 'Данные успешно удалены');
+      
+      if (typeof global.renderProjectsGallery === 'function') {
+        global.renderProjectsGallery();
+      }
+
+      const contactEmail = 'privacy@nexora.kz';
+      const resultMessage = authDeleted
+        ? 'Все ваши данные и аккаунт успешно удалены.'
+        : 'Данные удалены. Для удаления аккаунта напишите на ' + contactEmail;
+
+      if (msgBox) {
+        msgBox.className = 'supa-success-msg';
+        msgBox.style.display = 'block';
+        msgBox.innerHTML = '<strong>✓</strong> ' + resultMessage;
+      }
+      showToast(resultMessage);
+
+      // Reset view to default villa if active project was deleted
+      try {
+        if (typeof global.openProject === 'function') {
+          global.openProject('proj_villa_108');
+        }
+      } catch (eReset) {}
+
+    } catch (err) {
+      console.error('[Supabase] Error deleting user data:', err);
+      if (msgBox) {
+        msgBox.className = 'supa-error-msg';
+        msgBox.style.display = 'block';
+        msgBox.innerText = 'Ошибка при удалении данных: ' + (err.message || 'попробуйте позже');
+      }
+      showToast('Ошибка при удалении данных: ' + err.message);
+    } finally {
+      if (deleteBtn) {
+        deleteBtn.disabled = false;
+        deleteBtn.innerText = '🗑️ Удалить мои данные';
+      }
+    }
+  }
+
   // Public API
   global.NexoraSupabase = {
     initClient,
@@ -1250,6 +1389,8 @@
     handleSignUp,
     handleSendReset,
     handleSaveNewPassword,
+    handleDeleteUserData,
+    deleteUserData: handleDeleteUserData,
     saveConfig,
     saveUserPrice,
     deleteUserPrice,

@@ -89,6 +89,13 @@ setTimeout(async () => {
       await new Promise(r => setTimeout(r, 250));
     }
 
+    await evaluate(`
+      if (typeof window.switchNavScreen === 'function') {
+        window.switchNavScreen('3d');
+      }
+    `);
+    await new Promise(r => setTimeout(r, 500));
+
     // -------------------------------------------------------------
     // TEST LAYOUT ACROSS 3 SCREEN WIDTHS: 1280px, 1440px, 1920px
     // -------------------------------------------------------------

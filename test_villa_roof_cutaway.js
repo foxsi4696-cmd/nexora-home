@@ -68,8 +68,13 @@ console.log('=== TEST SUITE: Villa Roof Cutaway vs Exterior & Estimate ===\n');
     for (let i = 0; i < 40; i++) {
       try {
         const res = await send('Runtime.evaluate', {
-          expression: '!!(window._nexora3D_roofGroup && window.setHouseViewMode)',
-          returnByValue: true
+          expression: `(async () => {
+            if (typeof window.switchNavScreen === 'function') window.switchNavScreen('3d');
+            if (typeof window.openProject === 'function') await window.openProject('proj_villa_108');
+            return !!(window._nexora3D_roofGroup && window.setHouseViewMode);
+          })()`,
+          returnByValue: true,
+          awaitPromise: true
         });
         if (res && res.result && res.result.value) break;
       } catch (e) {}
