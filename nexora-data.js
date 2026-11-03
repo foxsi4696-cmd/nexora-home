@@ -1441,6 +1441,16 @@
       y: item.rotY !== undefined ? item.rotY : (item.angle !== undefined ? item.angle : 0),
       z: 0
     };
+    const scale = item.scale || item['масштаб'] || {
+      x: item.scaleX !== undefined ? item.scaleX : 1,
+      y: item.scaleY !== undefined ? item.scaleY : 1,
+      z: item.scaleZ !== undefined ? item.scaleZ : 1
+    };
+    const normScale = {
+      x: typeof scale.x === 'number' && !isNaN(scale.x) ? scale.x : (parseFloat(scale.x) || 1),
+      y: typeof scale.y === 'number' && !isNaN(scale.y) ? scale.y : (parseFloat(scale.y) || 1),
+      z: typeof scale.z === 'number' && !isNaN(scale.z) ? scale.z : (parseFloat(scale.z) || 1)
+    };
     let length = item.length !== undefined ? item.length : (item['длина'] !== undefined ? item['длина'] : undefined);
     if (length === undefined) {
       if (item.start && item.end) {
@@ -1467,6 +1477,8 @@
       'позиция': position,
       rotation: rotation,
       'поворот': rotation,
+      scale: normScale,
+      'масштаб': { ...normScale },
       length: length,
       'длина': length,
       width: width,
@@ -2034,17 +2046,44 @@
 
     updateProjectObject(id, patch) {
       if (!state.objects) state.objects = [];
-      const obj = state.objects.find(o => o.id === id);
+      let obj = state.objects.find(o => o.id === id);
+      if (!obj && state.walls) {
+        const w = state.walls.find(ww => ww.id === id);
+        if (w) {
+          obj = normalizeProjectObject({ ...w, type: 'wall' });
+          state.objects.push(obj);
+        }
+      }
       if (obj) {
         Object.assign(obj, patch);
         if (patch.type) obj['тип'] = patch.type;
         if (patch['тип']) obj.type = patch['тип'];
         if (patch.floor !== undefined) obj['этаж'] = patch.floor;
         if (patch['этаж'] !== undefined) obj.floor = patch['этаж'];
-        if (patch.position) obj['позиция'] = patch.position;
-        if (patch['позиция']) obj.position = patch['позиция'];
-        if (patch.rotation) obj['поворот'] = patch.rotation;
-        if (patch['поворот']) obj.rotation = patch['поворот'];
+        if (patch.position) {
+          obj.position = { ...patch.position };
+          obj['позиция'] = { ...patch.position };
+        }
+        if (patch['позиция']) {
+          obj.position = { ...patch['позиция'] };
+          obj['позиция'] = { ...patch['позиция'] };
+        }
+        if (patch.rotation) {
+          obj.rotation = { ...patch.rotation };
+          obj['поворот'] = { ...patch.rotation };
+        }
+        if (patch['поворот']) {
+          obj.rotation = { ...patch['поворот'] };
+          obj['поворот'] = { ...patch['поворот'] };
+        }
+        if (patch.scale) {
+          obj.scale = { ...patch.scale };
+          obj['масштаб'] = { ...patch.scale };
+        }
+        if (patch['масштаб']) {
+          obj.scale = { ...patch['масштаб'] };
+          obj['масштаб'] = { ...patch['масштаб'] };
+        }
         if (patch.length !== undefined) obj['длина'] = patch.length;
         if (patch['длина'] !== undefined) obj.length = patch['длина'];
         if (patch.width !== undefined) obj['ширина'] = patch.width;
@@ -2220,8 +2259,9 @@
       const it = this.getFurnitureById(id);
       if (!it) return null;
       const copy = JSON.parse(JSON.stringify(it));
-      copy.id = `furn_${Date.now()}`;
+      copy.id = `furn_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
       copy.name = `${it.name} (Копия)`;
+      if (it.scale) copy.scale = { ...it.scale };
       copy.posX += 0.5;
       copy.posZ += 0.5;
       state.furnitureItems.push(copy);
