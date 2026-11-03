@@ -124,7 +124,13 @@
         const tx = db.transaction(STORE_PROJECTS, 'readonly');
         const store = tx.objectStore(STORE_PROJECTS);
         const req = store.get(id);
-        req.onsuccess = () => resolve(req.result || null);
+        req.onsuccess = () => {
+          let res = req.result || null;
+          if (res && typeof global.NexoraStore !== 'undefined' && typeof global.NexoraStore.normalizeProjectFurnitureNames === 'function') {
+            res = global.NexoraStore.normalizeProjectFurnitureNames(res);
+          }
+          resolve(res);
+        };
         req.onerror = (e) => reject(e);
       });
     },

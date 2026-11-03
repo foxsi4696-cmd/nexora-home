@@ -74,7 +74,7 @@ console.log('  ✅ PASS: handleDeleteUserData prompts confirmation and deletes f
 
 // 5. Verify security: No service_role key anywhere in client code
 console.log('\n--- TEST 5: Security Boundary Check (No service_role in client) ---');
-const clientFiles = ['index.html', 'nexora-supabase.js', 'nexora-data.js', 'nexora-floors-roof.js', 'privacy.html', 'licenses.html'];
+const clientFiles = ['index.html', 'nexora-supabase.js', 'nexora-data.js', 'nexora-floors-roof.js', 'privacy.html', 'licenses.html', 'vendor/supabase.min.js'];
 for (const f of clientFiles) {
   const content = fs.readFileSync(f, 'utf8');
   assert.ok(!content.includes('service_role'), `${f} must NOT contain service_role`);

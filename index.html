@@ -27,7 +27,7 @@
   <script src="nexora-builder.js"></script>
 
   <!-- Supabase Cloud Sync & Authentication -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="vendor/supabase.min.js"></script>
   <script src="supabase-config.js"></script>
   <script src="nexora-supabase.js"></script>
   <script src="nexora-floors-roof.js"></script>
@@ -7868,6 +7868,9 @@
           sink.posX = -3.15;
           sink.posZ = 1.40;
         }
+      }
+      if (window.NexoraStore && typeof window.NexoraStore.normalizeProjectFurnitureNames === 'function') {
+        proj = window.NexoraStore.normalizeProjectFurnitureNames(proj);
       }
       store.setState(proj);
 

@@ -87,7 +87,7 @@
 - **tween.umd.js** (версия 18.6.4) — Copyright © 2010-2020 Tween.js authors (MIT License)
 
 ### 6.3. Supabase JavaScript Client (MIT License)
-- **@supabase/supabase-js** (v2.x) — Copyright © Supabase Inc. (MIT License)
+- **@supabase/supabase-js** (версия 2.118.0, локальный бандл `vendor/supabase.min.js`) — Copyright © Supabase Inc. (MIT License)
 
 ### 6.4. Google Draco 3D Data Compression (`vendor/draco/gltf/`)
 Файлы `draco_decoder.wasm`, `draco_decoder.js`, `draco_wasm_wrapper.js` разработаны компанией **Google LLC** и распространяются под лицензией **Apache License 2.0**:

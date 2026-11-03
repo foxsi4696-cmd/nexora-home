@@ -2302,6 +2302,8 @@
     },
 
     recalculateEstimate() {
+      if (!state.estimate) state.estimate = { summary: {}, breakdown: [] };
+      if (!state.estimate.summary) state.estimate.summary = {};
       // Furniture pricing sourced from prices.json by item.id
       let furnSum = 0;
       (state.furnitureItems || []).forEach(f => {
@@ -2475,9 +2477,53 @@
       dlAnchor.remove();
     },
 
+    normalizeProjectFurnitureNames(proj) {
+      if (!proj || typeof proj !== 'object') return proj;
+      const cat = (state && Array.isArray(state.catalog) && state.catalog.length > 0)
+        ? state.catalog
+        : ((typeof defaultCatalog !== 'undefined') ? defaultCatalog : []);
+      const catMap = new Map();
+      cat.forEach(c => {
+        if (!c || !c.id) return;
+        catMap.set(c.id, c);
+        const clean = c.id.replace(/^furn_/, '');
+        catMap.set(clean, c);
+        catMap.set('furn_' + clean, c);
+      });
+
+      if (Array.isArray(proj.furnitureItems)) {
+        proj.furnitureItems.forEach(item => {
+          if (!item) return;
+          const lookupId = item.catalogId || item.id;
+          const match = catMap.get(lookupId) || (lookupId ? catMap.get(lookupId.replace(/^furn_/, '')) : null);
+          if (match) {
+            if (match.name) item.name = match.name;
+            if (match.brand) item.brand = match.brand;
+          }
+        });
+      }
+
+      if (Array.isArray(proj.objects)) {
+        proj.objects.forEach(obj => {
+          if (!obj) return;
+          const lookupId = obj.catalogId || obj.id;
+          const match = catMap.get(lookupId) || (lookupId ? catMap.get(lookupId.replace(/^furn_/, '')) : null);
+          if (match) {
+            if (match.name) {
+              obj.name = match.name;
+              if (obj.title) obj.title = match.name;
+            }
+            if (match.brand) obj.brand = match.brand;
+          }
+        });
+      }
+
+      return proj;
+    },
+
     setState(newState) {
       if (newState && typeof newState === 'object') {
-        state = newState;
+        state = this.normalizeProjectFurnitureNames(newState);
         // Gracefully ignore/remove legacy roof property if present in imported or older state
         if (state.roof) {
           delete state.roof;
