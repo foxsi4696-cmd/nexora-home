@@ -739,7 +739,7 @@
 
           <div class="supa-modal-footer">
             <span id="supa-footer-status">Готов</span>
-            <span style="color:var(--text-muted);"><a href="privacy.html" target="_blank" class="supa-link" style="font-size:11px;">Политика конфиденциальности</a> • RLS Enabled</span>
+            <span style="color:var(--text-muted);"><a href="privacy.html" target="_blank" class="supa-link" style="font-size:11px;">Политика конфиденциальности</a> • <a href="licenses.html" target="_blank" class="supa-link" style="font-size:11px;">Лицензии</a> • RLS Enabled</span>
           </div>
         </div>
       `;

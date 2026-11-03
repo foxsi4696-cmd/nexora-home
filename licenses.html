@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лицензии и внешние ресурсы — NEXORA HOME</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <!-- Local Fonts -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <style>
+    :root {
+      --bg: #141413;
+      --bg-surface: #1e1e1b;
+      --bg-card: #252522;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f0eee9;
+      --text-muted: #9c978b;
+      --gold: #c8a876;
+      --gold-hover: #ddbe8d;
+      --accent-danger: #f87171;
+      --radius: 8px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 0;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .privacy-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+
+    .logo-mark svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-left: 4px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .btn-back:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto 80px auto;
+      padding: 0 24px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(200, 168, 118, 0.1);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .doc-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .policy-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    p {
+      color: #dedbd2;
+      margin-bottom: 14px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 14px;
+      color: #dedbd2;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .highlight-box {
+      background: rgba(200, 168, 118, 0.06);
+      border-left: 3px solid var(--gold);
+      padding: 14px 18px;
+      margin: 16px 0;
+      border-radius: 0 4px 4px 0;
+      font-size: 13.5px;
+      color: #e5e0d8;
+    }
+
+    .code-box {
+      background: #111110;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #c5cbd0;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 12px 0;
+      white-space: pre-wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(200, 168, 118, 0.08);
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      color: #dedbd2;
+    }
+
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--gold-hover);
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="privacy-header">
+    <a href="index.html" class="brand-wrap">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-title">NEXORA HOME</span>
+        <span class="brand-sub">STUDIO</span>
+      </div>
+    </a>
+    <a href="index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      В 3D Студию
+    </a>
+  </header>
+
+  <!-- Content Container -->
+  <main class="container">
+    <span class="doc-badge">Открытые лицензии & Третьи стороны</span>
+    <h1>Реестр лицензий и внешних ресурсов</h1>
+    <div class="doc-meta">
+      <span>Редакция: 03.11.2026</span>
+      <span>Статус: Действующая</span>
+      <span>NEXORA Architectural Studio</span>
+    </div>
+
+    <!-- Section 1: Disclaimer -->
+    <article class="policy-card">
+      <h2>1. Оговорка о товарных знаках (Trademark Disclaimer)</h2>
+      <div class="highlight-box">
+        <strong>Официальное уведомление:</strong><br>
+        Все наименования мебели, оборудования, конструкций и материалов в интерфейсе приложения, каталоге, чертежах CAD и сметах носят исключительно описательный архитектурно-концептуальный характер.<br><br>
+        <strong>Названия, которые могут напоминать торговые марки, используются только как обобщённые описания. Продукт не связан с правообладателями.</strong><br><br>
+        Все упомянутые товарные знаки и знаки обслуживания являются собственностью их соответствующих правообладателей.
+      </div>
+    </article>
+
+    <!-- Section 2: 3D Models -->
+    <article class="policy-card">
+      <h2>2. 3D glTF-модели (assets/models/)</h2>
+      <p>В проекте используются открытые трёхмерные модели из репозитория <strong>Poly Haven</strong> под свободной лицензией <strong>Creative Commons CC0 1.0 Universal (Public Domain Dedication)</strong>:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Модель</th>
+            <th>Источник / Ссылка</th>
+            <th>Автор / Провайдер</th>
+            <th>Лицензия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Модульный лаунж-диван</strong></td>
+            <td><a href="https://polyhaven.com/a/sofa_02" target="_blank" rel="noopener">Poly Haven: sofa_02</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0 Universal</td>
+          </tr>
+          <tr>
+            <td><strong>Журнальный стол круглый</strong></td>
+            <td><a href="https://polyhaven.com/a/coffee_table_round_01" target="_blank" rel="noopener">Poly Haven: coffee_table_round_01</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0 Universal</td>
+          </tr>
+          <tr>
+            <td><strong>Обеденное кресло</strong></td>
+            <td><a href="https://polyhaven.com/a/dining_chair_02" target="_blank" rel="noopener">Poly Haven: dining_chair_02</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0 Universal</td>
+          </tr>
+          <tr>
+            <td><strong>Подвесной светильник</strong></td>
+            <td><a href="https://polyhaven.com/a/modern_ceiling_lamp_01" target="_blank" rel="noopener">Poly Haven: modern_ceiling_lamp_01</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0 Universal</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- Section 3: Textures -->
+    <article class="policy-card">
+      <h2>3. PBR-текстуры и HDR-окружение (assets/textures/)</h2>
+      <p>Бесшовные физически корректные текстурные карты (diffuse, normal, roughness, AO) и панорамное студийное окружение HDRI предоставлены платформой <strong>Poly Haven</strong> под лицензией <strong>CC0 1.0 Universal</strong>:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Материал</th>
+            <th>Источник</th>
+            <th>Автор</th>
+            <th>Лицензия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Дуб / Паркет (светлый)</td>
+            <td><a href="https://polyhaven.com/a/rectangular_parquet" target="_blank" rel="noopener">rectangular_parquet</a></td>
+            <td>Rob Tuytel / Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Тёмный орех (массив)</td>
+            <td><a href="https://polyhaven.com/a/dark_wood" target="_blank" rel="noopener">dark_wood</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Римский травертин</td>
+            <td><a href="https://polyhaven.com/a/marble_01" target="_blank" rel="noopener">marble_01</a></td>
+            <td>Rob Tuytel / Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Мрамор Calacatta</td>
+            <td><a href="https://polyhaven.com/a/marble_tiles" target="_blank" rel="noopener">marble_tiles</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Микроцемент / Бетон</td>
+            <td><a href="https://polyhaven.com/a/brushed_concrete" target="_blank" rel="noopener">brushed_concrete</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Минеральная штукатурка</td>
+            <td><a href="https://polyhaven.com/a/grey_plaster" target="_blank" rel="noopener">grey_plaster</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Ткань рогожка / букле</td>
+            <td><a href="https://polyhaven.com/a/denim_fabric" target="_blank" rel="noopener">denim_fabric</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Кожа Primo Fiore</td>
+            <td><a href="https://polyhaven.com/a/brown_leather" target="_blank" rel="noopener">brown_leather</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Шпонированные панели</td>
+            <td><a href="https://polyhaven.com/a/dark_paneled_wood" target="_blank" rel="noopener">dark_paneled_wood</a></td>
+            <td>Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+          <tr>
+            <td>Студийный свет HDRI</td>
+            <td><a href="https://polyhaven.com/a/brown_photostudio_02" target="_blank" rel="noopener">brown_photostudio_02</a></td>
+            <td>Andreas Mischok / Poly Haven</td>
+            <td>CC0 1.0</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- Section 4: Project Graphics -->
+    <article class="policy-card">
+      <h2>4. Графические ассеты проекта (assets/tv/, thumbs, furniture)</h2>
+      <ul>
+        <li><strong>ТВ-заставка (assets/tv/screen.jpg):</strong> Оригинальная архитектурная визуализация 1920×1080px (4K OLED HDR), сгенерированная процедурно на HTML5 Canvas скриптом проекта. Не содержит сторонних объектов авторских прав.</li>
+        <li><strong>Превью каталога (assets/thumbs/):</strong> 60 изометрических снимков 3D-моделей, отрендеренных движком проекта через headless-браузер.</li>
+        <li><strong>Чертёжные карточки CAD (assets/furniture/):</strong> 38 векторных SVG-плашек, сгенерированных программно по архитектурным спецификациям.</li>
+        <li><strong>Иконка сайта (assets/favicon.svg):</strong> Авторская векторная монограмма NEXORA HOME.</li>
+      </ul>
+    </article>
+
+    <!-- Section 5: Fonts -->
+    <article class="policy-card">
+      <h2>5. Типографика и шрифты (assets/fonts/)</h2>
+      <p>Шрифты размещены локально в проекте (формат WOFF2, кириллица и латиница) и распространяются под свободной лицензией <strong>SIL Open Font License 1.1 (OFL)</strong>:</p>
+      <ul>
+        <li><strong>Inter</strong> — автор Rasmus Andersson (SIL OFL 1.1)</li>
+        <li><strong>Cormorant Garamond</strong> — авторы Christian Robertson, Denis Masharov, Alexei Vanyashin (SIL OFL 1.1)</li>
+        <li><strong>IBM Plex Mono</strong> — авторы Mike Abbink, Bold Monday (SIL OFL 1.1)</li>
+      </ul>
+      <p style="font-size:12px; color:var(--text-muted);">Текст лицензии доступен в файле <a href="assets/fonts/OFL.txt" target="_blank">assets/fonts/OFL.txt</a>.</p>
+    </article>
+
+    <!-- Section 6: Libraries -->
+    <article class="policy-card">
+      <h2>6. Программные библиотеки (vendor/ & CDN)</h2>
+      
+      <p><strong>6.1. Three.js и модули управления (MIT License)</strong></p>
+      <ul>
+        <li>Three.js (r128), OrbitControls, GLTFLoader, DRACOLoader, RGBELoader, TransformControls</li>
+        <li>Copyright © 2010-2021 Three.js Authors (MIT License)</li>
+      </ul>
+
+      <p><strong>6.2. tween.js (MIT License)</strong></p>
+      <ul>
+        <li>tween.umd.js (v18.6.4) — Copyright © 2010-2020 Tween.js authors (MIT License)</li>
+      </ul>
+
+      <p><strong>6.3. Supabase JavaScript Client (MIT License)</strong></p>
+      <ul>
+        <li>@supabase/supabase-js — Copyright © Supabase Inc. (MIT License)</li>
+      </ul>
+
+      <p><strong>6.4. Google Draco 3D Data Compression (Apache License 2.0)</strong></p>
+      <ul>
+        <li>vendor/draco/gltf/ (draco_decoder.wasm, draco_decoder.js, draco_wasm_wrapper.js)</li>
+        <li>Copyright 2016 The Draco Authors (Google LLC). Лицензировано в соответствии с Apache License 2.0.</li>
+      </ul>
+
+      <div class="code-box">Apache License, Version 2.0
+Copyright 2016 The Draco Authors (Google LLC).
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</div>
+    </article>
+
+    <!-- Footer -->
+    <footer>
+      <div>© 2026 NEXORA HOME. Все права защищены.</div>
+      <div style="margin-top:6px;">
+        <a href="index.html">3D Студия</a> · 
+        <a href="privacy.html">Политика конфиденциальности</a> · 
+        <a href="licenses.html">Лицензии и ресурсы</a>
+      </div>
+    </footer>
+  </main>
+
+</body>
+</html>

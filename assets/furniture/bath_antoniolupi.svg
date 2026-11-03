@@ -1,20 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-  <rect width="800" height="600" fill="#F7F5F0"/>
-  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#E5E1D9" stroke-width="1"/>
+  <rect width="800" height="600" fill="#EAE2D3"/>
+  <rect x="24" y="24" width="752" height="552" fill="#F6F1E7" stroke="#CBBFA9" stroke-width="1" rx="2"/>
   
-  <text x="48" y="64" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#7E7E76">ANTONIOLUPI</text>
-  <text x="48" y="88" font-family="'Cormorant Garamond', serif" font-size="20" font-weight="600" fill="#292925">Baia Freestanding Tub</text>
-  <text x="752" y="64" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="500" fill="#7E7E76">1700 × 850 × 600 mm</text>
+  <text x="48" y="64" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#6E675D">ПРЕМИУМ-САНТЕХНИКА</text>
+  <text x="48" y="88" font-family="'Cormorant Garamond', serif" font-size="22" font-weight="600" fill="#26231F">Отдельностоящая ванна, премиум</text>
+  <text x="752" y="64" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="500" fill="#6E675D">1850 × 850 × 530 мм</text>
 
   <g transform="translate(0, 10)">
-    
-      <path d="M220 240 Q210 360 400 360 Q590 360 580 240 Z" fill="#FFFFFF" stroke="#292925" stroke-width="2"/>
-      <ellipse cx="400" cy="240" rx="180" ry="35" fill="#F2EFE9" stroke="#292925" stroke-width="2"/>
-      <ellipse cx="400" cy="240" rx="150" ry="25" fill="#E5E1D9"/>
-    
+    <rect x="250" y="240" width="300" height="110" fill="#EDE5D6" stroke="#26231F" stroke-width="1.5" rx="2"/>
+    <line x1="280" y1="350" x2="270" y2="390" stroke="#644128" stroke-width="6" stroke-linecap="round"/>
+    <line x1="520" y1="350" x2="530" y2="390" stroke="#644128" stroke-width="6" stroke-linecap="round"/>
+    <line x1="250" y1="280" x2="550" y2="280" stroke="#CBBFA9" stroke-width="1"/>
   </g>
 
-  <line x1="48" y1="530" x2="752" y2="530" stroke="#E5E1D9" stroke-width="1"/>
-  <text x="48" y="552" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#A4A198">NEXORA ARCHITECTURAL STUDIO · SPECIFICATION SHEET</text>
-  <text x="752" y="552" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#292925">CAD ID: BATH_ANTONIOLUPI</text>
+  <line x1="48" y1="530" x2="752" y2="530" stroke="#CBBFA9" stroke-width="1"/>
+  <text x="48" y="552" font-family="'Inter', sans-serif" font-size="10" font-weight="500" fill="#6E675D">NEXORA ARCHITECTURAL SPECIFICATION · CAD ASSET</text>
+  <text x="752" y="552" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="600" fill="#26231F">CAD ID: BATH_ANTONIOLUPI</text>
 </svg>
