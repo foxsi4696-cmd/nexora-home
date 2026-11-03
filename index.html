@@ -1665,34 +1665,146 @@
 
     /* Print Album Layout (Stage 15: A3 Landscape) */
     @media print {
-      @page {
-        size: A3 landscape;
-        margin: 10mm;
-      }
-      body {
+      @page { size: A3 landscape; margin: 0; }
+      html, body {
         background: #FFFFFF !important;
         color: #111111 !important;
-      }
-      .app-header, .nav-rail, .viewport-mode-bar, .viewport-gizmo-bar, .cad-sheet-footer-controls,
-      .inspector-panel, .floating-actions, .style-presets-bar,
-      #ruler-3d-badge, .ergo-modal-backdrop, .btn-header, button {
-        display: none !important;
-      }
-      .app-workspace, .viewport-canvas-panel, .screen-panel {
-        display: block !important;
-        position: static !important;
+        overflow: visible !important;
         width: 100% !important;
         height: auto !important;
       }
-      .cad-drawing-svg-wrap {
-        height: 650px !important;
-        page-break-after: always;
+      .studio-header, .nav-rail, .bottom-nav-bar, .inspector-dock,
+      .viewport-mode-bar, .viewport-gizmo-bar, .viewport-create-bar,
+      .viewport-floor-bar, .cad-sheet-footer-controls, .cad-toolbar,
+      .cad-builder-guide-banner, .style-presets-bar, .floating-actions,
+      #ruler-3d-badge, .ergo-modal-backdrop, .toast-pill,
+      .inspector-toggle-fab, .cad-print-fab,
+      .btn-header, button { display: none !important; }
+      .app-workspace {
+        display: block !important; position: static !important;
+        width: 297mm !important; height: auto !important; overflow: visible !important;
       }
-      .estimate-wrapper {
-        max-width: 100% !important;
-        page-break-inside: avoid;
+      main.viewport-canvas-panel {
+        display: block !important; position: static !important;
+        width: 297mm !important; height: auto !important; overflow: visible !important;
+      }
+      .screen-panel { display: none !important; }
+      #cad-print-album {
+        display: block !important; position: static !important;
+        width: 297mm !important; background: #fff !important;
+      }
+      #cad-print-album .cad-print-page {
+        display: block !important;
+        width: 297mm !important; height: 210mm !important;
+        page-break-after: always; break-after: page;
+        overflow: hidden; background: #fff;
+      }
+      #cad-print-album .cad-print-page:last-child {
+        page-break-after: avoid; break-after: avoid;
+      }
+      #cad-print-album svg {
+        width: 297mm !important; height: 210mm !important; display: block !important;
       }
     }
+
+    /* ── Tablet layout: 768–1024px ─────────────────────────── */
+    @media (max-width: 1024px) {
+      aside.nav-rail { width: 56px; min-width: 56px; }
+      .rail-btn { width: 46px; height: 46px; gap: 2px; }
+      .rail-btn span { font-size: 8.5px; }
+      aside.inspector-dock { width: 250px; min-width: 250px; }
+      .project-meta-pill { gap: 8px; font-size: 10.5px; padding: 0 10px; }
+      .studio-header { padding: 0 10px; }
+      .brand-title { font-size: 16px; letter-spacing: 1.6px; }
+      #theme-toggle-label { display: none; }
+      .cad-sheets-selector {
+        flex-wrap: nowrap; overflow-x: auto;
+        scrollbar-width: none; max-width: 68vw;
+      }
+      .cad-sheets-selector::-webkit-scrollbar { display: none; }
+      .viewport-mode-bar { left: 10px; top: 10px; }
+      .viewport-gizmo-bar { right: 10px; top: 10px; }
+    }
+
+    /* ── Mobile layout: ≤ 768px ──────────────────────────────── */
+    @media (max-width: 768px) {
+      aside.nav-rail { display: none !important; }
+
+      .bottom-nav-bar {
+        display: flex !important;
+        position: fixed; bottom: 0; left: 0; right: 0;
+        height: 56px; background: var(--chrome);
+        border-top: 1px solid rgba(255,255,255,0.1);
+        z-index: 200; align-items: stretch; justify-content: space-around;
+      }
+      .bottom-nav-bar .bnb-btn {
+        flex: 1; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 2px;
+        background: transparent; border: none;
+        color: #A69E90; font-family: var(--font-sans);
+        font-size: 9px; cursor: pointer; padding: 4px 0; transition: color 0.12s;
+      }
+      .bottom-nav-bar .bnb-btn svg { width: 20px; height: 20px; stroke: currentColor; }
+      .bottom-nav-bar .bnb-btn.active { color: var(--accent); border-top: 2px solid var(--accent); }
+
+      body { padding-bottom: 56px; }
+
+      .studio-header { height: 44px; min-height: 44px; padding: 0 10px; }
+      .brand-title { font-size: 14px; letter-spacing: 1px; }
+      .brand-sub { display: none; }
+      .project-meta-pill { display: none; }
+      .btn-header span { display: none; }
+      .btn-header svg { width: 15px; height: 15px; }
+      .btn-header { padding: 0 8px; height: 30px; }
+
+      aside.inspector-dock {
+        position: fixed !important;
+        bottom: 56px; left: 0; right: 0;
+        width: 100% !important; min-width: 0 !important;
+        max-height: 45vh;
+        border-left: none !important; border-top: 1px solid var(--border);
+        transform: translateY(100%); transition: transform 0.25s ease;
+        z-index: 150; overflow-y: auto;
+      }
+      aside.inspector-dock.mobile-open { transform: translateY(0); }
+
+      .inspector-toggle-fab {
+        display: flex !important;
+        position: fixed; bottom: calc(56px + 12px); right: 12px;
+        width: 40px; height: 40px; border-radius: 50%;
+        background: var(--accent); color: var(--chrome-ink);
+        border: none; cursor: pointer;
+        align-items: center; justify-content: center;
+        z-index: 160; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 18px;
+      }
+
+      .cad-sheet-footer-controls { flex-wrap: wrap; height: auto; padding: 6px 10px; gap: 6px; }
+      .cad-sheets-selector { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+      .cad-sheets-selector::-webkit-scrollbar { display: none; }
+      .cad-sheet-pill { font-size: 10px; padding: 4px 8px; white-space: nowrap; }
+
+      #canvas-viewport canvas { touch-action: none !important; }
+      .viewport-mode-bar { left: 6px; top: 6px; gap: 2px; padding: 2px; }
+      .mode-pill-btn { padding: 4px 7px; font-size: 10px; }
+      .mode-pill-btn span { display: none; }
+      .viewport-gizmo-bar { right: 6px; top: 6px; }
+      .gizmo-tool-btn { padding: 3px 5px; font-size: 10px; }
+
+      .cad-print-fab {
+        display: flex !important;
+        position: fixed; bottom: calc(56px + 60px); right: 12px;
+        width: 40px; height: 40px; border-radius: 50%;
+        background: var(--bg-surface); border: 1px solid var(--border-strong);
+        color: var(--text); cursor: pointer;
+        align-items: center; justify-content: center;
+        z-index: 160; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 16px;
+      }
+    }
+
+    /* Hidden on desktop, shown only via media queries above */
+    .bottom-nav-bar { display: none; }
+    .inspector-toggle-fab { display: none; }
+    .cad-print-fab { display: none; }
     .cad-opacity-wrap {
       display: inline-flex;
       align-items: center;
@@ -2029,7 +2141,7 @@
         <span id="theme-toggle-icon">🌙</span>
         <span id="theme-toggle-label">Тёмная тема</span>
       </button>
-      <button class="btn-header" onclick="exportCadPDF()">
+      <button class="btn-header" onclick="exportCadPDF(false)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Экспорт PDF</span>
       </button>
@@ -2039,6 +2151,39 @@
       </button>
     </div>
   </header>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav-bar" id="bottom-nav-bar">
+    <button class="bnb-btn" id="bnb-btn-project" onclick="switchNavScreen('project')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Проект</span>
+    </button>
+    <button class="bnb-btn active" id="bnb-btn-3d" onclick="switchNavScreen('3d')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>3D</span>
+    </button>
+    <button class="bnb-btn" id="bnb-btn-blueprints" onclick="switchNavScreen('blueprints')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+      <span>Чертежи</span>
+    </button>
+    <button class="bnb-btn" id="bnb-btn-estimate" onclick="switchNavScreen('estimate')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Смета</span>
+    </button>
+    <button class="bnb-btn" id="bnb-btn-catalog" onclick="switchNavScreen('catalog')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="8" rx="2"/><path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/></svg>
+      <span>Ещё</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Inspector Toggle FAB -->
+  <button class="inspector-toggle-fab" id="inspector-toggle-fab" onclick="toggleMobileInspector()" title="Инспектор объекта">☰</button>
+
+  <!-- Mobile CAD Print FAB -->
+  <button class="cad-print-fab" id="cad-print-fab" onclick="exportCadPDF()" title="Экспорт PDF">🖨</button>
+
+  <!-- CAD Print Album Container (used by exportCadPDF, hidden normally) -->
+  <div id="cad-print-album" style="display:none; position:fixed; top:-99999px; left:-99999px;"></div>
 
   <!-- Main Workspace -->
   <div class="app-workspace">
@@ -2395,7 +2540,8 @@
               </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn-header" onclick="exportCadSVG()">Экспорт SVG</button>
-                <button class="btn-header" onclick="exportCadPDF()">Экспорт PDF</button>
+                <button class="btn-header" onclick="exportCadPDF(false)">Лист PDF</button>
+                <button class="btn-header" onclick="exportCadPDFAlbum()" title="Все листы АР в один PDF-альбом">📋 Альбом</button>
               </div>
             </div>
           </div>
@@ -7598,48 +7744,103 @@
       showToast('Векторный чертеж SVG экспортирован');
     }
 
-    function exportCadPDF() {
-      const svg = document.getElementById('cad-render-svg');
-      if (!svg) {
-        window.print();
-        return;
-      }
-      showToast('Генерация архитектурного листа А3 (PDF)...');
-      
-      // Render SVG to image and trigger PDF/print window
-      try {
-        const svgData = new XMLSerializer().serializeToString(svg);
-        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-        const URL = window.URL || window.webkitURL || window;
-        const blobURL = URL.createObjectURL(svgBlob);
-        
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-          printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-              <title>NEXORA HOME — Чертеж А3</title>
-              <style>
-                @page { size: A3 landscape; margin: 0; }
-                body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; background: #fff; }
-                img { width: 100vw; height: 100vh; object-fit: contain; }
-              </style>
-            </head>
-            <body>
-              <img src="${blobURL}" onload="window.print(); setTimeout(() => window.close(), 1000);" />
-            </body>
-            </html>
-          `);
-          printWindow.document.close();
-        } else {
-          window.print();
+    // ── CAD PDF EXPORT — iframe-based, no popup, supports full album ──
+    function exportCadPDF(albumMode) {
+      const sheets = (function() {
+        var pState = (store && store.getState) ? store.getState() : {};
+        var isVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0
+          && pState.rooms && pState.rooms.some(function(r) { return r.id === 'rm_great_room'; });
+        return isVilla
+          ? ['floor', 'electric', 'facade_s', 'section', 'roof']
+          : ['floor', 'electric', 'facade_s', 'section'];
+      })();
+
+      var album = document.getElementById('cad-print-album');
+      if (!album) { window.print(); return; }
+
+      var sheetsToPrint = albumMode ? sheets : [currentCadSheetKey];
+      var savedKey = currentCadSheetKey;
+
+      showToast(albumMode
+        ? ('Подготовка альбома АР (' + sheetsToPrint.length + ' листов)...')
+        : 'Подготовка чертежа А3 (PDF)...');
+
+      var pages = [];
+      sheetsToPrint.forEach(function(key) {
+        currentCadSheetKey = key;
+        renderCADSheet();
+        var svgEl = document.getElementById('cad-render-svg');
+        if (svgEl) {
+          var clone = svgEl.cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          clone.setAttribute('width', '297mm');
+          clone.setAttribute('height', '210mm');
+          var svgStr = clone.outerHTML
+            .replace(/var\(--bg-surface\)/g, '#FFFFFF')
+            .replace(/var\(--bg-subtle\)/g, '#F5F3EF')
+            .replace(/var\(--bg-active\)/g, '#EDE9E3')
+            .replace(/var\(--border-strong\)/g, '#222222')
+            .replace(/var\(--border\)/g, '#999999')
+            .replace(/var\(--text\)/g, '#111111')
+            .replace(/var\(--text-muted\)/g, '#666666')
+            .replace(/var\(--font-sans\)/g, 'Inter, sans-serif')
+            .replace(/var\(--font-mono\)/g, 'IBM Plex Mono, monospace')
+            .replace(/var\(--font-display\)/g, 'Cormorant Garamond, serif')
+            .replace(/var\(--accent\)/g, '#C8A876');
+          pages.push({ key: key, svgStr: svgStr });
         }
-      } catch (e) {
-        console.warn('PDF export fallback to window.print', e);
-        window.print();
-      }
+      });
+
+      currentCadSheetKey = savedKey;
+      renderCADSheet();
+
+      if (pages.length === 0) { showToast('Нет данных для экспорта'); return; }
+
+      var albumHTML = pages.map(function(p) {
+        return '<div class="cad-print-page">' + p.svgStr + '</div>';
+      }).join('');
+      album.innerHTML = albumHTML;
+
+      var iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;width:297mm;height:210mm;top:-9999px;left:-9999px;border:none;';
+      document.body.appendChild(iframe);
+
+      var iDoc = iframe.contentDocument || iframe.contentWindow.document;
+      iDoc.open();
+      var iframeHead = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>NEXORA HOME - AR Charts</title><style>@page { size: A3 landscape; margin: 0; } * { box-sizing: border-box; margin: 0; padding: 0; } html, body { background: #fff; width: 297mm; } .cad-print-page { display: block; width: 297mm; height: 210mm; page-break-after: always; break-after: page; overflow: hidden; background: #fff; } .cad-print-page:last-child { page-break-after: avoid; break-after: avoid; } svg { display: block; width: 297mm; height: 210mm; }</style></head><body>';
+      iDoc.write(iframeHead + albumHTML + '</body></html>');
+      iDoc.close();
+
+      iframe.onload = function() {
+        setTimeout(function() {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch(e) {
+            console.warn('iframe print failed, falling back:', e);
+            window.print();
+          }
+          setTimeout(function() {
+            if (document.body.contains(iframe)) document.body.removeChild(iframe);
+            album.innerHTML = '';
+          }, 2500);
+        }, 300);
+      };
+
+      showToast(albumMode
+        ? 'Альбом АР открыт — выберите «Сохранить как PDF»'
+        : 'Чертёж А3 открыт — выберите «Сохранить как PDF»');
     }
+    window.exportCadPDF = exportCadPDF;
+
+    function exportCadPDFAlbum() { exportCadPDF(true); }
+    window.exportCadPDFAlbum = exportCadPDFAlbum;
+
+    function toggleMobileInspector() {
+      var dock = document.getElementById('inspector-dock');
+      if (dock) dock.classList.toggle('mobile-open');
+    }
+    window.toggleMobileInspector = toggleMobileInspector;
 
     // --- BUILDER & PROJECTS MANAGER CONTROLLER ---
     function switchProjectSubTab(tab) {
@@ -10548,9 +10749,13 @@
 
     // --- SCREEN NAVIGATION ---
     function switchNavScreen(screenId) {
-      document.querySelectorAll('.rail-btn').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.getElementById(`rail-btn-${screenId}`);
+      document.querySelectorAll('.rail-btn').forEach(function(btn) { btn.classList.remove('active'); });
+      var activeBtn = document.getElementById('rail-btn-' + screenId);
       if (activeBtn) activeBtn.classList.add('active');
+      // Also sync bottom nav bar (mobile)
+      document.querySelectorAll('.bnb-btn').forEach(function(btn) { btn.classList.remove('active'); });
+      var bnbBtn = document.getElementById('bnb-btn-' + screenId);
+      if (bnbBtn) bnbBtn.classList.add('active');
 
       document.querySelectorAll('.screen-panel').forEach(p => p.classList.remove('active'));
       const targetScreen = document.getElementById(`screen-view-${screenId}`);
