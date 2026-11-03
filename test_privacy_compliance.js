@@ -9,17 +9,25 @@ assert.ok(fs.existsSync('privacy.html'), 'privacy.html file must exist');
 const privacyHtml = fs.readFileSync('privacy.html', 'utf8');
 
 assert.ok(privacyHtml.includes('Политика конфиденциальности'), 'Must have title "Политика конфиденциальности"');
-assert.ok(privacyHtml.includes('Закон'), 'Must reference legislation');
-assert.ok(privacyHtml.includes('94-V'), 'Must reference RK Law 94-V on personal data protection');
-assert.ok(privacyHtml.includes('GDPR'), 'Must reference GDPR');
+assert.ok(privacyHtml.includes('03.11.2026'), 'Must have revision date 03.11.2026');
+assert.ok(privacyHtml.includes('Жасур'), 'Must have operator Жасур');
+assert.ok(privacyHtml.includes('физическое лицо'), 'Must identify operator as physical person');
+assert.ok(privacyHtml.includes('Алматы'), 'Must mention Almaty');
+assert.ok(!privacyHtml.includes('ТОО «NEXORA Architectural Studio»'), 'Must NOT contain non-existent legal entity');
+assert.ok(!privacyHtml.includes('ТОО'), 'Must NOT contain TOO');
+assert.ok(!privacyHtml.includes('94-V'), 'Must NOT claim Law 94-V compliance');
+assert.ok(!privacyHtml.includes('GDPR'), 'Must NOT claim GDPR compliance');
+assert.ok(!privacyHtml.includes('TLS 1.3'), 'Must NOT claim unverified TLS 1.3');
+assert.ok(privacyHtml.includes('применимым законодательством Республики Казахстан'), 'Must have neutral statement about RK legislation');
 assert.ok(privacyHtml.includes('projects'), 'Must explain storage in projects table');
 assert.ok(privacyHtml.includes('project_underlays'), 'Must explain storage in project_underlays table');
 assert.ok(privacyHtml.includes('user_prices'), 'Must explain storage in user_prices table');
 assert.ok(privacyHtml.includes('Row Level Security') || privacyHtml.includes('RLS'), 'Must mention Row Level Security');
 assert.ok(privacyHtml.includes('Удалить мои данные'), 'Must document the in-app "Удалить мои данные" button');
-assert.ok(privacyHtml.includes('privacy@nexora.kz'), 'Must include contact email privacy@nexora.kz');
+assert.ok(privacyHtml.includes('Foxsi4696@gmail.com'), 'Must include contact email Foxsi4696@gmail.com');
+assert.ok(!privacyHtml.includes('privacy@nexora.kz'), 'Must NOT include old privacy@nexora.kz email');
 assert.ok(privacyHtml.includes('href="index.html"'), 'Must have back link to studio index.html');
-console.log('  ✅ PASS: privacy.html contains all legal sections, RLS notice, deletion instructions and contact email');
+console.log('  ✅ PASS: privacy.html contains updated operator, neutral legal statement, deletion instructions and Foxsi4696@gmail.com');
 
 // 2. Verify links to privacy.html in index.html and nexora-supabase.js
 console.log('\n--- TEST 2: Links to privacy.html in Footer and Registration Form ---');
@@ -57,8 +65,10 @@ assert.ok(deleteFunc.includes("'projects'") && deleteFunc.includes('.delete()'),
 assert.ok(deleteFunc.includes("'project_underlays'") && deleteFunc.includes('.delete()'), 'Must delete user rows from project_underlays');
 assert.ok(deleteFunc.includes("'user_prices'") && deleteFunc.includes('.delete()'), 'Must delete user rows from user_prices');
 assert.ok(deleteFunc.includes('window.confirm'), 'Must require confirmation before deleting');
-assert.ok(deleteFunc.includes('Данные удалены. Для удаления аккаунта напишите на'), 'Must show required post-deletion message');
-console.log('  ✅ PASS: handleDeleteUserData prompts confirmation and deletes from projects, project_underlays, and user_prices');
+assert.ok(deleteFunc.includes('Foxsi4696@gmail.com'), 'Must use Foxsi4696@gmail.com in post-deletion message');
+assert.ok(!deleteFunc.includes('privacy@nexora.kz'), 'Must NOT use old email in handleDeleteUserData');
+assert.ok(deleteFunc.includes('Данные удалены. Для удаления аккаунта напишите на ') && deleteFunc.includes('contactEmail'), 'Must show post-deletion message template');
+console.log('  ✅ PASS: handleDeleteUserData prompts confirmation and deletes from projects, project_underlays, user_prices with Foxsi4696@gmail.com');
 
 // 5. Verify security: No service_role key anywhere in client code
 console.log('\n--- TEST 5: Security Boundary Check (No service_role in client) ---');

@@ -1335,7 +1335,7 @@
         global.renderProjectsGallery();
       }
 
-      const contactEmail = 'privacy@nexora.kz';
+      const contactEmail = 'Foxsi4696@gmail.com';
       const resultMessage = authDeleted
         ? 'Все ваши данные и аккаунт успешно удалены.'
         : 'Данные удалены. Для удаления аккаунта напишите на ' + contactEmail;
