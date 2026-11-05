@@ -2,7 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1A1B1E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <title>NEXORA HOME — Architectural Design Studio | 3D Editor & CAD Blueprints</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
@@ -15,21 +20,21 @@
   <!-- Core 3D & Animation Libraries (Local Vendor, Offline) -->
   <script src="vendor/three.min.js"></script>
   <script src="vendor/OrbitControls.js"></script>
-  <script src="vendor/GLTFLoader.js"></script>
-  <script src="vendor/DRACOLoader.js"></script>
-  <script src="vendor/RGBELoader.js"></script>
+  <script src="vendor/GLTFLoader.js" defer></script>
+  <script src="vendor/DRACOLoader.js" defer></script>
+  <script src="vendor/RGBELoader.js" defer></script>
   <script src="vendor/tween.umd.js"></script>
   <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
   <script src="nexora-data.js"></script>
   <script src="nexora-projects.js"></script>
-  <script src="nexora-builder.js"></script>
+  <script src="nexora-builder.js" defer></script>
 
-  <!-- Supabase Cloud Sync & Authentication -->
+  <!-- Supabase Cloud Sync & Authentication (Deferred) -->
   <script src="vendor/supabase.min.js"></script>
-  <script src="supabase-config.js"></script>
-  <script src="nexora-supabase.js"></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="nexora-supabase.js" defer></script>
   <script src="nexora-floors-roof.js"></script>
 
   <style>
@@ -49,6 +54,71 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+
+    
+    /* App Loading Screen (Quiet Luxury) */
+    .app-loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #111215;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+    }
+    .app-loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loading-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 320px;
+      padding: 24px;
+      text-align: center;
+    }
+    .loading-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .loading-brand {
+      font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+      font-size: 22px;
+      letter-spacing: 2.5px;
+      color: #EDE5D6;
+      font-weight: 600;
+    }
+    .loading-status {
+      font-size: 13px;
+      color: #9E9B95;
+      min-height: 18px;
+    }
+    .loading-bar-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      background: #B8755A;
+      width: 25%;
+      transition: width 0.25s ease;
+    }
+    .loading-percentage {
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      color: #9E9B95;
     }
 
     /* Screen Typography: Cormorant Garamond ONLY for top headings from 24px */
@@ -2018,6 +2088,22 @@
 </head>
 <body>
 
+  <!-- Loading Screen Overlay -->
+  <div id="app-loading-screen" class="app-loading-overlay">
+    <div class="loading-card">
+      <div class="loading-logo">
+        <div class="logo-mark"><span>N</span></div>
+        <span class="loading-brand">NEXORA HOME</span>
+      </div>
+      <div class="loading-status" id="loading-status-text">Инициализация архитектурной студии...</div>
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-bar-fill" style="width: 25%;"></div>
+      </div>
+      <div class="loading-percentage" id="loading-pct-text">25%</div>
+    </div>
+  </div>
+
+
   <!-- Studio Header -->
   <header class="studio-header">
     <div class="brand-wrap">
@@ -3111,44 +3197,74 @@
       return false;
     }
 
-    // --- PBR TEXTURE ENGINE & SHARED MATERIALS (CC0 Poly Haven / ambientCG) ---
+    // --- PBR TEXTURE ENGINE & LAZY ON-DEMAND TEXTURE CACHE ---
     const texLoader = new THREE.TextureLoader();
     let maxAniso = 16;
+    const globalTextureCache = new Map();
 
-    function loadPbrSet(folder, tileWM = 1.0, tileDM = 1.0) {
-      function loadTex(file, isColor = false) {
-        const t = texLoader.load(`assets/textures/${folder}/${file}`);
-        t.wrapS = THREE.RepeatWrapping;
-        t.wrapT = THREE.RepeatWrapping;
-        if (isColor) {
-          t.encoding = THREE.sRGBEncoding;
-        }
-        t.anisotropy = maxAniso;
-        return t;
+    function getCachedSharedTexture(url, isColor = false) {
+      if (globalTextureCache.has(url)) return globalTextureCache.get(url);
+      const t = texLoader.load(url);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      if (isColor) {
+        t.encoding = THREE.sRGBEncoding;
       }
+      t.anisotropy = maxAniso;
+      globalTextureCache.set(url, t);
+      return t;
+    }
+
+    function createLazyPbrSet(folder, tileWM = 1.0, tileDM = 1.0) {
+      let _color, _normal, _roughness, _ao;
       return {
         folder,
         tileWM,
         tileDM,
-        color: loadTex('color.jpg', true),
-        normal: loadTex('normal.jpg', false),
-        roughness: loadTex('roughness.jpg', false),
-        ao: loadTex('ao.jpg', false)
+        get color() {
+          if (!_color) _color = getCachedSharedTexture(`assets/textures/${folder}/color.jpg`, true);
+          return _color;
+        },
+        get normal() {
+          if (!_normal) _normal = getCachedSharedTexture(`assets/textures/${folder}/normal.jpg`, false);
+          return _normal;
+        },
+        get roughness() {
+          if (!_roughness) _roughness = getCachedSharedTexture(`assets/textures/${folder}/roughness.jpg`, false);
+          return _roughness;
+        },
+        get ao() {
+          if (!_ao) _ao = getCachedSharedTexture(`assets/textures/${folder}/ao.jpg`, false);
+          return _ao;
+        }
       };
     }
 
-    // CC0 1K PBR Texture Sets
-    const pbrSets = {
-      oak: loadPbrSet('parquet_oak', 1.0, 1.0),
-      walnut: loadPbrSet('wood_walnut', 1.0, 1.0),
-      travertine: loadPbrSet('travertine', 1.2, 1.2),
-      marble: loadPbrSet('marble_calacatta', 1.2, 1.2),
-      microcement: loadPbrSet('microcement', 1.0, 1.0),
-      plaster: loadPbrSet('plaster', 2.0, 2.0),
-      fabric: loadPbrSet('fabric', 0.8, 0.8),
-      leather: loadPbrSet('leather', 0.8, 0.8),
-      slats: loadPbrSet('wood_slats', 1.0, 1.0)
+    const pbrSetCache = {};
+    const pbrDefinitions = {
+      oak: ['parquet_oak', 1.0, 1.0],
+      walnut: ['wood_walnut', 1.0, 1.0],
+      travertine: ['travertine', 1.2, 1.2],
+      marble: ['marble_calacatta', 1.2, 1.2],
+      microcement: ['microcement', 1.0, 1.0],
+      plaster: ['plaster', 2.0, 2.0],
+      fabric: ['fabric', 0.8, 0.8],
+      leather: ['leather', 0.8, 0.8],
+      slats: ['wood_slats', 1.0, 1.0]
     };
+
+    const pbrSets = new Proxy({}, {
+      get(target, prop) {
+        if (typeof prop === 'string' && prop in pbrDefinitions) {
+          if (!pbrSetCache[prop]) {
+            const [f, w, d] = pbrDefinitions[prop];
+            pbrSetCache[prop] = createLazyPbrSet(f, w, d);
+          }
+          return pbrSetCache[prop];
+        }
+        return target[prop];
+      }
+    });
 
     // Calculate real-world repeat per room floor with dedicated textures
     function createFloorPbrMaterial(pbrSet, widthM, depthM, roughnessVal = 0.42) {
@@ -3351,18 +3467,29 @@
     window.controls = controls;
     window.scene = scene;
 
-    // Architectural Studio Lighting Environment (PMREM)
-    if (THREE.RGBELoader) {
-      const pmremGenerator = new THREE.PMREMGenerator(renderer);
-      pmremGenerator.compileEquirectangularShader();
-      new THREE.RGBELoader().load('assets/textures/studio_env.hdr', (hdrTex) => {
-        const envMap = pmremGenerator.fromEquirectangular(hdrTex).texture;
-        scene.environment = envMap;
-        hdrTex.dispose();
-        pmremGenerator.dispose();
-      }, undefined, (err) => {
-        console.warn('Studio HDR ambient loaded via fallback lighting');
-      });
+    // Architectural Studio Lighting Environment (PMREM - Deferred for fast initial 3D paint)
+    function loadStudioEnvMapDeferred() {
+      if (typeof THREE !== 'undefined' && THREE.RGBELoader && renderer && scene) {
+        try {
+          const pmremGenerator = new THREE.PMREMGenerator(renderer);
+          pmremGenerator.compileEquirectangularShader();
+          new THREE.RGBELoader().load('assets/textures/studio_env.hdr', (hdrTex) => {
+            const envMap = pmremGenerator.fromEquirectangular(hdrTex).texture;
+            scene.environment = envMap;
+            hdrTex.dispose();
+            pmremGenerator.dispose();
+          }, undefined, (err) => {
+            console.warn('Studio HDR ambient loaded via fallback lighting');
+          });
+        } catch (e) {
+          console.warn('HDR init deferred:', e);
+        }
+      }
+    }
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => setTimeout(loadStudioEnvMapDeferred, 500));
+    } else {
+      setTimeout(loadStudioEnvMapDeferred, 1000);
     }
 
     // Warm Key & Ambient Lights (Quiet Luxury Palette - Noticeable Soft Shadows)
@@ -11451,7 +11578,7 @@
     renderCatalogGrid();
     renderMaterialsGrid();
     renderEstimateScreen();
-    renderCADSheet();
+    if (typeof window.toSvgCoords === 'function') renderCADSheet();
 
     // Hook up CAD Drawing Interaction & Projects Engine
     const svgElem = document.getElementById('cad-render-svg');
@@ -11731,6 +11858,17 @@
     }
 
     animate(0);
+  </script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => {
+          console.warn('ServiceWorker registration failed:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
