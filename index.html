@@ -4400,6 +4400,7 @@
             mesh.userData = { isCustomObject: true, objectId: obj.id, objType: type, objData: obj };
             if (type.includes('wall') || type.includes('стена')) mesh.userData.isWall = true;
             if (type.includes('floor') || type.includes('пол')) mesh.userData.isFloor = true;
+            if (type.includes('ceiling') || type.includes('перекрытие') || type.includes('slab')) mesh.userData.isCeiling = true;
             wallsGroup.add(mesh);
           }
         });
@@ -6854,10 +6855,19 @@
       if (furnScl) {
         group.scale.set(furnScl.x ?? 1, furnScl.y ?? 1, furnScl.z ?? 1);
       }
-      Object.assign(group.userData, { id: item.id, item: item, isInteractive: isObjectInteractive(item) });
+      Object.assign(group.userData, {
+        id: item.id,
+        catalogId: item.catalogId || item.id,
+        item: item,
+        isFurniture: true,
+        isInteractive: isObjectInteractive(item)
+      });
 
-      // Clone materials per item instance to prevent shared material color leaks
+      // Clone materials per item instance and bind parent reference for child raycasting
       group.traverse(child => {
+        child.userData.furnitureRoot = group;
+        child.userData.furnitureId = item.id;
+        child.userData.catalogId = item.catalogId || item.id;
         if (child.isMesh && child.material) {
           if (Array.isArray(child.material)) {
             child.material = child.material.map(m => m.clone());
@@ -9346,9 +9356,15 @@
     }
     window.toggleHierarchyGroup = toggleHierarchyGroup;
 
+    function getHierarchyFurnitureList() {
+      return (typeof interactiveObjects !== 'undefined' && interactiveObjects)
+        ? interactiveObjects
+        : (typeof furnitureGroup !== 'undefined' && furnitureGroup ? furnitureGroup.children : []);
+    }
+
     function onHierarchyRowClick(id, kind, type) {
       if (kind === 'furniture') {
-        const grp = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+        const grp = getHierarchyFurnitureList().find(g => g.userData && g.userData.id === id);
         if (grp && typeof selectFurnitureObject === 'function') {
           selectFurnitureObject(grp, true);
         }
@@ -9368,7 +9384,7 @@
       if (event) event.stopPropagation();
       let target = null;
       if (kind === 'furniture') {
-        target = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+        target = getHierarchyFurnitureList().find(g => g.userData && g.userData.id === id);
       } else {
         target = (wallsGroup && wallsGroup.children || []).find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
       }
@@ -9390,7 +9406,7 @@
       if (event) event.stopPropagation();
       let target = null;
       if (kind === 'furniture') {
-        target = (interactiveObjects || []).find(g => g.userData && g.userData.id === id);
+        target = getHierarchyFurnitureList().find(g => g.userData && g.userData.id === id);
       } else {
         target = (wallsGroup && wallsGroup.children || []).find(c => c.userData && (c.userData.objectId === id || c.userData.wallId === id || c.userData.roomId === id));
       }
@@ -10303,20 +10319,50 @@
       showToast(`Выбрано помещение: ${btn ? btn.querySelector('span').innerText : roomId}`);
     }
 
-    // --- RAYCASTING & CLICK / DOUBLE-CLICK HANDLING ---
+    // --- RAYCASTING & CLICK / DOUBLE-CLICK HANDLING WITH PRIORITY SYSTEM ---
     const raycaster = new THREE.Raycaster();
+    window.raycaster = raycaster;
     const mousePos = new THREE.Vector2();
+    window.mousePos = mousePos;
     let clickTimer = null;
     let pointerDownState = null;
 
+    function isNodeVisible(node) {
+      let cur = node;
+      while (cur && cur !== scene) {
+        if (cur.visible === false) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+    window.isNodeVisible = isNodeVisible;
+
+    function isNodeLocked(node) {
+      let cur = node;
+      while (cur && cur !== scene) {
+        if (cur.userData && cur.userData.locked) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }
+    window.isNodeLocked = isNodeLocked;
+
     function getTopFurnitureGroup(object) {
+      if (!object) return null;
+      if (object.userData && object.userData.furnitureRoot) {
+        return object.userData.furnitureRoot;
+      }
       let cur = object;
       while (cur && cur !== scene) {
+        if (cur.userData && (cur.userData.isFurniture || (cur.userData.id && cur.userData.item))) {
+          return cur;
+        }
         if (cur.parent === furnitureGroup) return cur;
         cur = cur.parent;
       }
       return null;
     }
+    window.getTopFurnitureGroup = getTopFurnitureGroup;
 
     function getTopDoorGroup(object) {
       let cur = object;
@@ -10326,12 +10372,216 @@
       }
       return null;
     }
+    window.getTopDoorGroup = getTopDoorGroup;
+
+    function parseRaycastHit(hit) {
+      if (!hit || !hit.object) return null;
+      const mesh = hit.object;
+      if (!isNodeVisible(mesh) || isNodeLocked(mesh)) return null;
+
+      // Priority 1A: Furniture item
+      const topFurn = getTopFurnitureGroup(mesh);
+      if (topFurn && isNodeVisible(topFurn) && !isNodeLocked(topFurn)) {
+        let cur = mesh;
+        let hitDoorPivot = null;
+        let hitDrawer = null;
+        while (cur && cur !== topFurn && cur !== scene) {
+          if (cur.userData && cur.userData.isDoorPart && cur.userData.pivot) {
+            hitDoorPivot = cur.userData.pivot;
+            break;
+          }
+          if (cur.userData && cur.userData.isDrawerPart && cur.userData.drawer) {
+            hitDrawer = cur.userData.drawer;
+            break;
+          }
+          cur = cur.parent;
+        }
+
+        return {
+          target: topFurn,
+          id: topFurn.userData.id,
+          catalogId: topFurn.userData.catalogId,
+          kind: 'furniture',
+          priority: 1, // Tier 1: Furniture & Custom items
+          distance: hit.distance,
+          hitPoint: hit.point,
+          select: () => {
+            if (hitDoorPivot) {
+              toggleDoorPivot(hitDoorPivot);
+              selectFurnitureObject(topFurn, false);
+            } else if (hitDrawer) {
+              toggleDrawer(hitDrawer);
+              selectFurnitureObject(topFurn, false);
+            } else {
+              selectFurnitureObject(topFurn, true);
+            }
+          }
+        };
+      }
+
+      // Priority 2A: Doors in doorsGroup
+      const topDoor = getTopDoorGroup(mesh);
+      if (topDoor && isNodeVisible(topDoor) && !isNodeLocked(topDoor) && topDoor.userData && topDoor.userData.doorId) {
+        const doorId = topDoor.userData.doorId;
+        return {
+          target: topDoor,
+          id: doorId,
+          kind: 'door',
+          priority: 2, // Tier 2: Doors & Windows
+          distance: hit.distance,
+          hitPoint: hit.point,
+          select: () => {
+            selectDoorObject(doorId);
+            toggleDoor(doorId);
+          }
+        };
+      }
+
+      // Traverse ancestors for other objects in wallsGroup / houseGroup
+      let cur = mesh;
+      while (cur && cur !== scene) {
+        if (!isNodeVisible(cur) || isNodeLocked(cur)) return null;
+        const ud = cur.userData || {};
+
+        if (ud.doorId) {
+          const dId = ud.doorId;
+          return {
+            target: cur,
+            id: dId,
+            kind: 'door',
+            priority: 2,
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              selectDoorObject(dId);
+              toggleDoor(dId);
+            }
+          };
+        }
+
+        if (ud.isOpening && ud.openingId) {
+          const opId = ud.openingId;
+          return {
+            target: cur,
+            id: opId,
+            kind: 'opening',
+            priority: 2, // Tier 2: Doors & Windows
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              if (window.NexoraBuilder) window.NexoraBuilder.selectOpening(opId);
+              const state = store.getState();
+              const op = (state.openings || []).find(o => o.id === opId);
+              if (op && op.type === 'door') toggleDoor(opId);
+            }
+          };
+        }
+
+        if (ud.isWallSwitch && ud.roomId) {
+          const rmId = ud.roomId;
+          return {
+            target: cur,
+            id: `switch_${rmId}`,
+            kind: 'switch',
+            priority: 1, // Tier 1: Interactive switch
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              toggleRoomLighting(rmId);
+            }
+          };
+        }
+
+        const objType = (ud.objType || '').toLowerCase();
+        const isFloor = !!(ud.isFloor || objType.includes('floor') || objType.includes('пол'));
+        const isWall = !!(ud.isWall || ud.wallId || objType.includes('wall') || objType.includes('стена'));
+        const isCeiling = !!(ud.isCeiling || objType.includes('ceiling') || objType.includes('перекрытие') || objType.includes('slab'));
+
+        // Priority 1B: Custom standalone objects (cube, column, etc.)
+        if (ud.isCustomObject && !isFloor && !isWall && !isCeiling) {
+          return {
+            target: cur,
+            id: ud.objectId || cur.id,
+            kind: 'customObject',
+            priority: 1, // Tier 1: Custom standalone objects
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              selectCustomObject(cur);
+            }
+          };
+        }
+
+        // Priority 3: Walls
+        if (isWall) {
+          return {
+            target: cur,
+            id: ud.objectId || ud.wallId || cur.id,
+            kind: 'wall',
+            priority: 3, // Tier 3: Walls
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              selectCustomObject(cur);
+            }
+          };
+        }
+
+        // Priority 4: Ceilings / Перекрытия
+        if (isCeiling) {
+          return {
+            target: cur,
+            id: ud.objectId || cur.id,
+            kind: 'ceiling',
+            priority: 4, // Tier 4: Ceilings
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              selectCustomObject(cur);
+            }
+          };
+        }
+
+        // Priority 5: Floors / Полы (Lowest priority)
+        if (isFloor) {
+          return {
+            target: cur,
+            id: ud.objectId || ud.roomId || cur.id,
+            kind: 'floor',
+            priority: 5, // Tier 5: Floors
+            distance: hit.distance,
+            hitPoint: hit.point,
+            select: () => {
+              selectCustomObject(cur);
+            }
+          };
+        }
+
+        cur = cur.parent;
+      }
+
+      return null;
+    }
+    window.parseRaycastHit = parseRaycastHit;
+
+    function isCandidateSelected(candidate) {
+      if (!candidate) return false;
+      if (candidate.kind === 'furniture') {
+        return window.selectedFurnitureId === candidate.id;
+      }
+      if (candidate.kind === 'door') {
+        return window.selectedDoorId === candidate.id;
+      }
+      return window.selectedCustomObjectId === candidate.id || (attachedGizmoTarget && attachedGizmoTarget === candidate.target);
+    }
+    window.isCandidateSelected = isCandidateSelected;
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
       pointerDownState = {
         x: e.clientX,
         y: e.clientY,
-        time: performance.now()
+        time: performance.now(),
+        altKey: !!e.altKey
       };
       const rect = renderer.domElement.getBoundingClientRect();
       mousePos.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -10344,6 +10594,7 @@
       const dy = e.clientY - pointerDownState.y;
       const dist = Math.hypot(dx, dy);
       const elapsed = performance.now() - pointerDownState.time;
+      const isAlt = !!(e.altKey || pointerDownState.altKey);
       pointerDownState = null;
 
       // Click is ONLY recognized if shift < 5px and elapsed < 300ms
@@ -10359,17 +10610,17 @@
       if (clickTimer) {
         clearTimeout(clickTimer);
         clickTimer = null;
-        onDoubleClickCanvas();
+        onDoubleClickCanvas(isAlt);
         return;
       }
 
       clickTimer = setTimeout(() => {
         clickTimer = null;
-        onSingleClickCanvas();
+        onSingleClickCanvas(isAlt);
       }, 220);
     });
 
-    function onSingleClickCanvas() {
+    function onSingleClickCanvas(isAlt = false) {
       raycaster.setFromCamera(mousePos, camera);
 
       // 0. Handle 3D creation tool click
@@ -10385,121 +10636,93 @@
         return;
       }
 
-      // 1. Check architectural opening doors (Д-1, Д-2, Д-3)
-      const doorHits = raycaster.intersectObjects(doorsGroup.children, true);
-      if (doorHits.length > 0) {
-        const dGrp = getTopDoorGroup(doorHits[0].object);
-        if (dGrp && dGrp.userData && dGrp.userData.doorId) {
-          selectDoorObject(dGrp.userData.doorId);
-          toggleDoor(dGrp.userData.doorId);
-          return;
-        }
+      // Collect all intersections across house hierarchy
+      const queryGroups = [furnitureGroup, doorsGroup, wallsGroup, roofGroup, ceilingLightsGroup].filter(Boolean);
+      const rawHits = raycaster.intersectObjects(queryGroups, true);
+
+      // Build unique candidates list sorted by distance
+      const candidates = [];
+      const seenTargets = new Set();
+      for (let i = 0; i < rawHits.length; i++) {
+        const hit = rawHits[i];
+        const parsed = parseRaycastHit(hit);
+        if (!parsed || !parsed.target) continue;
+        if (seenTargets.has(parsed.target)) continue;
+        seenTargets.add(parsed.target);
+        candidates.push(parsed);
       }
 
-      // 2. Check wall switches and custom openings, plus custom objects, walls, floors
-      const wallHits = raycaster.intersectObjects(wallsGroup.children, true);
-      for (let i = 0; i < wallHits.length; i++) {
-        let cur = wallHits[i].object;
-        while (cur && cur !== scene) {
-          if (cur.userData && cur.userData.isOpening && cur.userData.openingId) {
-            const state = store.getState();
-            const op = (state.openings || []).find(o => o.id === cur.userData.openingId);
-            if (op) {
-              if (window.NexoraBuilder) window.NexoraBuilder.selectOpening(op.id);
-              if (op.type === 'door') toggleDoor(op.id);
-              return;
-            }
-          }
-          if (cur.userData && cur.userData.isWallSwitch && cur.userData.roomId) {
-            toggleRoomLighting(cur.userData.roomId);
-            return;
-          }
-          if (cur.userData && (cur.userData.isCustomObject || cur.userData.isWall || cur.userData.isFloor)) {
-            selectCustomObject(cur);
-            return;
-          }
-          cur = cur.parent;
+      if (candidates.length === 0) {
+        // Clicked on empty space: deselect
+        if (selectedFurnitureId !== null) {
+          deselectFurnitureObject(false);
         }
+        if (selectedCustomObjectId !== null) {
+          selectedCustomObjectId = null;
+          window.selectedCustomObjectId = null;
+          const dimBadge = document.getElementById('wall-3d-dim-badge');
+          if (dimBadge) dimBadge.style.display = 'none';
+          if (typeof transformControls !== 'undefined' && transformControls) {
+            transformControls.detach();
+          }
+          updateSelectionOutline(null);
+          resetInspectorToEmpty();
+        }
+        return;
       }
 
-      // 3. Check furniture and furniture doors/drawers
-      const intersects = raycaster.intersectObjects(furnitureGroup.children, true);
-      if (intersects.length > 0) {
-        const topGrp = getTopFurnitureGroup(intersects[0].object);
-
-        // Check if specific door or drawer clicked
-        let cur = intersects[0].object;
-        let hitDoorPivot = null;
-        let hitDrawer = null;
-        while (cur && cur !== topGrp && cur !== scene) {
-          if (cur.userData && cur.userData.isDoorPart && cur.userData.pivot) {
-            hitDoorPivot = cur.userData.pivot;
-            break;
-          }
-          if (cur.userData && cur.userData.isDrawerPart && cur.userData.drawer) {
-            hitDrawer = cur.userData.drawer;
-            break;
-          }
-          cur = cur.parent;
-        }
-
-        if (hitDoorPivot) {
-          toggleDoorPivot(hitDoorPivot);
-          if (topGrp) selectFurnitureObject(topGrp, false);
-          return;
-        }
-        if (hitDrawer) {
-          toggleDrawer(hitDrawer);
-          if (topGrp) selectFurnitureObject(topGrp, false);
-          return;
-        }
-
-        if (topGrp) {
-          selectFurnitureObject(topGrp, true);
-          return;
-        }
+      // Alt+Click: Cycle through overlapping objects under cursor
+      if (isAlt) {
+        const curIdx = candidates.findIndex(c => isCandidateSelected(c));
+        const nextIdx = (curIdx + 1) % candidates.length;
+        candidates[nextIdx].select();
+        showToast(`Выбран перекрытый объект: ${candidates[nextIdx].id}`);
+        return;
       }
 
-      // 4. Clicked on empty floor or exterior:
-      if (selectedFurnitureId !== null) {
-        deselectFurnitureObject(false);
-      }
-      if (selectedCustomObjectId !== null) {
-        selectedCustomObjectId = null;
-        window.selectedCustomObjectId = null;
-        const dimBadge = document.getElementById('wall-3d-dim-badge');
-        if (dimBadge) dimBadge.style.display = 'none';
-        if (typeof transformControls !== 'undefined' && transformControls) {
-          transformControls.detach();
-        }
-        updateSelectionOutline(null);
-        resetInspectorToEmpty();
-      }
+      // Regular Click: Pick closest object of highest available priority tier
+      // Priority 1: Furniture & Custom items (cube, column)
+      // Priority 2: Doors & Windows
+      // Priority 3: Walls
+      // Priority 4: Ceilings
+      // Priority 5: Floors (only chosen if nothing else under cursor)
+      const minPriority = Math.min(...candidates.map(c => c.priority));
+      const tierCandidates = candidates.filter(c => c.priority === minPriority);
+      tierCandidates.sort((a, b) => a.distance - b.distance);
+      tierCandidates[0].select();
     }
+    window.onSingleClickCanvas = onSingleClickCanvas;
 
-    function onDoubleClickCanvas() {
+    function onDoubleClickCanvas(isAlt = false) {
       raycaster.setFromCamera(mousePos, camera);
+      const queryGroups = [furnitureGroup, doorsGroup, wallsGroup, roofGroup, ceilingLightsGroup].filter(Boolean);
+      const rawHits = raycaster.intersectObjects(queryGroups, true);
 
-      // Check doors
-      const doorHits = raycaster.intersectObjects(doorsGroup.children, true);
-      if (doorHits.length > 0) {
-        const dGrp = getTopDoorGroup(doorHits[0].object);
-        if (dGrp && dGrp.userData && dGrp.userData.doorId) {
-          toggleDoor(dGrp.userData.doorId);
-          return;
-        }
+      const candidates = [];
+      const seenTargets = new Set();
+      for (let i = 0; i < rawHits.length; i++) {
+        const hit = rawHits[i];
+        const parsed = parseRaycastHit(hit);
+        if (!parsed || !parsed.target) continue;
+        if (seenTargets.has(parsed.target)) continue;
+        seenTargets.add(parsed.target);
+        candidates.push(parsed);
       }
+      if (candidates.length === 0) return;
 
-      // Check furniture
-      const intersects = raycaster.intersectObjects(furnitureGroup.children, true);
-      if (intersects.length > 0) {
-        const topGrp = getTopFurnitureGroup(intersects[0].object);
-        if (topGrp) {
-          selectFurnitureObject(topGrp, false);
-          toggleActiveInteractiveObject(topGrp.userData.id);
-        }
+      const minPriority = Math.min(...candidates.map(c => c.priority));
+      const tierCandidates = candidates.filter(c => c.priority === minPriority);
+      tierCandidates.sort((a, b) => a.distance - b.distance);
+      const top = tierCandidates[0];
+
+      if (top.kind === 'door') {
+        toggleDoor(top.id);
+      } else if (top.kind === 'furniture') {
+        selectFurnitureObject(top.target, false);
+        toggleActiveInteractiveObject(top.id);
       }
     }
+    window.onDoubleClickCanvas = onDoubleClickCanvas;
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
