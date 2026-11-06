@@ -246,7 +246,10 @@ async function main() {
         const railRect = rail ? rail.getBoundingClientRect() : null;
         const fab = document.querySelector('.inspector-toggle-fab');
         const fabRect = fab ? fab.getBoundingClientRect() : null;
-        const railBtns = Array.from(document.querySelectorAll('.rail-btn')).map(b => {
+        const railBtns = Array.from(document.querySelectorAll('.rail-btn')).filter(b => {
+          const style = window.getComputedStyle(b);
+          return style.display !== 'none' && style.visibility !== 'hidden';
+        }).map(b => {
           const r = b.getBoundingClientRect();
           return { id: b.id, w: Math.round(r.width), h: Math.round(r.height) };
         });
