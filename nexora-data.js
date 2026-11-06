@@ -2164,6 +2164,34 @@
             obj.area = (hw * 2) * (hd * 2);
             if (!obj.name) obj.name = 'Пользовательский пол';
           }
+          if (!obj.material && !obj['материал']) {
+            obj.material = 'mat_oak_natural';
+            obj['материал'] = 'mat_oak_natural';
+          }
+          if (!obj.floorMatId) {
+            obj.floorMatId = 'oak';
+          }
+          if (!obj.material && !obj['материал']) {
+            obj.material = 'mat_oak_natural';
+            obj['материал'] = 'mat_oak_natural';
+          }
+          if (!obj.floorMatId) {
+            obj.floorMatId = 'oak';
+          }
+          if (!obj.material && !obj['материал']) {
+            obj.material = 'mat_oak_natural';
+            obj['материал'] = 'mat_oak_natural';
+          }
+          if (!obj.floorMatId) {
+            obj.floorMatId = 'oak';
+          }
+          if (!obj.material && !obj['материал']) {
+            obj.material = 'mat_oak_natural';
+            obj['материал'] = 'mat_oak_natural';
+          }
+          if (!obj.floorMatId) {
+            obj.floorMatId = 'oak';
+          }
           const existing = state.rooms.find(r => r.id === obj.id);
           if (!existing) state.rooms.push(obj);
           else Object.assign(existing, obj);

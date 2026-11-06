@@ -2338,6 +2338,223 @@
       }
     }
 
+
+    /* ==========================================================================
+       MOBILE & SMARTPHONE OPTIMIZATION (<768px & <480px)
+       Bottom Navigation, Bottom Sheet Inspector, Compact Toolbars, Safe Touch Targets
+       ========================================================================== */
+    @media (max-width: 767px) {
+      .app-workspace {
+        flex-direction: column-reverse !important;
+      }
+      aside.nav-rail {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        height: 56px !important;
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        padding: 0 4px !important;
+        z-index: 120 !important;
+        border-right: none !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+        background: var(--chrome) !important;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35) !important;
+      }
+      .rail-items {
+        display: flex !important;
+        flex-direction: row !important;
+        width: 100% !important;
+        height: 100% !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        gap: 2px !important;
+      }
+      .rail-btn {
+        width: auto !important;
+        flex: 1 !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-width: 72px !important;
+        border-left: none !important;
+        border-bottom: 2px solid transparent !important;
+        padding: 4px 0 !important;
+        gap: 2px !important;
+      }
+      .rail-btn.active {
+        border-left: none !important;
+        border-bottom: 2px solid var(--accent) !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+      }
+      .rail-btn span {
+        font-size: 9.5px !important;
+      }
+      .app-viewport {
+        height: calc(100vh - 48px - 56px) !important;
+        margin-bottom: 56px !important;
+      }
+      .screen-panel {
+        bottom: 56px !important;
+        height: calc(100% - 56px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      /* Inspector Bottom Sheet on Mobile */
+      aside.inspector-dock {
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        height: 75vh !important;
+        max-height: 80vh !important;
+        border-radius: 18px 18px 0 0 !important;
+        border-left: none !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+        box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.5) !important;
+        transform: translateY(100%) !important;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        z-index: 200 !important;
+      }
+      aside.inspector-dock.drawer-open {
+        transform: translateY(0) !important;
+      }
+
+      /* Inspector FAB above bottom nav bar */
+      .inspector-toggle-fab {
+        bottom: 70px !important;
+        right: 14px !important;
+        width: 48px !important;
+        height: 48px !important;
+        z-index: 110 !important;
+      }
+
+      /* Creation Tool Pill above bottom nav */
+      .viewport-create-bar {
+        bottom: 70px !important;
+        max-width: calc(100vw - 84px) !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        white-space: nowrap !important;
+      }
+      .viewport-create-bar .create-bar-tools-wrap {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+      }
+
+      /* Viewport Floating Mode and Gizmo Bars */
+      .viewport-mode-bar {
+        top: 6px !important;
+        left: 6px !important;
+        padding: 2px !important;
+        gap: 2px !important;
+      }
+      .mode-pill-btn {
+        padding: 4px 6px !important;
+        font-size: 10px !important;
+      }
+      .viewport-gizmo-bar {
+        top: 6px !important;
+        right: 6px !important;
+        padding: 2px 4px !important;
+        gap: 2px !important;
+      }
+      .gizmo-tool-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        font-size: 11px !important;
+      }
+      .viewport-floor-bar {
+        top: 50px !important;
+        right: 6px !important;
+      }
+
+      /* Style presets repositioned */
+      .style-presets-bar {
+        bottom: 126px !important;
+        right: 10px !important;
+        max-width: calc(100vw - 20px) !important;
+        overflow-x: auto !important;
+      }
+
+      /* Left Column (Rooms / Hierarchy) */
+      .viewport-left-column {
+        top: 50px !important;
+        left: 6px !important;
+      }
+      .viewport-rooms-sidebar:not(.rooms-panel-collapsed),
+      .viewport-hierarchy-panel:not(.hierarchy-panel-collapsed) {
+        position: fixed !important;
+        top: 52px !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto !important;
+        max-width: calc(100vw - 16px) !important;
+        max-height: 60vh !important;
+        z-index: 150 !important;
+      }
+
+      /* Tables in Estimate & CAD for Mobile touch scroll */
+      .estimate-table-wrap,
+      .spec-table-container,
+      .cad-controls-row {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+
+      /* Responsive Catalog Grid on Phone */
+      .catalog-grid,
+      .catalog-cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important;
+        gap: 8px !important;
+        padding: 8px !important;
+      }
+
+      /* Studio Header compact */
+      .studio-header {
+        height: 46px !important;
+        padding: 0 10px !important;
+      }
+      .logo-mark {
+        width: 24px !important;
+        height: 24px !important;
+      }
+      .logo-brand {
+        font-size: 12px !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .mode-pill-btn {
+        padding: 3px 5px !important;
+        font-size: 9.5px !important;
+      }
+      .floor-pill-btn {
+        padding: 2px 4px !important;
+        font-size: 9px !important;
+      }
+      .gizmo-tool-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+      }
+      .catalog-grid,
+      .catalog-cards-grid {
+        grid-template-columns: 1fr 1fr !important;
+      }
+    }
+
     /* Fullscreen mode hides chrome, nav, inspector, and FAB */
     body.is-3d-fullscreen .studio-header,
     body.is-3d-fullscreen .nav-rail,
@@ -3576,7 +3793,10 @@
         aoMap: loadFloorTex('ao.jpg', false),
         aoMapIntensity: 1.0,
         roughness: roughnessVal,
-        metalness: 0.02
+        metalness: 0.02,
+        side: THREE.DoubleSide,
+        transparent: false,
+        opacity: 1.0
       });
       mat.userData = { repX, repY, widthM, depthM, folder: folderName };
       return mat;
@@ -3618,6 +3838,7 @@
       }),
       oak: new THREE.MeshStandardMaterial({
         name: 'shared_oak',
+        side: THREE.DoubleSide,
         map: pbrSets.oak.color,
         normalMap: pbrSets.oak.normal,
         roughnessMap: pbrSets.oak.roughness,
@@ -4506,7 +4727,10 @@
       const bedAccentMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(0x8A6552),
         roughness: 0.85,
-        metalness: 0.02
+        metalness: 0.02,
+        side: THREE.DoubleSide,
+        transparent: false,
+        opacity: 1.0
       });
       const bedAccentWall = createBox(0.025, wallH, 3.2, -5.28, halfH, -2.1, bedAccentMat);
       wallsGroup.add(bedAccentWall);
@@ -4766,11 +4990,25 @@
           }
           shape.closePath();
           const geom = new THREE.ShapeGeometry(shape);
-          geom.rotateX(Math.PI / 2);
+          geom.rotateX(-Math.PI / 2);
           geom.setAttribute('uv2', geom.attributes.uv.clone());
-          const mat = (pbrSets && pbrSets[r.floorMatId]) ? createFloorPbrMaterial(pbrSets[r.floorMatId], 4.0, 4.0, 0.5) : sharedMats.oak;
+          let mat = sharedMats.oak;
+          const matId = r.material || r['материал'] || r.floorMatId;
+          if (matId) {
+            const mDef = (typeof getMaterialDef === 'function') ? getMaterialDef(matId) : null;
+            if (mDef && typeof createRealScalePbrMaterial === 'function') {
+              mat = createRealScalePbrMaterial(mDef, 4.0, 4.0);
+            } else if (pbrSets && pbrSets[matId]) {
+              mat = createFloorPbrMaterial(pbrSets[matId], 4.0, 4.0, 0.5);
+            }
+          }
+          if (mat) {
+            mat.side = THREE.DoubleSide;
+            mat.transparent = false;
+            mat.opacity = 1.0;
+          }
           const rMesh = new THREE.Mesh(geom, mat);
-          rMesh.position.y = 0.05;
+          rMesh.position.y = 0.055;
           rMesh.receiveShadow = true;
           rMesh.userData = { isFloor: true, roomId: r.id, objectId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
           floorMeshes[r.id] = rMesh;
@@ -4801,6 +5039,7 @@
               mat = sharedMats.travertine || sharedMats.plaster;
             } else if (type.includes('floor') || type.includes('пол')) {
               mat = sharedMats.oak;
+              if (mat) mat.side = THREE.DoubleSide;
             }
 
             const scl = obj.scale || obj['масштаб'] || { x: 1, y: 1, z: 1 };
@@ -8773,8 +9012,9 @@
         'высота': def.h,
         thickness: def.d,
         'толщина': def.d,
-        material: type === 'floor' ? 'oak' : (type === 'column' ? 'travertine' : 'plaster'),
-        'материал': type === 'floor' ? 'oak' : (type === 'column' ? 'travertine' : 'plaster')
+        material: type === 'floor' ? 'mat_oak_natural' : (type === 'column' ? 'travertine' : 'plaster'),
+        floorMatId: type === 'floor' ? 'oak' : undefined,
+        'материал': type === 'floor' ? 'mat_oak_natural' : (type === 'column' ? 'travertine' : 'plaster')
       };
 
       if (type === 'wall') {
@@ -9202,7 +9442,10 @@
         aoMap: loadScaledTex('ao.jpg', false),
         aoMapIntensity: 0.95,
         roughness: matDef.roughness !== undefined ? matDef.roughness : 0.60,
-        metalness: matDef.metalness !== undefined ? matDef.metalness : 0.02
+        metalness: matDef.metalness !== undefined ? matDef.metalness : 0.02,
+        side: THREE.DoubleSide,
+        transparent: false,
+        opacity: 1.0
       });
 
       if (matDef.customColor) {
@@ -9408,6 +9651,10 @@
         }
         mesh.material = currentMats;
       } else {
+        newPbrMat.side = THREE.DoubleSide;
+        newPbrMat.transparent = false;
+        newPbrMat.opacity = 1.0;
+        newPbrMat.needsUpdate = true;
         mesh.material = newPbrMat;
       }
 
@@ -9420,6 +9667,7 @@
         const patch = {
           material: matDef.id,
           'материал': matDef.id,
+          floorMatId: matDef.pbrKey || matDef.id,
           materialName: matDef.name,
           materialCategory: matDef.category,
           pricePerM2: matDef.pricePerM2,
@@ -10254,14 +10502,26 @@
         graphite: pbrSets.microcement
       };
       const pbr = pbrMap[type] || pbrSets.oak;
+      const selTarget = attachedGizmoTarget || (selectedCustomObjectId ? wallsGroup.children.find(c => c.userData && (c.userData.objectId === selectedCustomObjectId || c.userData.roomId === selectedCustomObjectId)) : null);
+      const isCustomFloorSelected = selTarget && selTarget.userData && selTarget.userData.isFloor;
+
       const targetId = (activeRoomId && activeRoomId !== 'all') ? activeRoomId : 'rm_great_room';
-      const targetMesh = floorMeshes[targetId] || floorMeshes['rm_great_room'];
+      const targetMesh = isCustomFloorSelected ? selTarget : (floorMeshes[targetId] || floorMeshes['rm_great_room']);
       if (!targetMesh) return;
 
-      const wM = targetMesh.userData.widthM || 11.0;
-      const dM = targetMesh.userData.depthM || 5.6;
+      const wM = targetMesh.userData.widthM || (targetMesh.userData.area ? Math.sqrt(targetMesh.userData.area) : 4.0);
+      const dM = targetMesh.userData.depthM || wM;
       const roughnessVal = (type === 'travertine' || type === 'stone') ? 0.60 : (type === 'plaster' ? 0.90 : 0.42);
       const newMat = createFloorPbrMaterial(pbr, wM, dM, roughnessVal);
+      newMat.side = THREE.DoubleSide;
+
+      if (isCustomFloorSelected && selTarget.userData.objectId) {
+        store.updateProjectObject(selTarget.userData.objectId, {
+          material: type,
+          floorMatId: type,
+          'материал': type
+        });
+      }
 
       // Smooth Crossfade 300 ms
       newMat.transparent = true;
@@ -10277,6 +10537,8 @@
         .onComplete(() => {
           targetMesh.material = newMat;
           newMat.transparent = false;
+          newMat.side = THREE.DoubleSide;
+          newMat.needsUpdate = true;
           wallsGroup.remove(fadeOverlay);
         })
         .start();
