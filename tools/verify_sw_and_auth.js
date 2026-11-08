@@ -80,7 +80,7 @@ async function run() {
     }
 
     if (!tabs) throw new Error('CDP connection failed');
-    const tab = tabs.find(t => t.type === 'page') || tabs[0];
+    const tab = tabs.find(t => t.type === 'page' && t.url && t.url.includes(':8080')) || tabs.find(t => t.type === 'page') || tabs[0];
 
     const WebSocket = require('ws');
     const ws = new WebSocket(tab.webSocketDebuggerUrl);
