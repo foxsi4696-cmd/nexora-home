@@ -2511,31 +2511,44 @@
         background: var(--bg-subtle) !important;
       }
 
-      /* 5. Floating round '+' FAB docked at bottom-left (never covering house) */
+      /* 5. Floating pill '+ Создать' button docked at bottom-left (never covering house) */
       .mobile-create-fab {
         display: inline-flex !important;
         position: fixed !important;
         bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 8px))) !important;
         left: 14px !important;
         transform: none !important;
-        width: 44px !important;
         height: 44px !important;
-        min-width: 44px !important;
         min-height: 44px !important;
-        padding: 0 !important;
-        border-radius: 50% !important;
+        min-width: 104px !important;
+        padding: 0 16px 0 12px !important;
+        border-radius: 22px !important;
         background: var(--accent, #c8a876) !important;
         color: #1a1612 !important;
+        font-family: var(--font-sans) !important;
         border: none !important;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.4) !important;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.38) !important;
         align-items: center !important;
         justify-content: center !important;
+        gap: 6px !important;
         cursor: pointer !important;
         z-index: 110 !important;
         touch-action: manipulation;
+        transition: transform 0.15s ease;
+      }
+      .mobile-create-fab .create-fab-icon {
+        font-size: 20px !important;
+        line-height: 1 !important;
+        font-weight: 700 !important;
+      }
+      .mobile-create-fab .create-fab-label {
+        font-size: 13px !important;
+        line-height: 1 !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
       }
       .mobile-create-fab:active {
-        transform: scale(0.92) !important;
+        transform: scale(0.94) !important;
       }
 
       /* 6. Mobile Creation Bottom Sheet */
@@ -2732,9 +2745,12 @@
 
       /* 12. Mobile Sheets Styling */
       .mobile-more-sheet {
-        position: fixed;
-        inset: 0;
-        z-index: 250;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9999 !important;
+      }
+      .mobile-more-sheet.open {
+        display: block !important;
       }
       .mobile-more-sheet-backdrop {
         position: absolute;
@@ -3026,85 +3042,7 @@
         <a href="privacy.html" target="_blank" title="Политика конфиденциальности" style="font-size:9.5px; color:var(--text-muted); text-decoration:none; opacity:0.75; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.75'">Политика</a> · <a href="licenses.html" target="_blank" title="Лицензии и ресурсы" style="font-size:9.5px; color:var(--text-muted); text-decoration:none; opacity:0.75; transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.75'">Лицензии</a>
       </div>
     
-      <!-- Mobile "Ещё" Bottom Sheet -->
-      <div id="mobile-more-sheet" class="mobile-more-sheet" style="display:none;">
-        <div class="mobile-more-sheet-backdrop" onclick="toggleMobileMoreSheet()"></div>
-        <div class="mobile-more-sheet-content">
-          <div class="mobile-more-sheet-header">
-            <span style="font-weight:600; font-size:13px; color:var(--text);">Разделы и настройки</span>
-            <button onclick="toggleMobileMoreSheet()" class="btn-close-more-sheet" style="background:none; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">&times;</button>
-          </div>
-          <div class="mobile-more-links-grid">
-            <button class="mobile-more-item" id="btn-more-cloud" onclick="if(window.NexoraSupabase&&window.NexoraSupabase.openModal)window.NexoraSupabase.openModal();toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">☁️</span>
-              <span class="more-item-title">Облако и вход</span>
-            </button>
-            <button class="mobile-more-item" id="btn-more-projects" onclick="switchNavScreen('project');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">📁</span>
-              <span class="more-item-title">Мои проекты</span>
-            </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('materials');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🎨</span>
-              <span class="more-item-title">Материалы</span>
-            </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🏷️</span>
-              <span class="more-item-title">Прайс-лист</span>
-            </button>
-            <button class="mobile-more-item" onclick="toggleTheme();toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🌓</span>
-              <span class="more-item-title">Сменить тему</span>
-            </button>
-            <button class="mobile-more-item" onclick="toggleInspectorDrawer(true);toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">⚙️</span>
-              <span class="more-item-title">Свойства</span>
-            </button>
-          </div>
-          <div class="mobile-more-sheet-footer">
-            <a href="privacy.html" target="_blank">Политика конфиденциальности</a>
-            <span>•</span>
-            <a href="licenses.html" target="_blank">Лицензии</a>
-          </div>
-        </div>
-      </div>
-    
-      <!-- Mobile "Создать" Bottom Sheet -->
-      <div id="mobile-create-sheet" class="mobile-more-sheet" style="display:none;">
-        <div class="mobile-more-sheet-backdrop" onclick="toggleMobileCreateSheet(false)"></div>
-        <div class="mobile-more-sheet-content">
-          <div class="mobile-more-sheet-header">
-            <span style="font-weight:600; font-size:14px; color:var(--text);">Создать объект в проекте</span>
-            <button onclick="toggleMobileCreateSheet(false)" class="btn-close-more-sheet" style="background:none; border:none; font-size:22px; color:var(--text-muted); cursor:pointer; min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center;">&times;</button>
-          </div>
-          <div class="mobile-create-grid">
-            <button class="mobile-create-item" id="btn-mob-create-wall" onclick="set3DCreateTool('wall'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🧱</span>
-              <span class="create-item-title">Стена</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-create-floor" onclick="set3DCreateTool('floor'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🟫</span>
-              <span class="create-item-title">Пол</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-create-ceiling" onclick="set3DCreateTool('ceiling'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🪜</span>
-              <span class="create-item-title">Перекрытие</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-create-cube" onclick="set3DCreateTool('cube'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🧊</span>
-              <span class="create-item-title">Куб</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-create-column" onclick="set3DCreateTool('column'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🏛️</span>
-              <span class="create-item-title">Колонна</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-create-furniture" onclick="switchNavScreen('catalog'); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">🛋️</span>
-              <span class="create-item-title">Мебель</span>
-            </button>
-          </div>
-        </div>
-      </div>
-  
+      
     </aside>
 
     <!-- Main Viewport Area -->
@@ -3334,8 +3272,9 @@
         </div>
 
         <!-- Mobile Floating '+' FAB Button -->
-        <button class="mobile-create-fab" id="btn-mobile-create-fab" onclick="toggleMobileCreateSheet(true)" title="Создать объект">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <button class="mobile-create-fab" id="btn-mobile-create-fab" onclick="toggleMobileCreateSheet(true)" title="Панель создания: Стена, Пол, Перекрытие, Куб, Колонна, Мебель">
+          <span class="create-fab-icon">+</span>
+          <span class="create-fab-label">Создать</span>
         </button>
   
         <div class="canvas-viewport" id="canvas-viewport"></div>
@@ -4119,6 +4058,85 @@
     </aside>
 
   </div>
+
+  <!-- Mobile "Ещё" Bottom Sheet -->
+      <div id="mobile-more-sheet" class="mobile-more-sheet" style="display:none;">
+        <div class="mobile-more-sheet-backdrop" onclick="toggleMobileMoreSheet()"></div>
+        <div class="mobile-more-sheet-content">
+          <div class="mobile-more-sheet-header">
+            <span style="font-weight:600; font-size:13px; color:var(--text);">Разделы и настройки</span>
+            <button onclick="toggleMobileMoreSheet()" class="btn-close-more-sheet" style="background:none; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">&times;</button>
+          </div>
+          <div class="mobile-more-links-grid">
+            <button class="mobile-more-item" id="btn-more-cloud" onclick="if(window.NexoraSupabase&&window.NexoraSupabase.openModal)window.NexoraSupabase.openModal();toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">☁️</span>
+              <span class="more-item-title">Облако и вход</span>
+            </button>
+            <button class="mobile-more-item" id="btn-more-projects" onclick="switchNavScreen('project');toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">📁</span>
+              <span class="more-item-title">Мои проекты</span>
+            </button>
+            <button class="mobile-more-item" onclick="switchNavScreen('materials');toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">🎨</span>
+              <span class="more-item-title">Материалы</span>
+            </button>
+            <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">🏷️</span>
+              <span class="more-item-title">Прайс-лист</span>
+            </button>
+            <button class="mobile-more-item" onclick="toggleTheme();toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">🌓</span>
+              <span class="more-item-title">Сменить тему</span>
+            </button>
+            <button class="mobile-more-item" onclick="toggleInspectorDrawer(true);toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">⚙️</span>
+              <span class="more-item-title">Свойства</span>
+            </button>
+          </div>
+          <div class="mobile-more-sheet-footer">
+            <a href="privacy.html" target="_blank">Политика конфиденциальности</a>
+            <span>•</span>
+            <a href="licenses.html" target="_blank">Лицензии</a>
+          </div>
+        </div>
+      </div>
+    
+      <!-- Mobile "Создать" Bottom Sheet -->
+      <div id="mobile-create-sheet" class="mobile-more-sheet" style="display:none;">
+        <div class="mobile-more-sheet-backdrop" onclick="toggleMobileCreateSheet(false)"></div>
+        <div class="mobile-more-sheet-content">
+          <div class="mobile-more-sheet-header">
+            <span style="font-weight:600; font-size:14px; color:var(--text);">Создать объект в проекте</span>
+            <button onclick="toggleMobileCreateSheet(false)" class="btn-close-more-sheet" style="background:none; border:none; font-size:22px; color:var(--text-muted); cursor:pointer; min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center;">&times;</button>
+          </div>
+          <div class="mobile-create-grid">
+            <button class="mobile-create-item" id="btn-mob-create-wall" onclick="handleMobileCreateItem('wall');">
+              <span class="create-item-icon">🧱</span>
+              <span class="create-item-title">Стена</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-floor" onclick="handleMobileCreateItem('floor');">
+              <span class="create-item-icon">🟫</span>
+              <span class="create-item-title">Пол</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-ceiling" onclick="handleMobileCreateItem('ceiling');">
+              <span class="create-item-icon">🪜</span>
+              <span class="create-item-title">Перекрытие</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-cube" onclick="handleMobileCreateItem('cube');">
+              <span class="create-item-icon">🧊</span>
+              <span class="create-item-title">Куб</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-column" onclick="handleMobileCreateItem('column');">
+              <span class="create-item-icon">🏛️</span>
+              <span class="create-item-title">Колонна</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-furniture" onclick="handleMobileCreateItem('furniture');">
+              <span class="create-item-icon">🛋️</span>
+              <span class="create-item-title">Мебель</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
   <!-- Toast Notification -->
   <div class="toast-pill" id="toast-pill"></div>
@@ -12346,19 +12364,45 @@
       if (e && e.stopPropagation) e.stopPropagation();
       const sheet = document.getElementById('mobile-more-sheet');
       if (!sheet) return;
-      const isVisible = sheet.style.display !== 'none';
-      sheet.style.display = isVisible ? 'none' : 'block';
+      const isOpen = sheet.classList.contains('open') || (sheet.style.display && sheet.style.display !== 'none');
+      const next = !isOpen;
+      if (next) {
+        sheet.classList.add('open');
+        sheet.style.setProperty('display', 'block', 'important');
+      } else {
+        sheet.classList.remove('open');
+        sheet.style.setProperty('display', 'none', 'important');
+      }
     }
     window.toggleMobileMoreSheet = toggleMobileMoreSheet;
 
     function toggleMobileCreateSheet(forceOpen) {
       const sheet = document.getElementById('mobile-create-sheet');
       if (!sheet) return;
-      const isOpen = sheet.style.display !== 'none';
+      const isOpen = sheet.classList.contains('open') || (sheet.style.display && sheet.style.display !== 'none');
       const next = (typeof forceOpen === 'boolean') ? forceOpen : !isOpen;
-      sheet.style.display = next ? 'block' : 'none';
+      if (next) {
+        sheet.classList.add('open');
+        sheet.style.setProperty('display', 'block', 'important');
+      } else {
+        sheet.classList.remove('open');
+        sheet.style.setProperty('display', 'none', 'important');
+      }
     }
     window.toggleMobileCreateSheet = toggleMobileCreateSheet;
+
+    function handleMobileCreateItem(type) {
+      if (type === 'furniture') {
+        switchNavScreen('catalog');
+        toggleMobileCreateSheet(false);
+        return;
+      }
+      if (typeof place3DObject === 'function') {
+        place3DObject(type, 0, 0);
+      }
+      toggleMobileCreateSheet(false);
+    }
+    window.handleMobileCreateItem = handleMobileCreateItem;
 
     function toggleMobilePaletteMenu(e) {
       if (e) e.stopPropagation();
@@ -13116,7 +13160,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=3').then(reg => { reg.update(); }).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=4').then(reg => { reg.update(); }).catch(err => {
           console.warn('ServiceWorker registration failed:', err);
         });
       });
