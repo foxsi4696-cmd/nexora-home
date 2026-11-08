@@ -2368,85 +2368,219 @@
     }
 
     /* SMARTPHONES & MOBILE PHONES (<768px): clean up the entire interface */
+    /* Safe-area defaults */
+    :root {
+      --app-height: 100vh;
+      --app-dvh: 100dvh;
+    }
+
+    /* Desktop hidden state for mobile-specific floating action elements */
+    .mobile-viewport-floating-actions,
+    .mobile-create-fab,
+    #mobile-create-sheet {
+      display: none !important;
+    }
+
     @media (max-width: 767px) {
-      /* 1. Hide cluttered desktop panels from floating over 3D model */
-      .viewport-left-column {
-        display: none !important; /* Hide Rooms & Objects floating cards from obstructing view */
+      /* 1. Viewport canvas fills whole space above bottom nav with 100dvh */
+      .app-viewport {
+        height: calc(100vh - 46px - 58px) !important;
+        height: calc(100dvh - 46px - 58px) !important;
+        margin-bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
       }
-      .viewport-bottom-bar {
-        display: none !important; /* Camera angle pills hidden on phone to free bottom space */
+      .screen-panel {
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
+        height: calc(100% - 54px - env(safe-area-inset-bottom, 0px)) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
       }
 
-      /* 2. Mode Bar & Floor Bar: stacked cleanly on top-left without overlap */
+      /* 2. Hide cluttered desktop panels from floating over 3D model */
+      .viewport-left-column,
+      .viewport-bottom-bar,
+      .viewport-create-bar,
+      .style-presets-bar {
+        display: none !important; /* Replaced by elegant round touch FABs */
+      }
+
+      /* 3. Mode Bar & Floor Bar: stacked cleanly on top-left without overlap */
       .viewport-mode-bar {
         top: 6px !important;
         left: 6px !important;
         padding: 2px 4px !important;
-        gap: 3px !important;
+        gap: 2px !important;
         z-index: 20 !important;
-        background: rgba(30, 27, 24, 0.85) !important;
+        background: rgba(30, 27, 24, 0.88) !important;
         backdrop-filter: blur(8px) !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
       }
       .mode-pill-btn {
-        padding: 3px 6px !important;
+        padding: 4px 6px !important;
+        min-height: 44px !important;
         font-size: 10px !important;
         gap: 3px !important;
       }
       .viewport-floor-bar {
-        top: 40px !important; /* Row 2 below mode-bar */
+        top: 48px !important; /* Row 2 below mode-bar */
         left: 6px !important;
         right: auto !important;
-        padding: 2px 5px !important;
+        padding: 2px 4px !important;
         z-index: 20 !important;
-        max-width: calc(100vw - 60px) !important;
-        background: rgba(30, 27, 24, 0.85) !important;
+        max-width: calc(100vw - 120px) !important;
+        background: rgba(30, 27, 24, 0.88) !important;
         backdrop-filter: blur(8px) !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
       }
       .viewport-floor-bar #3d-active-floor-label,
       .floor-bar-divider {
         display: none !important;
       }
       .floor-pill-btn {
-        padding: 3px 7px !important;
+        padding: 4px 8px !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
         font-size: 10px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
 
-      /* 3. Style Presets: compact floating pill in top right corner */
-      .style-presets-bar {
+      /* 4. Top-Right Quick Floating Controls: Palette & Camera */
+      .mobile-viewport-floating-actions {
+        display: flex !important;
         position: absolute !important;
         top: 6px !important;
         right: 6px !important;
-        bottom: auto !important;
-        left: auto !important;
-        padding: 2px 5px !important;
-        gap: 3px !important;
-        z-index: 25 !important;
-        background: rgba(30, 27, 24, 0.85) !important;
-        backdrop-filter: blur(8px) !important;
-        border-radius: 14px !important;
+        gap: 6px !important;
+        z-index: 30 !important;
       }
-      .style-presets-bar span {
-        display: none !important;
+      .mobile-dropdown-wrap {
+        position: relative;
       }
-      .style-pill-btn {
-        padding: 3px 7px !important;
-        font-size: 10px !important;
+      .mobile-round-fab {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        border-radius: 50% !important;
+        background: rgba(30, 27, 24, 0.92) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: var(--text) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.35) !important;
+        cursor: pointer !important;
+        touch-action: manipulation;
+      }
+      .mobile-popup-menu {
+        position: absolute !important;
+        top: 50px !important;
+        right: 0 !important;
+        background: var(--bg-surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.45) !important;
+        padding: 6px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        min-width: 160px !important;
+        z-index: 100 !important;
+      }
+      .mobile-popup-item {
+        background: transparent !important;
+        border: none !important;
+        color: var(--text) !important;
+        padding: 8px 10px !important;
+        min-height: 44px !important;
+        font-size: 11.5px !important;
+        text-align: left !important;
+        border-radius: 6px !important;
+        cursor: pointer !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .mobile-popup-item:active {
+        background: var(--bg-subtle) !important;
       }
 
-      /* 4. Gizmo Toolbar: ONLY visible when an object is selected! Starts from left, zero clipping! */
+      /* 5. Floating '+ Создать' FAB at bottom center */
+      .mobile-create-fab {
+        display: inline-flex !important;
+        position: fixed !important;
+        bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 8px))) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 16px !important;
+        border-radius: 22px !important;
+        background: var(--accent, #c8a876) !important;
+        color: #111 !important;
+        font-family: var(--font-sans) !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        border: none !important;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.4) !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        cursor: pointer !important;
+        z-index: 110 !important;
+        touch-action: manipulation;
+      }
+
+      /* 6. Mobile Creation Bottom Sheet */
+      #mobile-create-sheet {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 250;
+      }
+      .mobile-create-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .mobile-create-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 6px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        cursor: pointer;
+        min-height: 64px;
+        touch-action: manipulation;
+      }
+      .create-item-icon {
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+      .create-item-title {
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* 7. Gizmo Toolbar: ONLY visible when an object is selected! */
       .viewport-gizmo-bar {
         display: none !important;
       }
       body.has-selected-object .viewport-mode-bar,
-      body.has-selected-object .viewport-floor-bar {
-        display: none !important; /* Temporarily hide view modes when editing object */
+      body.has-selected-object .viewport-floor-bar,
+      body.has-selected-object .mobile-viewport-floating-actions {
+        display: none !important; /* Hide view modes when manipulating object */
       }
       body.has-selected-object .viewport-gizmo-bar {
         display: flex !important;
         position: fixed !important;
-        top: 48px !important;
+        top: calc(46px + env(safe-area-inset-top, 0px)) !important;
         left: 8px !important;
         right: 8px !important;
         width: auto !important;
@@ -2483,18 +2617,7 @@
         flex-shrink: 0 !important;
       }
 
-      /* 5. Bottom Creation Pill: clean and centered above bottom nav */
-      .viewport-create-bar {
-        bottom: 68px !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-        z-index: 35 !important;
-        max-width: calc(100vw - 80px) !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-      }
-
-      /* 6. 5-Tab Clean Bottom Navigation Bar (No text squishing!) */
+      /* 8. 5-Tab Clean Bottom Navigation Bar with Safe Area */
       aside.nav-rail {
         position: fixed !important;
         bottom: 0 !important;
@@ -2503,11 +2626,11 @@
         top: auto !important;
         width: 100% !important;
         min-width: 100% !important;
-        height: 54px !important;
+        height: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
         flex-direction: row !important;
         justify-content: space-around !important;
         align-items: center !important;
-        padding: 0 4px !important;
+        padding: 0 4px env(safe-area-inset-bottom, 0px) 4px !important;
         z-index: 120 !important;
         border-right: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -2522,14 +2645,13 @@
         justify-content: space-around !important;
         align-items: center !important;
       }
-      /* Hide secondary buttons from bottom row to keep exactly 5 clean tabs */
       #rail-btn-project,
       #rail-btn-materials,
       #rail-btn-prices {
         display: none !important;
       }
       aside.nav-rail > div {
-        display: none !important; /* Hide old inline policy links from row */
+        display: none !important;
       }
       .mobile-more-btn {
         display: flex !important;
@@ -2554,19 +2676,7 @@
         font-size: 10px !important;
       }
 
-      /* 7. Viewport canvas fills whole space above bottom nav */
-      .app-viewport {
-        height: calc(100vh - 46px - 54px) !important;
-        margin-bottom: 54px !important;
-      }
-      .screen-panel {
-        bottom: 54px !important;
-        height: calc(100% - 54px) !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-      }
-
-      /* 8. Inspector Bottom Sheet on Mobile */
+      /* 9. Inspector Bottom Sheet with Safe Area */
       aside.inspector-dock {
         top: auto !important;
         bottom: 0 !important;
@@ -2575,11 +2685,13 @@
         width: 100% !important;
         max-width: 100vw !important;
         height: 75vh !important;
+        height: 75dvh !important;
         max-height: 80vh !important;
         border-radius: 18px 18px 0 0 !important;
         border-left: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.5) !important;
+        padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
         transform: translateY(100%) !important;
         transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
         z-index: 200 !important;
@@ -2588,25 +2700,26 @@
         transform: translateY(0) !important;
       }
 
-      /* 9. Inspector FAB */
+      /* 10. Inspector FAB */
       .inspector-toggle-fab {
-        bottom: 68px !important;
+        bottom: calc(64px + max(8px, env(safe-area-inset-bottom, 8px))) !important;
         right: 12px !important;
         width: 48px !important;
         height: 48px !important;
         z-index: 110 !important;
       }
 
-      /* 10. Studio Header compact */
+      /* 11. Studio Header compact */
       .studio-header {
         height: 46px !important;
         padding: 0 10px !important;
+        padding-top: env(safe-area-inset-top, 0px) !important;
       }
       .logo-brand {
         font-size: 12px !important;
       }
 
-      /* 11. Mobile More Sheet Styling */
+      /* 12. Mobile Sheets Styling */
       .mobile-more-sheet {
         position: fixed;
         inset: 0;
@@ -2615,7 +2728,7 @@
       .mobile-more-sheet-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(0, 0, 0, 0.65);
         backdrop-filter: blur(4px);
       }
       .mobile-more-sheet-content {
@@ -2626,7 +2739,7 @@
         background: var(--bg-surface);
         border-radius: 20px 20px 0 0;
         border-top: 1px solid var(--border);
-        padding: 16px;
+        padding: 16px 16px max(16px, env(safe-area-inset-bottom, 16px)) 16px;
         box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
       }
       .mobile-more-sheet-header {
@@ -2655,6 +2768,7 @@
         color: var(--text);
         cursor: pointer;
         min-height: 64px;
+        touch-action: manipulation;
       }
       .more-item-icon {
         font-size: 20px;
@@ -2680,11 +2794,11 @@
       }
     }
 
-    /* LANDSCAPE MODE ON SMARTPHONES (iPhone / Samsung in horizontal mode): Maximizes 3D view */
+    /* LANDSCAPE MODE ON SMARTPHONES: Maximizes 3D view with tooltips */
     @media (max-width: 950px) and (orientation: landscape) and (max-height: 560px),
            (max-height: 540px) and (min-width: 480px) {
       .studio-header {
-        display: none !important; /* Hide header completely to save height */
+        display: none !important;
       }
       aside.nav-rail {
         position: fixed !important;
@@ -2692,25 +2806,28 @@
         bottom: 0 !important;
         left: 0 !important;
         right: auto !important;
-        width: 48px !important;
-        min-width: 48px !important;
+        width: 52px !important;
+        min-width: 52px !important;
         height: 100vh !important;
+        height: 100dvh !important;
         flex-direction: column !important;
         padding: 6px 0 !important;
+        padding-left: env(safe-area-inset-left, 0px) !important;
         border-top: none !important;
         border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
       }
       .rail-items {
         flex-direction: column !important;
-        gap: 2px !important;
+        gap: 4px !important;
       }
       .rail-btn {
-        width: 42px !important;
-        height: 42px !important;
-        min-height: 42px !important;
-        max-width: 42px !important;
+        width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-width: 44px !important;
         border-bottom: none !important;
         border-left: 2px solid transparent !important;
+        position: relative;
       }
       .rail-btn.active {
         border-bottom: none !important;
@@ -2719,33 +2836,57 @@
       .rail-btn span {
         display: none !important;
       }
+      .rail-btn:hover::after,
+      .rail-btn:focus::after {
+        content: attr(title);
+        position: absolute;
+        left: 54px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(20, 20, 20, 0.95);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 200;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
       .app-viewport {
         height: 100vh !important;
+        height: 100dvh !important;
         margin-bottom: 0 !important;
-        margin-left: 48px !important;
+        margin-left: 52px !important;
       }
-      .viewport-create-bar {
+      .mobile-create-fab {
         bottom: 12px !important;
       }
       .inspector-toggle-fab {
         bottom: 12px !important;
         right: 12px !important;
       }
-      .style-presets-bar {
+      .mobile-viewport-floating-actions {
         top: 6px !important;
         right: 6px !important;
       }
-      .viewport-left-column {
+      .viewport-left-column,
+      .viewport-bottom-bar,
+      .viewport-create-bar,
+      .style-presets-bar {
         display: none !important;
       }
-      .viewport-bottom-bar {
-        display: none !important;
+      .viewport-mode-bar {
+        left: 58px !important;
+      }
+      .viewport-floor-bar {
+        left: 58px !important;
       }
       body.has-selected-object .viewport-gizmo-bar {
         top: 8px !important;
-        left: 56px !important;
+        left: 60px !important;
         right: auto !important;
-        max-width: calc(100vw - 120px) !important;
+        max-width: calc(100vw - 140px) !important;
       }
     }
 
@@ -2871,21 +3012,29 @@
             <button onclick="toggleMobileMoreSheet()" class="btn-close-more-sheet" style="background:none; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">&times;</button>
           </div>
           <div class="mobile-more-links-grid">
-            <button class="mobile-more-item" onclick="switchNavScreen('project'); toggleMobileMoreSheet();">
-              <span class="more-item-icon">📁</span>
-              <span class="more-item-title">Паспорт проекта</span>
+            <button class="mobile-more-item" id="btn-more-cloud" onclick="if(window.NexoraSupabase&&window.NexoraSupabase.openModal)window.NexoraSupabase.openModal();toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">☁️</span>
+              <span class="more-item-title">Облако и вход</span>
             </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('materials'); toggleMobileMoreSheet();">
+            <button class="mobile-more-item" id="btn-more-projects" onclick="switchNavScreen('project');toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">📁</span>
+              <span class="more-item-title">Мои проекты</span>
+            </button>
+            <button class="mobile-more-item" onclick="switchNavScreen('materials');toggleMobileMoreSheet(false);">
               <span class="more-item-icon">🎨</span>
               <span class="more-item-title">Материалы</span>
             </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('prices'); toggleMobileMoreSheet();">
+            <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
               <span class="more-item-icon">🏷️</span>
               <span class="more-item-title">Прайс-лист</span>
             </button>
-            <button class="mobile-more-item" onclick="toggleTheme(); toggleMobileMoreSheet();">
+            <button class="mobile-more-item" onclick="toggleTheme();toggleMobileMoreSheet(false);">
               <span class="more-item-icon">🌓</span>
               <span class="more-item-title">Сменить тему</span>
+            </button>
+            <button class="mobile-more-item" onclick="toggleInspectorDrawer(true);toggleMobileMoreSheet(false);">
+              <span class="more-item-icon">⚙️</span>
+              <span class="more-item-title">Свойства</span>
             </button>
           </div>
           <div class="mobile-more-sheet-footer">
@@ -2895,6 +3044,44 @@
           </div>
         </div>
       </div>
+    
+      <!-- Mobile "Создать" Bottom Sheet -->
+      <div id="mobile-create-sheet" class="mobile-more-sheet" style="display:none;">
+        <div class="mobile-more-sheet-backdrop" onclick="toggleMobileCreateSheet(false)"></div>
+        <div class="mobile-more-sheet-content">
+          <div class="mobile-more-sheet-header">
+            <span style="font-weight:600; font-size:14px; color:var(--text);">Создать объект в проекте</span>
+            <button onclick="toggleMobileCreateSheet(false)" class="btn-close-more-sheet" style="background:none; border:none; font-size:22px; color:var(--text-muted); cursor:pointer; min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center;">&times;</button>
+          </div>
+          <div class="mobile-create-grid">
+            <button class="mobile-create-item" id="btn-mob-create-wall" onclick="set3DCreateTool('wall'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🧱</span>
+              <span class="create-item-title">Стена</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-floor" onclick="set3DCreateTool('floor'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🟫</span>
+              <span class="create-item-title">Пол</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-ceiling" onclick="set3DCreateTool('ceiling'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🪜</span>
+              <span class="create-item-title">Перекрытие</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-cube" onclick="set3DCreateTool('cube'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🧊</span>
+              <span class="create-item-title">Куб</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-column" onclick="set3DCreateTool('column'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🏛️</span>
+              <span class="create-item-title">Колонна</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-furniture" onclick="switchNavScreen('catalog'); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">🛋️</span>
+              <span class="create-item-title">Мебель</span>
+            </button>
+          </div>
+        </div>
+      </div>
+  
     </aside>
 
     <!-- Main Viewport Area -->
@@ -3093,6 +3280,39 @@
           </div>
         </div>
 
+        
+        <!-- Mobile Floating Palette & Camera Controls -->
+        <div class="mobile-viewport-floating-actions" id="mobile-viewport-floating-actions">
+          <div class="mobile-dropdown-wrap">
+            <button class="mobile-round-fab" id="btn-mobile-camera-toggle" onclick="toggleMobileCameraMenu(event)" title="Ракурсы камеры">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <div class="mobile-popup-menu" id="mobile-camera-menu" style="display:none;">
+              <button class="mobile-popup-item" onclick="reset3DCamera('overview'); closeMobileMenus();">👁️ Общий вид</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('iso'); closeMobileMenus();">📐 Изометрия</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('top'); closeMobileMenus();">📄 Вид сверху (План)</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('south'); closeMobileMenus();">🏛️ Южный фасад</button>
+            </div>
+          </div>
+
+          <div class="mobile-dropdown-wrap">
+            <button class="mobile-round-fab" id="btn-mobile-palette-toggle" onclick="toggleMobilePaletteMenu(event)" title="Стили интерьера">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </button>
+            <div class="mobile-popup-menu" id="mobile-palette-menu" style="display:none;">
+              <button class="mobile-popup-item" onclick="applyStylePreset('scandi'); closeMobileMenus();">🌿 Скандинавский</button>
+              <button class="mobile-popup-item" onclick="applyStylePreset('japandi'); closeMobileMenus();">🎋 Джапанди</button>
+              <button class="mobile-popup-item" onclick="applyStylePreset('minimalism'); closeMobileMenus();">🏢 Минимализм</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Floating '+ Создать' FAB Button -->
+        <button class="mobile-create-fab" id="btn-mobile-create-fab" onclick="toggleMobileCreateSheet(true)" title="Создать объект">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Создать</span>
+        </button>
+  
         <div class="canvas-viewport" id="canvas-viewport"></div>
 
         <div class="viewport-bottom-bar">
@@ -4297,6 +4517,7 @@
       transformControls.size = 0.85;
       transformControls.setTranslationSnap(0.05); // 50 mm grid snap
       transformControls.setRotationSnap(THREE.MathUtils.degToRad(15)); // 15 deg snap
+      transformControls.setSpace('world'); // Official API: default to world space
       scene.add(transformControls);
       window.transformControls = transformControls;
 
@@ -4346,6 +4567,20 @@
       if (colInd) colInd.style.display = 'none';
     }
     window.detachGizmo = detachGizmo;
+
+    function toggleGizmoSpace(forcedSpace) {
+      if (!transformControls) return;
+      const current = transformControls.space || 'world';
+      const next = forcedSpace ? forcedSpace : (current === 'world' ? 'local' : 'world');
+      transformControls.setSpace(next);
+      window.gizmoSpace = next;
+      const btn = document.getElementById('btn-gizmo-space');
+      const badge = document.getElementById('btn-gizmo-space-label');
+      if (btn) btn.classList.toggle('active', next === 'local');
+      if (badge) badge.innerText = next === 'world' ? '🌐 Мир' : '📦 Объект';
+      showToast(`Оси: ${next === 'world' ? 'Глобальные (Мир)' : 'Локальные (Объект)'} [X]`);
+    }
+    window.toggleGizmoSpace = toggleGizmoSpace;
 
     function setGizmoMode(mode) {
       if (!['translate', 'rotate', 'scale'].includes(mode)) return;
@@ -4733,7 +4968,9 @@
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
 
       const key = e.key.toLowerCase();
-      if (key === 'w' || key === 'ц') {
+      if (key === 'x' || key === 'ч') {
+        toggleGizmoSpace();
+      } else if (key === 'w' || key === 'ц') {
         setGizmoMode('translate');
       } else if (key === 'e' || key === 'у') {
         setGizmoMode('rotate');
@@ -12088,6 +12325,50 @@
       sheet.style.display = isVisible ? 'none' : 'block';
     }
     window.toggleMobileMoreSheet = toggleMobileMoreSheet;
+
+    function toggleMobileCreateSheet(forceOpen) {
+      const sheet = document.getElementById('mobile-create-sheet');
+      if (!sheet) return;
+      const isOpen = sheet.style.display !== 'none';
+      const next = (typeof forceOpen === 'boolean') ? forceOpen : !isOpen;
+      sheet.style.display = next ? 'block' : 'none';
+    }
+    window.toggleMobileCreateSheet = toggleMobileCreateSheet;
+
+    function toggleMobilePaletteMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('mobile-palette-menu');
+      const cam = document.getElementById('mobile-camera-menu');
+      if (cam) cam.style.display = 'none';
+      if (!m) return;
+      m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+    }
+    window.toggleMobilePaletteMenu = toggleMobilePaletteMenu;
+
+    function toggleMobileCameraMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('mobile-camera-menu');
+      const pal = document.getElementById('mobile-palette-menu');
+      if (pal) pal.style.display = 'none';
+      if (!m) return;
+      m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+    }
+    window.toggleMobileCameraMenu = toggleMobileCameraMenu;
+
+    function closeMobileMenus() {
+      const p = document.getElementById('mobile-palette-menu');
+      const c = document.getElementById('mobile-camera-menu');
+      if (p) p.style.display = 'none';
+      if (c) c.style.display = 'none';
+    }
+    window.closeMobileMenus = closeMobileMenus;
+
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('.mobile-dropdown-wrap')) {
+        closeMobileMenus();
+      }
+    });
+  
 
     function setHouseViewMode(mode) {
       isCutaway = (mode === 'cutaway');
