@@ -2360,6 +2360,13 @@
       display: none;
     }
 
+    /* Desktop hidden state for mobile-specific floating action elements */
+    .mobile-viewport-floating-actions,
+    .mobile-create-fab,
+    #mobile-create-sheet {
+      display: none !important;
+    }
+
     /* Tablet & Mobile (<=1024px): hide desktop-only bottom/create bars and style presets; use touch palette & create FAB */
     @media (max-width: 1024px) {
       .viewport-bottom-bar,
@@ -2367,9 +2374,112 @@
       .style-presets-bar {
         display: none !important;
       }
-      .mobile-viewport-floating-actions,
+      .mobile-viewport-floating-actions {
+        display: flex !important;
+        position: absolute !important;
+        top: 6px !important;
+        right: 6px !important;
+        gap: 8px !important;
+        z-index: 120 !important;
+      }
+      .mobile-dropdown-wrap {
+        position: relative !important;
+      }
+      .mobile-round-fab {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        border-radius: 50% !important;
+        background: rgba(30, 27, 24, 0.92) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: var(--text) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.35) !important;
+        cursor: pointer !important;
+        touch-action: manipulation;
+      }
+      .mobile-popup-menu {
+        display: none !important;
+        position: absolute !important;
+        top: 52px !important;
+        right: 0 !important;
+        background: rgba(26, 23, 20, 0.96) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 10px 36px rgba(0,0,0,0.5) !important;
+        padding: 6px !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+        min-width: 175px !important;
+        z-index: 130 !important;
+      }
+      .mobile-popup-menu.open {
+        display: flex !important;
+      }
+      .mobile-popup-header {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: var(--text-muted) !important;
+        padding: 4px 8px 2px 8px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border-bottom: 1px solid var(--border) !important;
+        margin-bottom: 3px !important;
+      }
+      .mobile-popup-item {
+        background: transparent !important;
+        border: none !important;
+        color: var(--text) !important;
+        padding: 8px 10px !important;
+        min-height: 44px !important;
+        font-size: 11.5px !important;
+        text-align: left !important;
+        border-radius: 6px !important;
+        cursor: pointer !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .mobile-popup-item:active {
+        background: var(--bg-subtle) !important;
+      }
       .mobile-create-fab {
         display: inline-flex !important;
+        position: fixed !important;
+        bottom: 16px !important;
+        left: 74px !important;
+        transform: none !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        min-width: 104px !important;
+        padding: 0 16px 0 12px !important;
+        border-radius: 22px !important;
+        background: var(--accent, #c8a876) !important;
+        color: #1a1612 !important;
+        font-family: var(--font-sans) !important;
+        border: none !important;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.38) !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        cursor: pointer !important;
+        z-index: 110 !important;
+        touch-action: manipulation;
+        transition: transform 0.15s ease;
+      }
+      .mobile-create-fab .create-fab-icon {
+        font-size: 20px !important;
+        line-height: 1 !important;
+        font-weight: 700 !important;
+      }
+      .mobile-create-fab .create-fab-label {
+        font-size: 13px !important;
+        line-height: 1 !important;
+        font-weight: 700 !important;
       }
     }
 
@@ -2378,13 +2488,6 @@
     :root {
       --app-height: 100vh;
       --app-dvh: 100dvh;
-    }
-
-    /* Desktop hidden state for mobile-specific floating action elements */
-    .mobile-viewport-floating-actions,
-    .mobile-create-fab,
-    #mobile-create-sheet {
-      display: none !important;
     }
 
     @media (max-width: 767px) {
@@ -2480,19 +2583,32 @@
         touch-action: manipulation;
       }
       .mobile-popup-menu {
+        display: none !important;
         position: absolute !important;
-        top: 50px !important;
+        top: 52px !important;
         right: 0 !important;
         background: var(--bg-surface) !important;
         border: 1px solid var(--border) !important;
-        border-radius: 12px !important;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.45) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 10px 36px rgba(0,0,0,0.5) !important;
         padding: 6px !important;
-        display: flex !important;
         flex-direction: column !important;
-        gap: 4px !important;
-        min-width: 160px !important;
-        z-index: 100 !important;
+        gap: 3px !important;
+        min-width: 175px !important;
+        z-index: 120 !important;
+      }
+      .mobile-popup-menu.open {
+        display: flex !important;
+      }
+      .mobile-popup-header {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: var(--text-muted) !important;
+        padding: 4px 8px 2px 8px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border-bottom: 1px solid var(--border) !important;
+        margin-bottom: 3px !important;
       }
       .mobile-popup-item {
         background: transparent !important;
@@ -2669,7 +2785,6 @@
         justify-content: space-around !important;
         align-items: center !important;
       }
-      #rail-btn-project,
       #rail-btn-materials,
       #rail-btn-prices {
         display: none !important;
@@ -2888,6 +3003,7 @@
       }
       .mobile-create-fab {
         bottom: 12px !important;
+        left: 66px !important;
       }
       .inspector-toggle-fab {
         bottom: 12px !important;
@@ -2999,9 +3115,9 @@
     <!-- Left Navigation Rail -->
     <aside class="nav-rail">
       <nav class="rail-items">
-        <button class="rail-btn" id="rail-btn-project" onclick="switchNavScreen('project')">
+        <button class="rail-btn" id="rail-btn-project" onclick="switchNavScreen('project')" title="Главная">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Проект</span>
+          <span>Главная</span>
         </button>
 
         <button class="rail-btn active" id="rail-btn-3d" onclick="switchNavScreen('3d')">
@@ -3251,7 +3367,8 @@
             <button class="mobile-round-fab" id="btn-mobile-camera-toggle" onclick="toggleMobileCameraMenu(event)" title="Ракурсы камеры">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </button>
-            <div class="mobile-popup-menu" id="mobile-camera-menu" style="display:none;">
+            <div class="mobile-popup-menu" id="mobile-camera-menu">
+              <div class="mobile-popup-header">Ракурсы камеры</div>
               <button class="mobile-popup-item" onclick="reset3DCamera('overview'); closeMobileMenus();">👁️ Общий вид</button>
               <button class="mobile-popup-item" onclick="reset3DCamera('iso'); closeMobileMenus();">📐 Изометрия</button>
               <button class="mobile-popup-item" onclick="reset3DCamera('top'); closeMobileMenus();">📄 Вид сверху (План)</button>
@@ -3263,7 +3380,8 @@
             <button class="mobile-round-fab" id="btn-mobile-palette-toggle" onclick="toggleMobilePaletteMenu(event)" title="Стили интерьера">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
             </button>
-            <div class="mobile-popup-menu" id="mobile-palette-menu" style="display:none;">
+            <div class="mobile-popup-menu" id="mobile-palette-menu">
+              <div class="mobile-popup-header">Стиль интерьера</div>
               <button class="mobile-popup-item" onclick="applyStylePreset('scandi'); closeMobileMenus();">🌿 Скандинавский</button>
               <button class="mobile-popup-item" onclick="applyStylePreset('japandi'); closeMobileMenus();">🎋 Джапанди</button>
               <button class="mobile-popup-item" onclick="applyStylePreset('minimalism'); closeMobileMenus();">🏢 Минимализм</button>
@@ -12405,38 +12523,69 @@
     window.handleMobileCreateItem = handleMobileCreateItem;
 
     function toggleMobilePaletteMenu(e) {
-      if (e) e.stopPropagation();
+      if (e && e.stopPropagation) e.stopPropagation();
       const m = document.getElementById('mobile-palette-menu');
       const cam = document.getElementById('mobile-camera-menu');
-      if (cam) cam.style.display = 'none';
+      if (cam) {
+        cam.classList.remove('open');
+        cam.style.setProperty('display', 'none', 'important');
+      }
       if (!m) return;
-      m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+      const isOpen = m.classList.contains('open');
+      if (isOpen) {
+        m.classList.remove('open');
+        m.style.setProperty('display', 'none', 'important');
+      } else {
+        m.classList.add('open');
+        m.style.setProperty('display', 'flex', 'important');
+      }
     }
     window.toggleMobilePaletteMenu = toggleMobilePaletteMenu;
 
     function toggleMobileCameraMenu(e) {
-      if (e) e.stopPropagation();
+      if (e && e.stopPropagation) e.stopPropagation();
       const m = document.getElementById('mobile-camera-menu');
       const pal = document.getElementById('mobile-palette-menu');
-      if (pal) pal.style.display = 'none';
+      if (pal) {
+        pal.classList.remove('open');
+        pal.style.setProperty('display', 'none', 'important');
+      }
       if (!m) return;
-      m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+      const isOpen = m.classList.contains('open');
+      if (isOpen) {
+        m.classList.remove('open');
+        m.style.setProperty('display', 'none', 'important');
+      } else {
+        m.classList.add('open');
+        m.style.setProperty('display', 'flex', 'important');
+      }
     }
     window.toggleMobileCameraMenu = toggleMobileCameraMenu;
 
     function closeMobileMenus() {
       const p = document.getElementById('mobile-palette-menu');
       const c = document.getElementById('mobile-camera-menu');
-      if (p) p.style.display = 'none';
-      if (c) c.style.display = 'none';
+      if (p) {
+        p.classList.remove('open');
+        p.style.setProperty('display', 'none', 'important');
+      }
+      if (c) {
+        c.classList.remove('open');
+        c.style.setProperty('display', 'none', 'important');
+      }
     }
     window.closeMobileMenus = closeMobileMenus;
 
-    window.addEventListener('click', (e) => {
-      if (!e.target.closest('.mobile-dropdown-wrap')) {
+    function handleOutsideMenuClose(e) {
+      const el = (e && e.target && typeof e.target.closest === 'function')
+        ? e.target.closest('.mobile-dropdown-wrap, .mobile-popup-menu')
+        : null;
+      if (!el) {
         closeMobileMenus();
       }
-    });
+    }
+    window.addEventListener('pointerdown', handleOutsideMenuClose, true);
+    window.addEventListener('click', handleOutsideMenuClose, true);
   
 
     function setHouseViewMode(mode) {
@@ -13160,7 +13309,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=4').then(reg => { reg.update(); }).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=5').then(reg => { reg.update(); }).catch(err => {
           console.warn('ServiceWorker registration failed:', err);
         });
       });
