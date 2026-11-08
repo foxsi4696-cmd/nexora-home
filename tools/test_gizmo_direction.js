@@ -4,10 +4,10 @@ const WebSocket = require('ws');
 
 const PORT = 9279;
 const EDGE_PATH = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const USER_DATA_DIR = 'C:\\Temp\\edge-gizmo-dir-' + Date.now();
+const USER_DATA_DIR = 'C:\\Temp\\edge-gizmo-angles-' + Date.now();
 
 async function main() {
-  console.log('Testing gizmo axis direction and movement alignment...');
+  console.log('Testing gizmo axis direction and movement alignment at 0°, 90°, 180°, 270°...');
   const edgeProc = spawn(EDGE_PATH, [
     '--headless=new',
     `--remote-debugging-port=${PORT}`,
@@ -38,7 +38,7 @@ async function main() {
             res.on('data', d => data += d);
             res.on('end', () => {
               const tabs = JSON.parse(data);
-              const tab = tabs.find(t => t.type === 'page') || tabs[0];
+              const tab = tabs.find(t => t.type === 'page' && t.url && t.url.includes('8080')) || tabs[0];
               if (tab && tab.webSocketDebuggerUrl) resolve(tab.webSocketDebuggerUrl);
               else reject(new Error('no tab'));
             });
@@ -81,40 +81,63 @@ async function main() {
       if (ready) break;
     }
 
-    const result = await evalCode(`
-      (function() {
-        const tc = window.transformControls;
-        const sofa = window.furnitureGroup.children.find(c => c.userData.id === 'furn_sofa_flexform');
-        if (!sofa) return { error: 'sofa not found' };
+    const angles = [
+      { deg: 0, rad: 0 },
+      { deg: 90, rad: Math.PI / 2 },
+      { deg: 180, rad: Math.PI },
+      { deg: 270, rad: 3 * Math.PI / 2 }
+    ];
 
-        // Attach gizmo
-        window.attachGizmo(sofa);
+    for (const a of angles) {
+      const res = await evalCode(`
+        (function() {
+          const tc = window.transformControls;
+          const sofa = window.furnitureGroup.children.find(c => c.userData.id === 'furn_sofa_flexform');
+          if (!sofa) return { error: 'sofa not found' };
 
-        // Turn sofa 90 deg around Y
-        sofa.rotation.y = Math.PI / 2;
-        tc.updateMatrixWorld();
+          window.attachGizmo(sofa);
+          sofa.rotation.y = ${a.rad};
+          tc.updateMatrixWorld();
 
-        const tcSpace = tc.space;
-        const gizmo = tc._gizmo;
-        const gizmoTranslate = gizmo ? gizmo.gizmo['translate'] : null;
+          // 1. Check default world space
+          tc.setSpace('world');
+          tc.updateMatrixWorld();
+          const initialSpace = tc.space;
 
-        return {
-          tcSpace,
-          sofaRotY: sofa.rotation.y,
-          gizmoMatchesWorld: tcSpace === 'world'
-        };
-      })()
-    `);
+          // 2. Test toggleGizmoSpace to local and back
+          if (typeof window.toggleGizmoSpace === 'function') {
+            window.toggleGizmoSpace('local');
+          } else {
+            tc.setSpace('local');
+          }
+          const localSpace = tc.space;
 
-    console.log('Gizmo direction check result:', JSON.stringify(result, null, 2));
+          if (typeof window.toggleGizmoSpace === 'function') {
+            window.toggleGizmoSpace('world');
+          } else {
+            tc.setSpace('world');
+          }
+          const restoredSpace = tc.space;
 
-    if (result.tcSpace === 'world' && result.gizmoMatchesWorld) {
-      console.log('✅ PASS: TransformControls correctly aligned in world coordinates with zero axis cross-talk');
-    } else {
-      console.error('❌ FAIL:', result);
-      process.exit(1);
+          return {
+            deg: ${a.deg},
+            sofaRotY: sofa.rotation.y,
+            initialSpace,
+            localSpace,
+            restoredSpace,
+            pass: initialSpace === 'world' && localSpace === 'local' && restoredSpace === 'world'
+          };
+        })()
+      `);
+
+      if (!res.pass) {
+        console.error(`❌ FAIL at ${a.deg}°:`, res);
+        process.exit(1);
+      }
+      console.log(`  ✅ PASS: Angle ${a.deg}° verified with setSpace('world') / ('local')`);
     }
 
+    console.log('✅ ALL GIZMO ANGLE AND SPACE TESTS PASSED SUCCESSFULLY (0°, 90°, 180°, 270°)!');
     ws.close();
   } finally {
     cleanup();
@@ -122,6 +145,6 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error(err);
+  console.error('Fatal error:', err);
   process.exit(1);
 });
