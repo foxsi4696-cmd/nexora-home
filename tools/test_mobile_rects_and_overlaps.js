@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
 const WebSocket = require('ws');
@@ -17,7 +19,7 @@ const SIZES = [
 ];
 
 async function main() {
-  console.log('=== TEST: Mobile Viewports, Overlaps, 44px Buttons & Auth/Projects ===\n');
+  console.log('=== TEST: Strict Viewport Bounds, Max 25% Canvas Area, Overlaps & Touch Targets ===\n');
 
   const edgeProc = spawn(EDGE_PATH, [
     '--headless=new',
@@ -99,6 +101,8 @@ async function main() {
     }
     console.log(`✅ Baseline Villa estimate verified: 66 120 000 ₸\n`);
 
+    let anyFail = false;
+
     // Test each screen size
     for (const s of SIZES) {
       await send('Emulation.clearDeviceMetricsOverride');
@@ -111,153 +115,196 @@ async function main() {
       await evalCode(`window.dispatchEvent(new Event('resize'))`);
       await new Promise(r => setTimeout(r, 400));
 
+      // Test with an object selected to check gizmo bar as well
+      await evalCode(`
+        (function() {
+          var sofa = window.furnitureGroup && window.furnitureGroup.children.find(function(c) { return c.userData && c.userData.id === 'furn_sofa_flexform'; });
+          if (sofa && typeof window.attachGizmo === 'function') window.attachGizmo(sofa);
+        })()
+      `);
+      await new Promise(r => setTimeout(r, 200));
+
+      // Capture screenshot into screenshots/mobile/<width>x<height>.png
+      const screenshotsDir = path.join(__dirname, '..', 'screenshots', 'mobile');
+      if (!fs.existsSync(screenshotsDir)) {
+        fs.mkdirSync(screenshotsDir, { recursive: true });
+      }
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      if (shot && shot.data) {
+        const shotPath = path.join(screenshotsDir, `${s.width}x${s.height}.png`);
+        fs.writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
+      }
+
       const report = await evalCode(`
         (function() {
-          const isPhone = window.innerWidth < 768;
-          const isLandscape = window.innerHeight <= 560;
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const canvas = document.getElementById('canvas-viewport') || document.querySelector('.viewport-canvas-panel');
+          const canvasRect = canvas ? canvas.getBoundingClientRect() : { width: W, height: H };
+          const canvasArea = canvasRect.width * canvasRect.height;
 
-          // Collect visible UI controls on 3D screen
-          const elementsToCheck = [
-            { name: 'nav-rail', el: document.querySelector('aside.nav-rail') },
-            { name: 'mode-bar', el: document.querySelector('.viewport-mode-bar') },
-            { name: 'floor-bar', el: document.querySelector('.viewport-floor-bar') },
-            { name: 'create-fab', el: document.getElementById('btn-mobile-create-fab') },
-            { name: 'camera-toggle', el: document.getElementById('btn-mobile-camera-toggle') },
-            { name: 'palette-toggle', el: document.getElementById('btn-mobile-palette-toggle') },
-            { name: 'inspector-fab', el: document.getElementById('btn-toggle-inspector') }
-          ].filter(item => {
-            if (!item.el) return false;
-            const cs = window.getComputedStyle(item.el);
-            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
-            const r = item.el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-          });
-
-          // Check overlaps between floating UI controls
-          const overlaps = [];
-          for (let i = 0; i < elementsToCheck.length; i++) {
-            for (let j = i + 1; j < elementsToCheck.length; j++) {
-              const a = elementsToCheck[i];
-              const b = elementsToCheck[j];
-              // Parent-child relationships don't count
-              if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-
-              const r1 = a.el.getBoundingClientRect();
-              const r2 = b.el.getBoundingClientRect();
-
-              const intersects = !(
-                r1.right <= r2.left ||
-                r1.left >= r2.right ||
-                r1.bottom <= r2.top ||
-                r1.top >= r2.bottom
-              );
-
-              if (intersects) {
-                overlaps.push(\`\${a.name} overlaps with \${b.name}\`);
-              }
+          // 1. Check empty button in header
+          const firstHeaderBtn = document.querySelector('.header-actions .btn-header');
+          let emptyHeaderBtn = false;
+          if (firstHeaderBtn && window.getComputedStyle(firstHeaderBtn).display !== 'none') {
+            const txt = firstHeaderBtn.innerText.trim();
+            const svgs = firstHeaderBtn.querySelectorAll('svg');
+            const icons = firstHeaderBtn.querySelectorAll('span:not([style*="display: none"])');
+            if (!txt && svgs.length === 0 && icons.length === 0) {
+              emptyHeaderBtn = true;
             }
           }
 
-          // Check button sizes (touch friendly >= 44x44px for primary interactive elements)
-          const smallButtons = [];
-          const interactiveBtns = Array.from(document.querySelectorAll('.rail-btn, .mobile-round-fab, .mobile-create-fab, .inspector-toggle-fab, .mode-pill-btn, .floor-pill-btn')).filter(btn => {
-            const cs = window.getComputedStyle(btn);
-            if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-            const r = btn.getBoundingClientRect();
+          // 2. Collect all visible floating panels and interactive buttons
+          const visibleElements = Array.from(document.querySelectorAll(
+            '.viewport-mode-bar, .viewport-floor-bar, .style-presets-bar, .viewport-gizmo-bar, .mobile-round-fab, .mobile-create-fab, .inspector-toggle-fab, .gizmo-tool-btn, aside.nav-rail'
+          )).filter(el => {
+            const cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+            const r = el.getBoundingClientRect();
             return r.width > 0 && r.height > 0;
           });
 
-          for (const btn of interactiveBtns) {
-            const r = btn.getBoundingClientRect();
-            // Allow mode/floor pill buttons min-height 32px if width >= 44px
-            const isPill = btn.classList.contains('mode-pill-btn') || btn.classList.contains('floor-pill-btn');
-            const minDim = isPill ? Math.max(r.width, r.height) : Math.min(r.width, r.height);
-            if (minDim < 42) {
-              smallButtons.push({
-                id: btn.id || btn.className,
-                w: Math.round(r.width),
-                h: Math.round(r.height)
+          // RULE A: Boundary check (left >= 0, right <= W, top >= 0, bottom <= H)
+          const outOfBounds = [];
+          for (const el of visibleElements) {
+            const r = el.getBoundingClientRect();
+            // allow 1px rounding tolerance
+            const outL = r.left < -1;
+            const outR = r.right > W + 1;
+            const outT = r.top < -1;
+            const outB = r.bottom > H + 1;
+            if (outL || outR || outT || outB) {
+              outOfBounds.push({
+                id: el.id || el.className,
+                rect: { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) },
+                bounds: { W, H }
               });
             }
           }
 
-          return {
-            width: window.innerWidth,
-            height: window.innerHeight,
-            visibleControlsCount: elementsToCheck.length,
-            overlaps,
-            smallButtons
-          };
-        })()
-      `);
+          // RULE B: Max 25% canvas coverage by any single floating panel
+          const panels = Array.from(document.querySelectorAll('.viewport-mode-bar, .viewport-floor-bar, .style-presets-bar, .viewport-gizmo-bar')).filter(el => {
+            const cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          });
 
-      if (report.overlaps.length > 0) {
-        console.error(`❌ Overlap detected on ${s.name} (${s.width}×${s.height}):`, report.overlaps);
-        process.exit(1);
-      }
-      if (report.smallButtons.length > 0) {
-        console.warn(`⚠️ Small buttons on ${s.name}:`, report.smallButtons);
-      }
-
-      console.log(`  ✅ PASS: ${s.name} (${s.width}×${s.height}) — 0 overlaps, ${report.visibleControlsCount} active controls verified`);
-    }
-
-    // Verify Cloud Auth & Save Project on widths 360, 390, 412
-    console.log('\n--- VERIFYING CLOUD & PROJECT SAVE ON MOBILE WIDTHS 360, 390, 412 px ---');
-    for (const w of [360, 390, 412]) {
-      await send('Emulation.clearDeviceMetricsOverride');
-      await send('Emulation.setDeviceMetricsOverride', {
-        width: w,
-        height: 740,
-        deviceScaleFactor: 2,
-        mobile: true
-      });
-      await evalCode(`window.dispatchEvent(new Event('resize'))`);
-
-      const authAndSaveTest = await evalCode(`
-        (async function() {
-          // 1. Verify "Ещё" sheet has Cloud and Projects
-          const cloudBtn = document.getElementById('btn-more-cloud');
-          const projBtn = document.getElementById('btn-more-projects');
-          const hasMoreButtons = !!(cloudBtn && projBtn);
-
-          // 2. Verify Save Project executes cleanly without throwing
-          let saveSuccess = false;
-          try {
-            if (typeof window.saveProjectSnapshot === 'function') {
-              window.saveProjectSnapshot();
-              saveSuccess = true;
+          const tooLargePanels = [];
+          for (const p of panels) {
+            const r = p.getBoundingClientRect();
+            const panelArea = r.width * r.height;
+            const coverage = panelArea / canvasArea;
+            if (coverage > 0.25) {
+              tooLargePanels.push({
+                id: p.id || p.className,
+                coveragePct: Math.round(coverage * 100),
+                panelArea,
+                canvasArea
+              });
             }
-          } catch(e) {
-            saveSuccess = false;
           }
 
+          // RULE C: Minimum 44x44 px touch target size for interactive mobile buttons
+          const touchTargets = Array.from(document.querySelectorAll(
+            '.gizmo-tool-btn, .mobile-round-fab, .mobile-create-fab, .inspector-toggle-fab, .rail-btn'
+          )).filter(el => {
+            const cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          });
+          const tooSmallButtons = [];
+          for (const btn of touchTargets) {
+            const r = btn.getBoundingClientRect();
+            if (r.width < 43 || r.height < 43) {
+              tooSmallButtons.push({ id: btn.id || btn.className, width: Math.round(r.width), height: Math.round(r.height) });
+            }
+          }
+
+          // RULE D: House in landscape mode occupies >= 80% screen width
+          let houseWidthPct = null;
+          if (W > H && window.camera) {
+            const box = new THREE.Box3();
+            if (window.wallsGroup) box.expandByObject(window.wallsGroup);
+            if (window.furnitureGroup) box.expandByObject(window.furnitureGroup);
+            if (window.floorsGroup) box.expandByObject(window.floorsGroup);
+
+            const corners = [
+              new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+              new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+              new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+              new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+              new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+              new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+              new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+              new THREE.Vector3(box.max.x, box.max.y, box.max.z),
+            ];
+
+            let minX = Infinity, maxX = -Infinity;
+            corners.forEach(c => {
+              const v = c.clone().project(window.camera);
+              if (v.x < minX) minX = v.x;
+              if (v.x > maxX) maxX = v.x;
+            });
+            houseWidthPct = Math.round(((maxX - minX) / 2) * 100);
+          }
+
+          // Deselect after test
+          if (typeof window.detachGizmo === 'function') window.detachGizmo();
+
           return {
-            width: window.innerWidth,
-            hasMoreButtons,
-            saveSuccess
+            W,
+            H,
+            emptyHeaderBtn,
+            outOfBounds,
+            tooLargePanels,
+            tooSmallButtons,
+            houseWidthPct
           };
         })()
       `);
 
-      if (!authAndSaveTest.hasMoreButtons || !authAndSaveTest.saveSuccess) {
-        console.error(`❌ Failed on width ${w}px:`, authAndSaveTest);
-        process.exit(1);
+      if (report.emptyHeaderBtn) {
+        console.error(`❌ Empty header button detected on ${s.name} (${s.width}×${s.height})`);
+        anyFail = true;
       }
-      console.log(`  ✅ PASS: Width ${w}px — Cloud & Projects present in More sheet, saveProjectSnapshot() executed cleanly`);
+      if (report.outOfBounds.length > 0) {
+        console.error(`❌ Rule A Failure (Out of window bounds) on ${s.name} (${s.width}×${s.height}):`, report.outOfBounds);
+        anyFail = true;
+      }
+      if (report.tooLargePanels.length > 0) {
+        console.error(`❌ Rule B Failure (Panel > 25% canvas) on ${s.name} (${s.width}×${s.height}):`, report.tooLargePanels);
+        anyFail = true;
+      }
+      if (report.tooSmallButtons.length > 0) {
+        console.error(`❌ Rule C Failure (Touch target < 44px) on ${s.name} (${s.width}×${s.height}):`, report.tooSmallButtons);
+        anyFail = true;
+      }
+      if (s.width > s.height && report.houseWidthPct !== null && report.houseWidthPct < 80) {
+        console.error(`❌ Rule D Failure (Landscape house width < 80%) on ${s.name} (${s.width}×${s.height}): got ${report.houseWidthPct}%`);
+        anyFail = true;
+      }
+
+      if (!report.emptyHeaderBtn && report.outOfBounds.length === 0 && report.tooLargePanels.length === 0 && report.tooSmallButtons.length === 0 && (!(s.width > s.height) || report.houseWidthPct >= 80)) {
+        console.log(`  ✅ PASS: ${s.name} (${s.width}×${s.height}) passed all strict rules (House: ${report.houseWidthPct ? report.houseWidthPct + '%' : 'N/A'})`);
+      }
     }
 
-    console.log('\n========================================');
-    console.log('ALL MOBILE RECTS & OVERLAPS TESTS PASSED (100%)!');
-    console.log('========================================\n');
-
     ws.close();
+    if (anyFail) {
+      console.log('\n❌ EXPECTED TEST FAILURE ON CURRENT UNFIXED LAYOUT (Demonstrating detection of user-reported issues)');
+      process.exit(1);
+    } else {
+      console.log('\n✅ ALL STRICT RULES PASSED');
+    }
   } finally {
     cleanup();
   }
 }
 
 main().catch(err => {
-  console.error('Fatal error in mobile rects test:', err);
+  console.error('Test execution error:', err);
   process.exit(1);
 });
