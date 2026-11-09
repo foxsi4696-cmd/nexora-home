@@ -9,7 +9,7 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v5';
+const CACHE_NAME = 'nexora-shell-v6';
 
 const APP_SHELL_URLS = [
   './',
@@ -21,10 +21,14 @@ const APP_SHELL_URLS = [
   './assets/fonts/fonts.css',
   './vendor/three.min.js',
   './vendor/OrbitControls.js',
+  './vendor/GLTFLoader.js',
+  './vendor/DRACOLoader.js',
+  './vendor/RGBELoader.js',
   './vendor/tween.umd.js',
   './vendor/TransformControls.js',
   './nexora-data.js',
   './nexora-projects.js',
+  './nexora-builder.js',
   './nexora-floors-roof.js'
 ];
 

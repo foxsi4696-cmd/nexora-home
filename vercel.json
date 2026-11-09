@@ -102,6 +102,10 @@
       "source": "/(.*)\\.js",
       "headers": [
         {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        },
+        {
           "key": "Content-Type",
           "value": "application/javascript; charset=utf-8"
         }
@@ -110,6 +114,10 @@
     {
       "source": "/(.*)\\.css",
       "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        },
         {
           "key": "Content-Type",
           "value": "text/css; charset=utf-8"
