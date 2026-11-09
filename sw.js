@@ -9,12 +9,14 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v6';
+const CACHE_NAME = 'nexora-shell-v7';
 
 const APP_SHELL_URLS = [
   './',
   './index.html',
   './tokens.css',
+  './app.css',
+  './app.js',
   './assets/favicon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
