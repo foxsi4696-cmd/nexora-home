@@ -284,6 +284,7 @@ async function main() {
       fail('Navigation buttons too small for touch', JSON.stringify(mobileRes.railBtns));
     }
 
+    try { ws.send(JSON.stringify({ id: 999999, method: 'Browser.close' })); } catch (e) {}
     ws.close();
   } finally {
     cleanup();
@@ -294,6 +295,7 @@ async function main() {
   console.log(`========================================\n`);
 
   if (testsFailed > 0) process.exit(1);
+  process.exit(0);
 }
 
 main().catch(err => {

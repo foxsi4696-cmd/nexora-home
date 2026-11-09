@@ -9,7 +9,7 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v7';
+const CACHE_NAME = 'nexora-shell-v8';
 
 const APP_SHELL_URLS = [
   './',
@@ -31,7 +31,8 @@ const APP_SHELL_URLS = [
   './nexora-data.js',
   './nexora-projects.js',
   './nexora-builder.js',
-  './nexora-floors-roof.js'
+  './nexora-floors-roof.js',
+  './samples/index.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -79,8 +80,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML and prices.json: Network-first to always pick up fresh updates, falling back to cache offline
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '' || url.pathname.endsWith('.html') || url.pathname.endsWith('prices.json')) {
+  // HTML and prices.json and samples/: Network-first to always pick up fresh updates, falling back to cache offline
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '' || url.pathname.endsWith('.html') || url.pathname.endsWith('prices.json') || url.pathname.startsWith('/samples/') || url.pathname.endsWith('samples/index.json')) {
     event.respondWith(
       fetch(req)
         .then((networkRes) => {

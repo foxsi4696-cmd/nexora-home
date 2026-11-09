@@ -60,7 +60,7 @@ function getInteractiveState(id, item) {
 
 // ── 2. Extract buildFurnitureMesh from index.html ──────────────────────────────
 const fs = require('fs');
-const indexHTML = fs.readFileSync('index.html', 'utf8');
+const indexHTML = fs.readFileSync('index.html', 'utf8') + (fs.existsSync('app.js') ? '\n' + fs.readFileSync('app.js', 'utf8') : '');
 
 // Build furniture mesh function
 const furnMeshMatch = indexHTML.match(/function buildFurnitureMesh\(item\) \{[\s\S]*?\r?\n\s*return group;\r?\n\s*\}/);

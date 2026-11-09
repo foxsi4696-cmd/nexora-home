@@ -2448,13 +2448,14 @@
       }
 
       // If empty custom project, use exact dynamic objects sum
-      const isDefaultVilla = state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
+      const isSampleProject = !!(state.isSample || state.sampleId || (state.id && (state.id.includes('sample') || state.id.includes('proj_user_'))));
+      const isDefaultVilla = !isSampleProject && state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
       const isEmptyProject = !isDefaultVilla && (!state.objects || state.objects.length === 0) && (!state.furnitureItems || state.furnitureItems.length === 0);
       
-      const constr = isDefaultVilla ? state.estimate.summary.constructionMaterials : (isEmptyProject ? 0 : objectsConstructionSum);
-      const finish = isDefaultVilla ? state.estimate.summary.interiorFinishing : (isEmptyProject ? 0 : objectsFinishingSum);
-      const eng = isDefaultVilla ? state.estimate.summary.engineeringInstall : 0;
-      const light = isDefaultVilla ? state.estimate.summary.lightingDecor : 0;
+      const constr = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.constructionMaterials || 0) : (isEmptyProject ? 0 : objectsConstructionSum);
+      const finish = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.interiorFinishing || 0) : (isEmptyProject ? 0 : objectsFinishingSum);
+      const eng = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.engineeringInstall || 0) : 0;
+      const light = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.lightingDecor || 0) : 0;
       
       state.estimate.summary.constructionMaterials = constr;
       state.estimate.summary.interiorFinishing = finish;

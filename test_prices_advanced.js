@@ -129,13 +129,15 @@ console.log('  ✅ PASS: Supabase schema and client use exact columns: user_id, 
 // 7. index.html UI components with "оценка: X – Y ₸, уточняйте у дилера"
 console.log('\n--- TEST 7: index.html UI components & estimate notice ---');
 const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-assert.ok(indexHtml.includes('id="rail-btn-prices"'), 'rail-btn-prices button must exist');
-assert.ok(indexHtml.includes('id="screen-view-prices"'), 'screen-view-prices section must exist');
-assert.ok(indexHtml.includes('id="prices-search-input"'), 'Search input must exist');
-assert.ok(indexHtml.includes('id="est-prices-verified-count"'), 'est-prices-verified-count badge must exist in estimate');
-assert.ok(indexHtml.includes('оценка: ${minStr} – ${maxStr} ₸, уточняйте у дилера'), 'Estimate must show "оценка: X – Y ₸, уточняйте у дилера"');
-assert.ok(indexHtml.includes('оценка: ${minFormatted} – ${maxFormatted} ₸, уточняйте у дилера'), 'Prices screen must show "оценка: X – Y ₸, уточняйте у дилера"');
-console.log('  ✅ PASS: All UI elements, filters, and "оценка: X – Y ₸, уточняйте у дилера" verified in index.html');
+const appJs = fs.existsSync(path.join(__dirname, 'app.js')) ? fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8') : '';
+const combinedUI = indexHtml + '\n' + appJs;
+assert.ok(combinedUI.includes('id="rail-btn-prices"'), 'rail-btn-prices button must exist');
+assert.ok(combinedUI.includes('id="screen-view-prices"'), 'screen-view-prices section must exist');
+assert.ok(combinedUI.includes('id="prices-search-input"'), 'Search input must exist');
+assert.ok(combinedUI.includes('id="est-prices-verified-count"'), 'est-prices-verified-count badge must exist in estimate');
+assert.ok(combinedUI.includes('оценка: ${minStr} – ${maxStr} ₸, уточняйте у дилера'), 'Estimate must show "оценка: X – Y ₸, уточняйте у дилера"');
+assert.ok(combinedUI.includes('оценка: ${minFormatted} – ${maxFormatted} ₸, уточняйте у дилера'), 'Prices screen must show "оценка: X – Y ₸, уточняйте у дилера"');
+console.log('  ✅ PASS: All UI elements, filters, and "оценка: X – Y ₸, уточняйте у дилера" verified in index.html / app.js');
 
 console.log('\n========================================');
 console.log('ALL ADVANCED PRICES TESTS PASSED (7/7)!');

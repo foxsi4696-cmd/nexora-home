@@ -1419,6 +1419,10 @@
             mesh.rotation.z = rot.z || 0;
             mesh.scale.set(scl.x ?? 1, scl.y ?? 1, scl.z ?? 1);
             mesh.userData = { isCustomObject: true, objectId: obj.id, objType: type, objData: obj };
+            if (pState.isComplex || (pState.id && pState.id.includes('complex'))) {
+              mesh.castShadow = false;
+              mesh.receiveShadow = false;
+            }
             if (type.includes('wall') || type.includes('стена')) mesh.userData.isWall = true;
             if (type.includes('floor') || type.includes('пол')) mesh.userData.isFloor = true;
             if (type.includes('ceiling') || type.includes('перекрытие') || type.includes('slab')) mesh.userData.isCeiling = true;
@@ -4859,16 +4863,24 @@
 
     // --- BUILDER & PROJECTS MANAGER CONTROLLER ---
     function switchProjectSubTab(tab) {
-      const isProj = (tab === 'projects');
       const elProj = document.getElementById('subtab-view-projects');
       const elPass = document.getElementById('subtab-view-passport');
-      if (elProj) elProj.style.display = isProj ? 'block' : 'none';
-      if (elPass) elPass.style.display = isProj ? 'none' : 'block';
+      const elSamples = document.getElementById('subtab-view-samples');
+      
+      if (elProj) elProj.style.display = (tab === 'projects') ? 'block' : 'none';
+      if (elPass) elPass.style.display = (tab === 'passport') ? 'block' : 'none';
+      if (elSamples) elSamples.style.display = (tab === 'samples') ? 'block' : 'none';
+
       const btnP = document.getElementById('tab-btn-projects');
       const btnPass = document.getElementById('tab-btn-passport');
-      if (btnP) btnP.classList.toggle('active', isProj);
-      if (btnPass) btnPass.classList.toggle('active', !isProj);
-      if (isProj) renderProjectsGallery();
+      const btnS = document.getElementById('tab-btn-samples');
+
+      if (btnP) btnP.classList.toggle('active', tab === 'projects');
+      if (btnPass) btnPass.classList.toggle('active', tab === 'passport');
+      if (btnS) btnS.classList.toggle('active', tab === 'samples');
+
+      if (tab === 'projects') renderProjectsGallery();
+      else if (tab === 'samples') renderSamplesGrid();
       else updateProjectPassportTable();
     }
     window.switchProjectSubTab = switchProjectSubTab;
@@ -5180,6 +5192,126 @@
     }
     window.openProject = openProject;
 
+// --- SAMPLES GALLERY CONTROLLER ---
+    let cachedSamplesIndex = null;
+    let currentSamplesFilter = 'all';
+
+    async function loadSamplesIndex() {
+      if (cachedSamplesIndex) return cachedSamplesIndex;
+      try {
+        const res = await fetch('./samples/index.json');
+        if (res.ok) {
+          cachedSamplesIndex = await res.json();
+          return cachedSamplesIndex;
+        }
+      } catch (e) {
+        console.error('Failed to load samples index:', e);
+      }
+      return [];
+    }
+    window.loadSamplesIndex = loadSamplesIndex;
+
+    function filterSamples(category, btn) {
+      currentSamplesFilter = category;
+      document.querySelectorAll('.samples-filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSamplesGrid();
+    }
+    window.filterSamples = filterSamples;
+
+    async function renderSamplesGrid() {
+      const grid = document.getElementById('samples-cards-grid');
+      const loader = document.getElementById('samples-loading');
+      if (!grid) return;
+      if (loader) loader.style.display = 'block';
+      grid.style.display = 'none';
+
+      const samples = await loadSamplesIndex();
+      if (loader) loader.style.display = 'none';
+      grid.style.display = 'grid';
+
+      const filtered = samples.filter(s => {
+        if (currentSamplesFilter === 'all') return true;
+        return s.category === currentSamplesFilter;
+      });
+
+      let html = '';
+      filtered.forEach(s => {
+        const estFormatted = (s.estimateTotal || 0).toLocaleString('ru-RU') + ' ₸';
+        const isComplex = !!s.isComplex;
+        const catBadge = s.category === 'house' ? 'Частный дом' : (s.category === 'public' ? 'Общественное' : 'Комплекс');
+
+        html += `
+          <div class="sample-card" id="sample-card-${s.id}">
+            <div>
+              <div class="sample-card-header">
+                <div>
+                  <h3 class="sample-card-title">${s.name}</h3>
+                  <div class="sample-card-subtitle">${s.subtitle || ''}</div>
+                </div>
+                <span class="sample-card-badge">${catBadge}</span>
+              </div>
+              <div class="sample-card-stats">
+                <div>Площадь: <strong>${s.totalArea}&nbsp;м²</strong> • Этажей: <strong>${s.floorsCount}</strong></div>
+                <div>Ориентировочная оценка по каталогу, не смета проекта: <span class="sample-card-estimate">${estFormatted}</span></div>
+              </div>
+            </div>
+            <div class="sample-card-disclaimer">
+              ⚠️ ${s.disclaimer || 'Учебный образец. Не является проектом реального объекта.'}
+            </div>
+            <div class="sample-card-actions">
+              <button class="btn-header primary" onclick="openSampleAsUserProject('${s.id}')">
+                📂 Открыть как свой проект
+              </button>
+              ${isComplex ? `<button class="btn-header" onclick="openSampleGenplan('${s.id}')">🗺️ Генплан</button>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+    window.renderSamplesGrid = renderSamplesGrid;
+
+    async function openSampleAsUserProject(sampleId) {
+      try {
+        showToast('Загрузка образца...');
+        const res = await fetch('./samples/' + sampleId + '.json');
+        if (!res.ok) throw new Error('Образец не найден: ' + sampleId);
+        const sampleData = await res.json();
+
+        // Deep copy sample into user project
+        const userProj = JSON.parse(JSON.stringify(sampleData));
+        const timestamp = Date.now();
+        userProj.id = 'proj_user_' + sampleId + '_' + timestamp;
+        userProj.isSample = true;
+        userProj.sampleId = sampleId;
+        userProj.createdAt = new Date().toISOString();
+        userProj.updatedAt = new Date().toISOString();
+        userProj.projectMeta = userProj.projectMeta || {};
+        userProj.projectMeta.name = (sampleData.name || 'Образец') + ' (Мой проект)';
+
+        // Save to IndexedDB and switch state
+        if (window.NexoraProjectsDB) {
+          await window.NexoraProjectsDB.saveProject(userProj);
+        }
+        await resetProjectState(userProj);
+        switchNavScreen('3d');
+        showToast('Образец «' + sampleData.name + '» открыт как ваш проект');
+      } catch (e) {
+        console.error('Failed to open sample:', e);
+        showToast('Ошибка при открытии образца: ' + e.message);
+      }
+    }
+    window.openSampleAsUserProject = openSampleAsUserProject;
+
+    async function openSampleGenplan(sampleId) {
+      await openSampleAsUserProject(sampleId);
+    }
+    window.openSampleGenplan = openSampleGenplan;
+
+
+
+
     async function createNewProject(type = 'empty') {
       if (!window.NexoraProjectsDB) return;
       let newProj = null;
@@ -5269,6 +5401,17 @@
 
     function updateProjectPassportTable() {
       const state = store.getState();
+      const elDiscRow = document.getElementById('pass-disclaimer-row');
+      const elDiscVal = document.getElementById('pass-disclaimer');
+      const elBudgetLabel = document.getElementById('pass-budget-label');
+      if (state && (state.disclaimer || state.isSample || state.sampleId)) {
+        if (elDiscRow) elDiscRow.style.display = '';
+        if (elDiscVal) elDiscVal.innerText = state.disclaimer || 'Учебный образец. Не является проектом реального объекта.';
+        if (elBudgetLabel) elBudgetLabel.innerText = 'Ориентировочная оценка по каталогу, не смета проекта';
+      } else {
+        if (elDiscRow) elDiscRow.style.display = 'none';
+        if (elBudgetLabel) elBudgetLabel.innerText = 'Итоговый бюджет проекта';
+      }
       const meta = state.projectMeta || {};
       const elName = document.getElementById('pass-name');
       const elTot = document.getElementById('pass-total-area');
@@ -9047,3 +9190,14 @@
     }
 
     animate(0);
+
+    
+
+// Global export of sample functions
+if (typeof window !== 'undefined') {
+  if (typeof loadSamplesIndex !== 'undefined') window.loadSamplesIndex = loadSamplesIndex;
+  if (typeof filterSamples !== 'undefined') window.filterSamples = filterSamples;
+  if (typeof renderSamplesGrid !== 'undefined') window.renderSamplesGrid = renderSamplesGrid;
+  if (typeof openSampleAsUserProject !== 'undefined') window.openSampleAsUserProject = openSampleAsUserProject;
+  if (typeof openSampleGenplan !== 'undefined') window.openSampleGenplan = openSampleGenplan;
+}

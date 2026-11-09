@@ -611,11 +611,30 @@
               </div>
               <div style="display:flex; gap:8px;">
                 <button class="project-tab-btn active" id="tab-btn-projects" onclick="switchProjectSubTab('projects')">📁 Мои проекты</button>
+                <button class="project-tab-btn" id="tab-btn-samples" onclick="switchProjectSubTab('samples')">🏛️ Примеры</button>
                 <button class="project-tab-btn" id="tab-btn-passport" onclick="switchProjectSubTab('passport')">📋 Паспорт проекта</button>
               </div>
             </div>
 
             <!-- SUB-TAB 1: PROJECTS GALLERY -->
+            <!-- SUB-TAB: SAMPLES GALLERY -->
+            <div id="subtab-view-samples" style="display:none;">
+              <!-- Filter Bar -->
+              <div class="samples-filter-bar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
+                <span style="font-size:12px; color:var(--text-muted); margin-right:4px;">Фильтр:</span>
+                <button class="samples-filter-btn active" id="sfilter-all" onclick="filterSamples('all', this)">Все</button>
+                <button class="samples-filter-btn" id="sfilter-house" onclick="filterSamples('house', this)">🏠 Дома</button>
+                <button class="samples-filter-btn" id="sfilter-public" onclick="filterSamples('public', this)">🏛️ Общественные</button>
+                <button class="samples-filter-btn" id="sfilter-complex" onclick="filterSamples('complex', this)">🏙️ Комплексы</button>
+              </div>
+              <!-- Loading indicator -->
+              <div id="samples-loading" style="text-align:center; padding:40px; color:var(--text-muted); font-size:13px;">
+                <div class="loading-spinner-sm"></div>
+                Загрузка образцов...
+              </div>
+              <!-- Cards grid -->
+              <div class="samples-cards-grid" id="samples-cards-grid" style="display:none;"></div>
+            </div>
             <div id="subtab-view-projects">
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
                 <button class="btn-header primary" onclick="createNewProject('empty')">
@@ -638,6 +657,10 @@
             <!-- SUB-TAB 2: PROJECT PASSPORT -->
             <div id="subtab-view-passport" style="display:none;">
               <table class="dims-table" style="font-size:13px; line-height:2.2;" id="project-passport-table">
+                <tr id="pass-disclaimer-row" style="display:none; background:rgba(217,119,6,0.08);">
+                  <td style="color:#f59e0b; font-weight:600;">Примечание</td>
+                  <td class="val-sans" id="pass-disclaimer" style="color:#f59e0b; font-size:12px;">Учебный образец. Не является проектом реального объекта.</td>
+                </tr>
                 <tr>
                   <td>Наименование объекта</td>
                   <td class="val-sans" id="pass-name">Одноэтажная резиденция «Nexora One»</td>
@@ -691,7 +714,7 @@
                   <td class="val-mono" id="pass-doors-windows">—</td>
                 </tr>
                 <tr>
-                  <td>Итоговый бюджет проекта</td>
+                  <td id="pass-budget-label">Итоговый бюджет проекта</td>
                   <td class="val-mono" id="pass-budget" style="font-weight:700;">48 500 000 ₸</td>
                 </tr>
                 <tr>

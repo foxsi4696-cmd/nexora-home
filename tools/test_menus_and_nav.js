@@ -172,8 +172,11 @@ async function main() {
     }
     console.log('✅ Outside tap successfully closed all menus');
 
-    ws.close();
     console.log('\n🎉 ALL CHECKS PASSED 100%!');
+    try { await send('Browser.close'); } catch (e) {}
+    ws.close();
+    cleanup();
+    process.exit(0);
   } finally {
     cleanup();
   }
