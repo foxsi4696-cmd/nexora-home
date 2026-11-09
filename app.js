@@ -322,6 +322,9 @@
     window.camera = camera;
     window.controls = controls;
     window.scene = scene;
+    if (window.NexoraSketchCamera && typeof window.NexoraSketchCamera.initSketchCamera === 'function') {
+      window.NexoraSketchCamera.initSketchCamera(renderer, camera, controls, scene, store);
+    }
 
     // Architectural Studio Lighting Environment (PMREM - Deferred for fast initial 3D paint)
     function loadStudioEnvMapDeferred() {
@@ -8035,6 +8038,9 @@
     window.onSingleClickCanvas = onSingleClickCanvas;
 
     function onDoubleClickCanvas(isAlt = false) {
+      if (window.handleDoubleAction && pointerDownState) {
+        window.handleDoubleAction(pointerDownState.x, pointerDownState.y);
+      }
       raycaster.setFromCamera(mousePos, camera);
       const queryGroups = [furnitureGroup, doorsGroup, wallsGroup, roofGroup, ceilingLightsGroup].filter(Boolean);
       const rawHits = raycaster.intersectObjects(queryGroups, true);
