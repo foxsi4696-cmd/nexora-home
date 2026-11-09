@@ -307,7 +307,7 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
+    controls.dampingFactor = 0.14;
     controls.target.set(0, 0.9, 0.8);
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.minDistance = 1.5;
@@ -355,8 +355,8 @@
     const sunLight = new THREE.DirectionalLight(new THREE.Color(getCssColor('--col-ivory') || '#EDE5D6'), 2.2);
     sunLight.position.set(16, 26, 14);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 0.5;
     sunLight.shadow.camera.far = 70;
     const sD = 12;
@@ -2771,7 +2771,14 @@
     }
     window.toggleErgonomicsPanel = toggleErgonomicsPanel;
 
-    function updateDynamicPointLights() {
+    const _lastCamLightPos = new THREE.Vector3(-999, -999, -999);
+    function updateDynamicPointLights(force = false) {
+      if (!camera || !furnitureGroup || !window.ceilingSpots) return;
+      if (!force && _lastCamLightPos.distanceToSquared(camera.position) < 0.08) {
+        return; // Camera position changed minimally: skip expensive sort & position queries
+      }
+      _lastCamLightPos.copy(camera.position);
+
       const candidates = [];
 
       furnitureGroup.children.forEach(grp => {
