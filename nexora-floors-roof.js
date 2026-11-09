@@ -70,6 +70,25 @@
     }
     render3DFloorPills();
     sync3DFloorVisibility();
+    // Stage 3: smooth camera fly to selected floor
+    if (floorIdOrAll !== 'all' && typeof global.flyCameraToSmooth === 'function') {
+      const floors = global.NexoraBuilder.getFloors();
+      const fl = floors.find(f => f.id === floorIdOrAll);
+      if (fl) {
+        const floorY = (fl.index - 1) * (fl.height || 3.0);
+        const targetY = floorY + (fl.height || 3.0) * 0.5;
+        const curPos = (global.camera) ? global.camera.position : null;
+        const curTgt = (global.orbitControls) ? global.orbitControls.target : null;
+        if (curPos && curTgt) {
+          const dist = Math.max(8, curPos.distanceTo(curTgt));
+          global.flyCameraToSmooth(
+            new THREE.Vector3(curPos.x, targetY + dist * 0.6, curPos.z),
+            new THREE.Vector3(curTgt.x, targetY, curTgt.z),
+            700
+          );
+        }
+      }
+    }
   }
   global.set3DFloorView = set3DFloorView;
 

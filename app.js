@@ -3895,14 +3895,16 @@
         catalogId: item.catalogId || item.id,
         item: item,
         isFurniture: true,
-        isInteractive: isObjectInteractive(item)
+        isInteractive: isObjectInteractive(item),
+        floorId: item.floorId || item.floor || null
       });
 
       // Clone materials per item instance and bind parent reference for child raycasting
       group.traverse(child => {
         child.userData.furnitureRoot = group;
         child.userData.furnitureId = item.id;
-        child.userData.catalogId = item.catalogId || item.id;
+        child.userData.catalogId = item.catalogId || item.id;
+        child.userData.floorId = item.floorId || item.floor || null;
         if (child.isMesh && child.material) {
           if (Array.isArray(child.material)) {
             child.material = child.material.map(m => m.clone());
