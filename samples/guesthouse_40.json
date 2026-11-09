@@ -1,0 +1,1382 @@
+{
+  "id": "sample_guesthouse_40",
+  "isSample": true,
+  "createdAt": "2026-11-09T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "name": "Гостевой домик с баней",
+  "subtitle": "1 этаж · парная, комната отдыха, санузел",
+  "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+  "projectMeta": {
+    "name": "Гостевой домик с баней",
+    "type": "Гостевой дом / баня",
+    "totalArea": 40,
+    "livingArea": 25,
+    "floorsCount": 1,
+    "ceilingHeight": 2.8,
+    "bedroomsCount": 1,
+    "bathroomsCount": 1,
+    "currency": "₸",
+    "version": "7.0"
+  },
+  "floors": [
+    {
+      "id": "floor_1",
+      "index": 1,
+      "name": "1-й этаж",
+      "elevation": 0,
+      "height": 2.8,
+      "visible": true,
+      "active": true
+    }
+  ],
+  "objects": [
+    {
+      "id": "obj_slab_1",
+      "type": "floor",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 0,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 5,
+      "height": 0.2,
+      "thickness": 0.2,
+      "material": "mat_porcelain",
+      "points": [
+        {
+          "x": 1.5,
+          "z": -1.5
+        },
+        {
+          "x": 6.5,
+          "z": -1.5
+        },
+        {
+          "x": 6.5,
+          "z": 6.5
+        },
+        {
+          "x": 1.5,
+          "z": 6.5
+        }
+      ],
+      "area": 40,
+      "name": "Пользовательский пол",
+      "floorMatId": "oak",
+      "pricePerM2": 28000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_n_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.4,
+        "z": 0.125
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 0.25,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 0.125
+      },
+      "end": {
+        "x": 8,
+        "z": 0.125
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_s_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.4,
+        "z": 4.875
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 0.25,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 4.875
+      },
+      "end": {
+        "x": 8,
+        "z": 4.875
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_w_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 0.125,
+        "y": 1.4,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 0.25,
+      "width": 5,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 2.5
+      },
+      "end": {
+        "x": 0.25,
+        "z": 2.5
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_e_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 7.875,
+        "y": 1.4,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 0.25,
+      "width": 5,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 7.75,
+        "z": 2.5
+      },
+      "end": {
+        "x": 8,
+        "z": 2.5
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_door_main_1",
+      "type": "door",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.05,
+        "z": 4.875
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 1,
+      "width": 0.15,
+      "height": 2.1,
+      "thickness": 0.15,
+      "material": "door_generic",
+      "pricePerM2": 180000,
+      "priceStatus": "цена не найдена",
+      "priceMissing": true,
+      "price": 180000
+    },
+    {
+      "id": "rm_relax",
+      "name": "Комната отдыха",
+      "w": 4500,
+      "d": 3500,
+      "h": 2800,
+      "area": 15750000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 4500,
+      "длина": 4500,
+      "width": 3500,
+      "ширина": 3500,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1750,
+          "z": -2250
+        },
+        {
+          "x": 1750,
+          "z": -2250
+        },
+        {
+          "x": 1750,
+          "z": 2250
+        },
+        {
+          "x": -1750,
+          "z": 2250
+        }
+      ],
+      "floorMatId": "oak",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "rm_steam",
+      "name": "Парная",
+      "w": 2500,
+      "d": 2500,
+      "h": 2800,
+      "area": 6250000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2500,
+      "длина": 2500,
+      "width": 2500,
+      "ширина": 2500,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1250,
+          "z": -1250
+        },
+        {
+          "x": 1250,
+          "z": -1250
+        },
+        {
+          "x": 1250,
+          "z": 1250
+        },
+        {
+          "x": -1250,
+          "z": 1250
+        }
+      ],
+      "floorMatId": "oak",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "rm_wash",
+      "name": "Моечная и душ",
+      "w": 2500,
+      "d": 2000,
+      "h": 2800,
+      "area": 5000000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2500,
+      "длина": 2500,
+      "width": 2000,
+      "ширина": 2000,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1000,
+          "z": -1250
+        },
+        {
+          "x": 1000,
+          "z": -1250
+        },
+        {
+          "x": 1000,
+          "z": 1250
+        },
+        {
+          "x": -1000,
+          "z": 1250
+        }
+      ],
+      "floorMatId": "oak",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "rm_hall",
+      "name": "Прихожая / коридор (1.6 м)",
+      "w": 3000,
+      "d": 2200,
+      "h": 2800,
+      "area": 6600000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 3000,
+      "длина": 3000,
+      "width": 2200,
+      "ширина": 2200,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1100,
+          "z": -1500
+        },
+        {
+          "x": 1100,
+          "z": -1500
+        },
+        {
+          "x": 1100,
+          "z": 1500
+        },
+        {
+          "x": -1100,
+          "z": 1500
+        }
+      ],
+      "floorMatId": "oak",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "rm_bath",
+      "name": "Санузел",
+      "w": 2000,
+      "d": 1800,
+      "h": 2800,
+      "area": 3600000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2000,
+      "длина": 2000,
+      "width": 1800,
+      "ширина": 1800,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -900,
+          "z": -1000
+        },
+        {
+          "x": 900,
+          "z": -1000
+        },
+        {
+          "x": 900,
+          "z": 1000
+        },
+        {
+          "x": -900,
+          "z": 1000
+        }
+      ],
+      "floorMatId": "oak",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "open_main_door",
+      "type": "door",
+      "wallId": "obj_wall_s_1",
+      "position": 4,
+      "width": 1,
+      "height": 2.1,
+      "floorId": "floor_1",
+      "тип": "door",
+      "floor": 1,
+      "этаж": 1,
+      "позиция": 4,
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 1,
+      "длина": 1,
+      "ширина": 1,
+      "высота": 2.1,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": "rm_relax",
+      "name": "Комната отдыха",
+      "w": 4500,
+      "d": 3500,
+      "h": 2800,
+      "area": 15750000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 4500,
+      "длина": 4500,
+      "width": 3500,
+      "ширина": 3500,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1750,
+          "z": -2250
+        },
+        {
+          "x": 1750,
+          "z": -2250
+        },
+        {
+          "x": 1750,
+          "z": 2250
+        },
+        {
+          "x": -1750,
+          "z": 2250
+        }
+      ],
+      "floorMatId": "oak"
+    },
+    {
+      "id": "rm_steam",
+      "name": "Парная",
+      "w": 2500,
+      "d": 2500,
+      "h": 2800,
+      "area": 6250000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2500,
+      "длина": 2500,
+      "width": 2500,
+      "ширина": 2500,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1250,
+          "z": -1250
+        },
+        {
+          "x": 1250,
+          "z": -1250
+        },
+        {
+          "x": 1250,
+          "z": 1250
+        },
+        {
+          "x": -1250,
+          "z": 1250
+        }
+      ],
+      "floorMatId": "oak"
+    },
+    {
+      "id": "rm_wash",
+      "name": "Моечная и душ",
+      "w": 2500,
+      "d": 2000,
+      "h": 2800,
+      "area": 5000000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2500,
+      "длина": 2500,
+      "width": 2000,
+      "ширина": 2000,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1000,
+          "z": -1250
+        },
+        {
+          "x": 1000,
+          "z": -1250
+        },
+        {
+          "x": 1000,
+          "z": 1250
+        },
+        {
+          "x": -1000,
+          "z": 1250
+        }
+      ],
+      "floorMatId": "oak"
+    },
+    {
+      "id": "rm_hall",
+      "name": "Прихожая / коридор (1.6 м)",
+      "w": 3000,
+      "d": 2200,
+      "h": 2800,
+      "area": 6600000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 3000,
+      "длина": 3000,
+      "width": 2200,
+      "ширина": 2200,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -1100,
+          "z": -1500
+        },
+        {
+          "x": 1100,
+          "z": -1500
+        },
+        {
+          "x": 1100,
+          "z": 1500
+        },
+        {
+          "x": -1100,
+          "z": 1500
+        }
+      ],
+      "floorMatId": "oak"
+    },
+    {
+      "id": "rm_bath",
+      "name": "Санузел",
+      "w": 2000,
+      "d": 1800,
+      "h": 2800,
+      "area": 3600000,
+      "floor": 1,
+      "type": "floor",
+      "тип": "floor",
+      "этаж": 1,
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "позиция": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 2000,
+      "длина": 2000,
+      "width": 1800,
+      "ширина": 1800,
+      "height": 2800,
+      "высота": 2800,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "points": [
+        {
+          "x": -900,
+          "z": -1000
+        },
+        {
+          "x": 900,
+          "z": -1000
+        },
+        {
+          "x": 900,
+          "z": 1000
+        },
+        {
+          "x": -900,
+          "z": 1000
+        }
+      ],
+      "floorMatId": "oak"
+    },
+    {
+      "id": "obj_slab_1",
+      "type": "floor",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 0,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 5,
+      "height": 0.2,
+      "thickness": 0.2,
+      "material": "mat_porcelain",
+      "points": [
+        {
+          "x": 1.5,
+          "z": -1.5
+        },
+        {
+          "x": 6.5,
+          "z": -1.5
+        },
+        {
+          "x": 6.5,
+          "z": 6.5
+        },
+        {
+          "x": 1.5,
+          "z": 6.5
+        }
+      ],
+      "area": 40,
+      "name": "Пользовательский пол",
+      "floorMatId": "oak",
+      "pricePerM2": 28000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    }
+  ],
+  "openings": [
+    {
+      "id": "open_main_door",
+      "type": "door",
+      "wallId": "obj_wall_s_1",
+      "position": 4,
+      "width": 1,
+      "height": 2.1,
+      "floorId": "floor_1",
+      "тип": "door",
+      "floor": 1,
+      "этаж": 1,
+      "позиция": 4,
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "поворот": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "масштаб": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 1,
+      "длина": 1,
+      "ширина": 1,
+      "высота": 2.1,
+      "thickness": 0.2,
+      "толщина": 0.2,
+      "material": "plaster",
+      "материал": "plaster",
+      "price": 180000,
+      "priceMissing": true,
+      "priceStatus": "цена не найдена"
+    },
+    {
+      "id": "obj_door_main_1",
+      "type": "door",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.05,
+        "z": 4.875
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 1,
+      "width": 0.15,
+      "height": 2.1,
+      "thickness": 0.15,
+      "material": "door_generic",
+      "pricePerM2": 180000,
+      "priceStatus": "цена не найдена",
+      "priceMissing": true,
+      "price": 180000
+    }
+  ],
+  "furnitureItems": [
+    {
+      "id": "sofa_flexform",
+      "name": "Модульный диван, премиум-класс",
+      "qty": 1,
+      "price": 1450000,
+      "priceStatus": "ориентировочно",
+      "brand": "Премиум-дизайн",
+      "priceMissing": false,
+      "priceUpdatedAt": "2026-11-03"
+    },
+    {
+      "id": "coffee_table",
+      "name": "Журнальный столик мрамор/металл, премиум",
+      "qty": 1,
+      "price": 520000,
+      "priceStatus": "ориентировочно",
+      "brand": "Премиум-дизайн",
+      "priceMissing": false,
+      "priceUpdatedAt": "2026-11-03"
+    },
+    {
+      "id": "shower_suite",
+      "name": "Встраиваемая душевая система с термостатом, премиум",
+      "qty": 1,
+      "price": 680000,
+      "priceStatus": "ориентировочно",
+      "brand": "Премиум-сантехника",
+      "priceMissing": false,
+      "priceUpdatedAt": "2026-11-03"
+    },
+    {
+      "id": "bath_toilet",
+      "name": "Подвесной унитаз безободковый с инсталляцией, премиум",
+      "qty": 1,
+      "price": 420000,
+      "priceStatus": "ориентировочно",
+      "brand": "Премиум-сантехника",
+      "priceMissing": false,
+      "priceUpdatedAt": "2026-11-03"
+    }
+  ],
+  "estimate": {
+    "breakdown": [
+      {
+        "category": "Строительные и кладочные материалы",
+        "sum": 5600000,
+        "percent": 52,
+        "desc": "Фундамент, несущие конструкции, перекрытия"
+      },
+      {
+        "category": "Чистовая отделка и напольные покрытия",
+        "sum": 1200000,
+        "percent": 11,
+        "desc": "Штукатурка, керамогранит, покраска"
+      },
+      {
+        "category": "Мебель и сантехническое оборудование",
+        "sum": 3070000,
+        "percent": 29,
+        "desc": "Мебель, сантехника, оборудование"
+      },
+      {
+        "category": "Инженерные системы и коммуникации",
+        "sum": 600000,
+        "percent": 6,
+        "desc": "Электрика, отопление, водоснабжение, вентиляция"
+      },
+      {
+        "category": "Дизайнерское освещение и декор",
+        "sum": 200000,
+        "percent": 2,
+        "desc": "Светильники, треки, архитектурная подсветка"
+      }
+    ],
+    "summary": {
+      "constructionMaterials": 5600000,
+      "interiorFinishing": 1200000,
+      "furnitureAppliances": 3070000,
+      "engineeringInstall": 600000,
+      "lightingDecor": 200000,
+      "totalFurnitureAndEquipment": 3870000,
+      "grandTotal": 10670000
+    }
+  },
+  "walls": [
+    {
+      "id": "obj_wall_n_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.4,
+        "z": 0.125
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 0.25,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 0.125
+      },
+      "end": {
+        "x": 8,
+        "z": 0.125
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_s_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 4,
+        "y": 1.4,
+        "z": 4.875
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 8,
+      "width": 0.25,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 4.875
+      },
+      "end": {
+        "x": 8,
+        "z": 4.875
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_w_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 0.125,
+        "y": 1.4,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 0.25,
+      "width": 5,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 0,
+        "z": 2.5
+      },
+      "end": {
+        "x": 0.25,
+        "z": 2.5
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "obj_wall_e_1",
+      "type": "wall",
+      "floor": 1,
+      "position": {
+        "x": 7.875,
+        "y": 1.4,
+        "z": 2.5
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 0.25,
+      "width": 5,
+      "height": 2.8,
+      "thickness": 0.25,
+      "material": "plaster",
+      "start": {
+        "x": 7.75,
+        "z": 2.5
+      },
+      "end": {
+        "x": 8,
+        "z": 2.5
+      },
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "id": "sample_complex_zhk",
+  "isSample": true,
+  "isComplex": true,
+  "createdAt": "2026-11-09T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "name": "ЖК Образец",
+  "subtitle": "Жилой комплекс на 5 корпусов: двор без машин, подземный паркинг, детский сад",
+  "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+  "projectMeta": {
+    "name": "ЖК Образец",
+    "type": "Жилой комплекс",
+    "totalArea": 28500,
+    "livingArea": 21375,
+    "floorsCount": 6,
+    "ceilingHeight": 3,
+    "bedroomsCount": 558,
+    "bathroomsCount": 558,
+    "currency": "₸",
+    "version": "7.0"
+  },
+  "complexPassport": {
+    "totalArea": 28500,
+    "apartmentsCount": 558,
+    "parkingSpaces": 400,
+    "floorsCountMax": 6,
+    "corpusesCount": 5,
+    "kindergartenPlaces": 120,
+    "courtyardArea": 8500,
+    "commercialArea": 1800,
+    "apartmentTypes": {
+      "studios": {
+        "count": 167,
+        "areaAvg": 32
+      },
+      "oneRoom": {
+        "count": 223,
+        "areaAvg": 45
+      },
+      "twoRooms": {
+        "count": 112,
+        "areaAvg": 68
+      },
+      "threeRooms": {
+        "count": 56,
+        "areaAvg": 92
+      }
+    }
+  },
+  "corpuses": [
+    "zhk_corp_a",
+    "zhk_corp_b",
+    "zhk_corp_c",
+    "zhk_corp_d",
+    "zhk_corp_e"
+  ],
+  "estimateByCorpus": {
+    "zhk_corp_a": 1368000000,
+    "zhk_corp_b": 1368000000,
+    "zhk_corp_c": 988000000,
+    "zhk_corp_d": 988000000,
+    "zhk_corp_e": 988000000
+  },
+  "floors": [
+    {
+      "id": "floor_1",
+      "index": 1,
+      "name": "1-й этаж",
+      "elevation": 0,
+      "height": 3,
+      "visible": true,
+      "active": true
+    },
+    {
+      "id": "floor_2",
+      "index": 2,
+      "name": "2-й этаж",
+      "elevation": 3,
+      "height": 3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_3",
+      "index": 3,
+      "name": "3-й этаж",
+      "elevation": 6,
+      "height": 3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_4",
+      "index": 4,
+      "name": "4-й этаж",
+      "elevation": 9,
+      "height": 3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_5",
+      "index": 5,
+      "name": "5-й этаж",
+      "elevation": 12,
+      "height": 3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_6",
+      "index": 6,
+      "name": "6-й этаж",
+      "elevation": 15,
+      "height": 3,
+      "visible": true,
+      "active": false
+    }
+  ],
+  "objects": [
+    {
+      "id": "site_ground",
+      "type": "floor",
+      "floor": 1,
+      "position": {
+        "x": 100,
+        "y": 0,
+        "z": 80
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 300,
+      "width": 300,
+      "height": 0.1,
+      "thickness": 0.1,
+      "material": "mat_concrete",
+      "points": [
+        {
+          "x": -50,
+          "z": -50
+        },
+        {
+          "x": 250,
+          "z": -50
+        },
+        {
+          "x": 250,
+          "z": 250
+        },
+        {
+          "x": -50,
+          "z": 250
+        }
+      ],
+      "area": 90000,
+      "name": "Пользовательский пол",
+      "floorMatId": "oak",
+      "pricePerM2": 22000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_corp_a",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 40,
+        "y": 9,
+        "z": 40
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 40,
+      "width": 20,
+      "height": 18,
+      "thickness": 20,
+      "material": "plaster",
+      "label": "Корпус А (6 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_corp_b",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 120,
+        "y": 9,
+        "z": 40
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 40,
+      "width": 20,
+      "height": 18,
+      "thickness": 20,
+      "material": "plaster",
+      "label": "Корпус Б (6 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_corp_c",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 30,
+        "y": 7.5,
+        "z": 110
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 36,
+      "width": 18,
+      "height": 15,
+      "thickness": 18,
+      "material": "plaster",
+      "label": "Корпус В (5 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_corp_d",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 90,
+        "y": 7.5,
+        "z": 120
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 36,
+      "width": 18,
+      "height": 15,
+      "thickness": 18,
+      "material": "plaster",
+      "label": "Корпус Г (5 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_corp_e",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 150,
+        "y": 7.5,
+        "z": 110
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 36,
+      "width": 18,
+      "height": 15,
+      "thickness": 18,
+      "material": "plaster",
+      "label": "Корпус Д (5 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    }
+  ],
+  "rooms": [],
+  "openings": [],
+  "furnitureItems": [],
+  "estimate": {
+    "breakdown": [
+      {
+        "category": "Строительные и кладочные материалы",
+        "sum": 3420000000,
+        "percent": 61,
+        "desc": "Фундамент, монолитный каркас, перекрытия"
+      },
+      {
+        "category": "Чистовая отделка и напольные покрытия",
+        "sum": 855000000,
+        "percent": 15,
+        "desc": "Фасадные системы, штукатурка, керамогранит"
+      },
+      {
+        "category": "Мебель и сантехническое оборудование",
+        "sum": 0,
+        "percent": 0,
+        "desc": "Меблировка МОП, сантехнические приборы"
+      },
+      {
+        "category": "Инженерные системы и коммуникации",
+        "sum": 855000000,
+        "percent": 15,
+        "desc": "ИТП, лифты, электроснабжение, вентиляция"
+      },
+      {
+        "category": "Дизайнерское освещение и декор",
+        "sum": 513000000,
+        "percent": 9,
+        "desc": "Освещение фасадов, МОП и придомовой территории"
+      }
+    ],
+    "summary": {
+      "constructionMaterials": 3420000000,
+      "interiorFinishing": 855000000,
+      "furnitureAppliances": 0,
+      "engineeringInstall": 855000000,
+      "lightingDecor": 513000000,
+      "totalFurnitureAndEquipment": 1368000000,
+      "grandTotal": 5643000000
+    }
+  },
+  "walls": []
+}
