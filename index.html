@@ -1274,13 +1274,25 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=5').then(reg => { reg.update(); }).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=5').then(reg => {
+          reg.update();
+          const triggerPrecache = () => {
+            if (navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE_SHELL' });
+            }
+          };
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(triggerPrecache, { timeout: 4000 });
+          } else {
+            setTimeout(triggerPrecache, 3000);
+          }
+        }).catch(err => {
           console.warn('ServiceWorker registration failed:', err);
         });
       });
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) { refreshing = true; window.location.reload(); }
+        console.log('[SW] Controller changed to new version');
       });
     }
   </script>

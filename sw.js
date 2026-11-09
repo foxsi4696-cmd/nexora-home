@@ -37,13 +37,16 @@ const APP_SHELL_URLS = [
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'PRECACHE_SHELL') {
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL_URLS).catch((err) => {
-        console.warn('[SW] Non-critical error precaching app shell:', err);
+      cache.addAll(APP_SHELL_URLS).catch((err) => {
+        console.warn('[SW] Idle precaching notice:', err);
       });
-    })
-  );
+    });
+  }
 });
 
 self.addEventListener('activate', (event) => {
