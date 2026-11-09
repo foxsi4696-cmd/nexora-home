@@ -5231,6 +5231,7 @@
       grid.style.display = 'grid';
 
       const filtered = samples.filter(s => {
+        if (s.hidden) return false;
         if (currentSamplesFilter === 'all') return true;
         return s.category === currentSamplesFilter;
       });
@@ -5281,6 +5282,40 @@
 
         // Deep copy sample into user project
         const userProj = JSON.parse(JSON.stringify(sampleData));
+
+        // Normalization safeguard: ensure rooms and objects are metric
+        if (Array.isArray(userProj.rooms)) {
+          userProj.rooms.forEach(r => {
+            if (r.area > 1000 && r.w && r.d) {
+              r.area = parseFloat((r.w * r.d / 1_000_000).toFixed(2));
+            }
+          });
+        }
+        if (Array.isArray(userProj.objects)) {
+          const roomIds = new Set((userProj.rooms || []).map(r => r.id));
+          userProj.objects = userProj.objects.filter(o => {
+            if (o.type === 'floor' && !String(o.id).includes('site') && !String(o.id).includes('ground')) {
+              if ((o.length || 0) > 200 || (o.width || 0) > 200) return false;
+            }
+            return true;
+          }).map(o => {
+            if (roomIds.has(o.id) && ((o.length || 0) > 50 || (o.width || 0) > 50 || (o.height || 0) > 50)) {
+              return {
+                ...o,
+                length: o.length > 50 ? o.length / 1000 : o.length,
+                width: o.width > 50 ? o.width / 1000 : o.width,
+                height: o.height > 50 ? o.height / 1000 : o.height,
+                position: o.position ? {
+                  x: (o.position.x > 50 || o.position.x < -50) ? o.position.x / 1000 : o.position.x,
+                  y: (o.position.y > 50 || o.position.y < -50) ? o.position.y / 1000 : o.position.y,
+                  z: (o.position.z > 50 || o.position.z < -50) ? o.position.z / 1000 : o.position.z,
+                } : o.position
+              };
+            }
+            return o;
+          });
+        }
+
         const timestamp = Date.now();
         userProj.id = 'proj_user_' + sampleId + '_' + timestamp;
         userProj.isSample = true;

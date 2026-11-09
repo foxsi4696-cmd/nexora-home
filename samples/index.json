@@ -37,7 +37,8 @@
     "totalArea": 40,
     "floorsCount": 1,
     "estimateTotal": 10670000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "dacha_6x8",
@@ -47,7 +48,8 @@
     "totalArea": 68,
     "floorsCount": 1,
     "estimateTotal": 9720000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "garage_2car",
@@ -57,7 +59,8 @@
     "totalArea": 72,
     "floorsCount": 1,
     "estimateTotal": 6560000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "office_120",
@@ -67,7 +70,8 @@
     "totalArea": 120,
     "floorsCount": 1,
     "estimateTotal": 26830000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "cafe_30seats",
@@ -77,7 +81,8 @@
     "totalArea": 180,
     "floorsCount": 1,
     "estimateTotal": 45010000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "hotel_8rooms",
@@ -87,7 +92,8 @@
     "totalArea": 480,
     "floorsCount": 3,
     "estimateTotal": 101890000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "apartment_4fl",
@@ -97,7 +103,8 @@
     "totalArea": 2400,
     "floorsCount": 4,
     "estimateTotal": 415200000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "bank_branch",
@@ -117,14 +124,15 @@
     "totalArea": 1600,
     "floorsCount": 4,
     "estimateTotal": 287480000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "university_block",
     "category": "public",
     "name": "Учебный корпус университета (образец)",
     "subtitle": "5 этажей · аудитории, лекционный зал, лаборатории, библиотека",
-    "totalArea": 3500,
+    "totalArea": 2990,
     "floorsCount": 5,
     "estimateTotal": 647950000,
     "disclaimer": "Учебный образец. Не является проектом реального объекта."
@@ -134,7 +142,7 @@
     "category": "public",
     "name": "Школа",
     "subtitle": "3 этажа · классы, актовый зал, спортзал, столовая",
-    "totalArea": 2800,
+    "totalArea": 1930,
     "floorsCount": 3,
     "estimateTotal": 497000000,
     "disclaimer": "Учебный образец. Не является проектом реального объекта."
@@ -147,7 +155,8 @@
     "totalArea": 1200,
     "floorsCount": 2,
     "estimateTotal": 220920000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "clinic_3fl",
@@ -157,7 +166,8 @@
     "totalArea": 2100,
     "floorsCount": 3,
     "estimateTotal": 378340000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "mall_3fl",
@@ -167,7 +177,8 @@
     "totalArea": 4800,
     "floorsCount": 3,
     "estimateTotal": 849700000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "complex_zhk",
@@ -185,7 +196,8 @@
       "zhk_corp_c",
       "zhk_corp_d",
       "zhk_corp_e"
-    ]
+    ],
+    "hidden": true
   },
   {
     "id": "complex_campus",
@@ -203,6 +215,7 @@
       "campus_lib",
       "campus_dorm",
       "campus_sport"
-    ]
+    ],
+    "hidden": true
   }
 ]
