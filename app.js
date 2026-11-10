@@ -3995,6 +3995,11 @@
     }
 
     // --- CAD BLUEPRINT RENDERER (Priority 1: Full Masonry Plan) ---
+    window.switchCadFloor = function(floorId) {
+      window.currentCadFloorId = floorId;
+      if (typeof renderCADSheet === 'function') renderCADSheet();
+    };
+
     function renderCADSheet() {
       const svg = document.getElementById('cad-render-svg');
       const titleEl = document.getElementById('cad-sheet-title');
@@ -4026,6 +4031,9 @@
 
       if (currentCadSheetKey === 'floor') {
         const isDefaultVilla = pState && pState.projectMeta && pState.projectMeta.totalArea === 108.0 && pState.rooms && pState.rooms.some(r => r.id === 'rm_great_room');
+        if (!isDefaultVilla && window.NexoraBlueprintGenerator && typeof window.NexoraBlueprintGenerator.generateBlueprintSvg === 'function') {
+          markup += window.NexoraBlueprintGenerator.generateBlueprintSvg(pState, window.currentCadFloorId);
+        } else {
 
         // 1. Floor Plan Underlay Image
         if (window.NexoraBuilder && window.NexoraBuilder.underlay.imageSrc && window.NexoraBuilder.underlay.visible) {
@@ -4538,6 +4546,7 @@
             `;
           }
         }
+      } // close else (!isDefaultVilla)
       } else if (currentCadSheetKey === 'electric') {
         markup += `
           <!-- Base Walls Outline (Muted Architectural Context) -->
