@@ -219,6 +219,12 @@
             <button class="create-tool-btn" id="btn-create-column" onclick="set3DCreateTool('column')" title="Колонна: кликните по сетке 50 мм для установки колонны">
               <span>🏛️</span> <span>Колонна</span>
             </button>
+            <button class="create-tool-btn" id="btn-create-rect" onclick="set3DCreateTool('rect')" title="Прямоугольник: два клика или ввод размера с клавиатуры">
+              <span>⏹️</span> <span>Прямоугольник</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-pushpull" onclick="set3DCreateTool('pushpull')" title="Тяни/толкай: кликните на плоскость и вытяните объём">
+              <span>⬆️</span> <span>Тяни/толкай</span>
+            </button>
           </div>
         </div>
 
@@ -1272,6 +1278,14 @@
             <button class="mobile-create-item" id="btn-mob-create-furniture" onclick="handleMobileCreateItem('furniture');">
               <span class="create-item-icon">🛋️</span>
               <span class="create-item-title">Мебель</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-rect" onclick="handleMobileCreateItem('rect');">
+              <span class="create-item-icon">⏹️</span>
+              <span class="create-item-title">Прямоугольник</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-pushpull" onclick="handleMobileCreateItem('pushpull');">
+              <span class="create-item-icon">⬆️</span>
+              <span class="create-item-title">Тяни/толкай</span>
             </button>
           </div>
         </div>
