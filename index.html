@@ -12,6 +12,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
   <!-- Self-Hosted Local Fonts (SIL Open Font License 1.1) -->
+    <!-- Performance: Critical Preloads (Stage 4) -->
+  <link rel="preload" href="tokens.css" as="style">
+  <link rel="preload" href="app.min.css" as="style">
+  <link rel="preload" href="vendor/three.min.js" as="script">
+  <link rel="preload" href="app.min.js" as="script">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
 
   <!-- Core Design Tokens -->
@@ -37,7 +42,7 @@
   <script src="nexora-supabase.js" defer></script>
   <script src="nexora-floors-roof.js"></script>
 
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.min.css">
 </head>
 <body>
 
@@ -77,7 +82,11 @@
 
     <div class="header-actions">
       <!-- UI Theme Toggle (Light / Dark) -->
-      <button class="btn-header" id="btn-theme-toggle" onclick="toggleTheme()" title="Тема интерфейса (Светлая / Тёмная)">
+              <button class="btn-header" id="btn-desktop-quality-toggle" onclick="if(window.NexoraAdaptiveQuality)window.NexoraAdaptiveQuality.cycleQualityMode();" title="Качество рендеринга (Авто / Низкое / Среднее / Высокое)">
+          <span id="desktop-quality-icon">⚡</span>
+          <span id="desktop-quality-label">Качество: Авто</span>
+        </button>
+        <button class="btn-header" id="btn-theme-toggle" onclick="toggleTheme()" title="Тема интерфейса (Светлая / Тёмная)">
         <span id="theme-toggle-icon">🌙</span>
         <span id="theme-toggle-label">Тёмная тема</span>
       </button>
@@ -1210,6 +1219,10 @@
               <span class="more-item-icon">🏷️</span>
               <span class="more-item-title">Прайс-лист</span>
             </button>
+                        <button class="mobile-more-item" id="btn-quality-toggle" onclick="if(window.NexoraAdaptiveQuality)window.NexoraAdaptiveQuality.cycleQualityMode();">
+              <span class="more-item-icon">⚡</span>
+              <span class="more-item-title" id="quality-toggle-label">Качество: Авто</span>
+            </button>
             <button class="mobile-more-item" onclick="toggleTheme();toggleMobileMoreSheet(false);">
               <span class="more-item-icon">🌓</span>
               <span class="more-item-title">Сменить тему</span>
@@ -1269,7 +1282,8 @@
 
   <!-- JavaScript Application Core -->
   <script src="js/camera/sketch_camera.js"></script>
-  <script src="app.js"></script>
+  <script src="js/perf/adaptive_quality.js"></script>
+  <script src="app.min.js"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>

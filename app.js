@@ -324,6 +324,9 @@
     window.scene = scene;
     if (window.NexoraSketchCamera && typeof window.NexoraSketchCamera.initSketchCamera === 'function') {
       window.NexoraSketchCamera.initSketchCamera(renderer, camera, controls, scene, store);
+      if (window.NexoraAdaptiveQuality && typeof window.NexoraAdaptiveQuality.init === 'function') {
+        window.NexoraAdaptiveQuality.init(renderer, scene, camera, controls);
+      }
     }
 
     // Architectural Studio Lighting Environment (PMREM - Deferred for fast initial 3D paint)
@@ -2814,6 +2817,9 @@
       });
 
       Object.keys(window.ceilingSpots).forEach(roomId => {
+        const activeRoom = (window.activeRoomId || (store && store.getState && store.getState().selectedRoomId));
+        if (activeRoom && roomId !== activeRoom) return; // Stage 4: only active room/floor spots
+
         if (window.roomLightStates[roomId]) {
           window.ceilingSpots[roomId].forEach(spot => {
             const wp = new THREE.Vector3();
@@ -3965,6 +3971,13 @@
           }
         }
       });
+
+      // Stage 4: small objects without shadows & enable frustum culling
+      const _maxDim = Math.max(item.w || 0, item.h || 0, item.d || 0);
+      if (_maxDim < 0.45) {
+        group.traverse(child => { if (child.isMesh) child.castShadow = false; });
+      }
+      group.traverse(child => { if (child.isMesh) child.frustumCulled = true; });
 
       return group;
     }
@@ -8632,7 +8645,13 @@
         }
       }
 
-      renderer.render(scene, camera);
+      if (window.NexoraAdaptiveQuality) {
+        window.NexoraAdaptiveQuality.tickFPS(time);
+      }
+      const _shouldDraw = !window.NexoraAdaptiveQuality || window.NexoraAdaptiveQuality.shouldRender();
+      if (_shouldDraw) {
+        renderer.render(scene, camera);
+      }
     }
 
     // ================================================================
