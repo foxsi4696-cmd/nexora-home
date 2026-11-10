@@ -97,6 +97,25 @@
   // Filters wallsGroup / doorsGroup / furnitureGroup meshes by floorId.
 
   function sync3DFloorVisibility() {
+    // Stage A: Entire building is always visible in 3D (activeFloor = 'all' in 3D)
+    // Floor filtering is reserved strictly for 'blueprints' CAD sheets
+    const isBlueprints = typeof currentCadSheetKey !== 'undefined' && currentCadSheetKey !== 'all';
+    const is3D = typeof currentNavScreen === 'undefined' || currentNavScreen === '3d';
+    if (is3D && !isBlueprints) {
+      const wg = global._nexora3D_wallsGroup;
+      const rg = global._nexora3D_roofGroup;
+      const dg = global._nexora3D_doorsGroup;
+      const fg = global._nexora3D_furnitureGroup;
+      [wg, rg, dg, fg].forEach(group => {
+        if (!group) return;
+        group.traverse(mesh => {
+          if (mesh.isMesh || mesh.isGroup) {
+            mesh.visible = true;
+          }
+        });
+      });
+      return;
+    }
     const builder = global.NexoraBuilder;
     if (!builder) return;
 
