@@ -869,6 +869,23 @@
 
     // KEYBOARD SHORTCUTS (W, E, R, Delete, Ctrl+D, Ctrl+Z, Ctrl+Y)
     window.addEventListener('keydown', (e) => {
+      if (window.currentCreateTool3D === 'rect' || window.currentCreateTool3D === 'pushpull') {
+        if (e.key === 'Enter') {
+          const inputVal = window.prompt('Введите размеры (напр. 3500; 4000 или 2800):');
+          if (inputVal) {
+            if (window.currentCreateTool3D === 'rect' && sketchRectTool) {
+              const created = sketchRectTool.applyInput(inputVal);
+              if (created) {
+                place3DObject('floor', created.position.x, created.position.z);
+                showToast(`Прямоугольник создан: ${created.length.toFixed(2)}×${created.width.toFixed(2)} м`);
+              }
+            } else if (window.currentCreateTool3D === 'pushpull' && sketchPushPullTool) {
+              sketchPushPullTool.applyInput(inputVal);
+              showToast(`Вытянуто на ${inputVal} мм`);
+            }
+          }
+        }
+      }
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
 
       const key = e.key.toLowerCase();
