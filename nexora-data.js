@@ -2292,6 +2292,7 @@
       if (it.scale) copy.scale = { ...it.scale };
       copy.posX += 0.5;
       copy.posZ += 0.5;
+      if (state.isSample) state.isSample = false; // User customized sample -> unlock recalculation
       state.furnitureItems.push(copy);
       this.recalculateEstimate();
       this.saveState();
@@ -2302,6 +2303,7 @@
     deleteFurniture(id) {
       const idx = state.furnitureItems.findIndex(f => f.id === id);
       if (idx !== -1) {
+        if (state.isSample) state.isSample = false; // User customized sample -> unlock recalculation
         state.furnitureItems.splice(idx, 1);
         this.recalculateEstimate();
         this.saveState();
@@ -2312,7 +2314,8 @@
     },
 
     addFurnitureFromCatalog(catId, roomId = 'rm_great_room', customPos = null) {
-      const catItem = state.catalog.find(c => c.id === catId);
+      const catalogList = (state.catalog && state.catalog.length > 0) ? state.catalog : (defaultState && defaultState.catalog) || [];
+      const catItem = catalogList.find(c => c.id === catId);
       if (!catItem) return null;
 
       const room = this.getRoomById(roomId) || (state.rooms && state.rooms.length > 0 ? state.rooms[0] : null);
@@ -2362,6 +2365,7 @@
         dims: catItem.dims
       };
 
+      if (state.isSample) state.isSample = false; // User customized sample -> unlock recalculation
       state.furnitureItems.push(newItem);
       this.recalculateEstimate();
       this.saveState();
@@ -2392,7 +2396,20 @@
 
       // Dynamic calculation of materials/finishing from unified objects list
       let objectsFinishingSum = 0;
-      let objectsConstructionSum = 0;
+      let objectsConstructionSum = 0;
+      // Dynamic calculation for user-drawn walls (masonry & partitions)
+      if (state.walls && state.walls.length > 0) {
+        state.walls.forEach(w => {
+          const len = (typeof w.x1 === 'number' && typeof w.x2 === 'number')
+            ? Math.hypot(w.x2 - w.x1, w.y2 - w.y1)
+            : (w.length || w.width || 1.0);
+          const h = w.height || 3.0;
+          const area = len * h;
+          const pMat = this.getPriceItem(w.materialId || 'mat_brick_loft_red') || this.getPriceItem('mat_concrete');
+          const unitP = pMat && !pMat.missing ? pMat.priceKzt : 21000;
+          objectsConstructionSum += Math.round(area * unitP);
+        });
+      }
 
       if (state.objects && state.objects.length > 0) {
         state.objects.forEach(obj => {
@@ -2448,9 +2465,10 @@
       }
 
       // If empty custom project, use exact dynamic objects sum
-      const isSampleProject = !!(state.isSample || state.sampleId || (state.id && (state.id.includes('sample') || state.id.includes('proj_user_'))));
+      // Stage 5a: Only recognize sample by explicit isSample === true (not by id substring)
+      const isSampleProject = !!(state.isSample === true);
       const isDefaultVilla = !isSampleProject && state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
-      const isEmptyProject = !isDefaultVilla && (!state.objects || state.objects.length === 0) && (!state.furnitureItems || state.furnitureItems.length === 0);
+      const isEmptyProject = !isDefaultVilla && (!state.objects || state.objects.length === 0) && (!state.furnitureItems || state.furnitureItems.length === 0) && (!state.walls || state.walls.length === 0);
       
       const constr = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.constructionMaterials || 0) : (isEmptyProject ? 0 : objectsConstructionSum);
       const finish = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.interiorFinishing || 0) : (isEmptyProject ? 0 : objectsFinishingSum);
