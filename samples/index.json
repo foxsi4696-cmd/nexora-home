@@ -7,7 +7,8 @@
     "totalArea": 80,
     "floorsCount": 1,
     "estimateTotal": 24700000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "cottage_150",
@@ -17,7 +18,8 @@
     "totalArea": 150,
     "floorsCount": 2,
     "estimateTotal": 43910000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": false
   },
   {
     "id": "townhouse_3sec",
@@ -27,7 +29,8 @@
     "totalArea": 180,
     "floorsCount": 3,
     "estimateTotal": 54890000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "guesthouse_40",
@@ -114,7 +117,8 @@
     "totalArea": 420,
     "floorsCount": 2,
     "estimateTotal": 103600000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "admin_building",
@@ -135,7 +139,8 @@
     "totalArea": 2990,
     "floorsCount": 5,
     "estimateTotal": 647950000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "school_3fl",
@@ -145,7 +150,8 @@
     "totalArea": 1930,
     "floorsCount": 3,
     "estimateTotal": 497000000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "kindergarten",
