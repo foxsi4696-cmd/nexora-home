@@ -21,9 +21,15 @@ let passed = true;
 
 setTimeout(async () => {
   try {
-    const listRes = await fetch('http://127.0.0.1:9222/json');
-    const tabs = await listRes.json();
-    const tab = tabs.find(t => t.url && t.url.includes('screen=3d')) || tabs[0];
+    let tabs = null;
+    for (let retry = 0; retry < 25; retry++) {
+      try {
+        const listRes = await fetch('http://127.0.0.1:9222/json');
+        tabs = await listRes.json();
+        if (tabs && tabs.length > 0) break;
+      } catch (e) { await new Promise(r => setTimeout(r, 200)); }
+    }
+    const tab = tabs ? (tabs.find(t => t.url && t.url.includes('screen=3d')) || tabs[0]) : null;
 
     if (!tab || !tab.webSocketDebuggerUrl) {
       throw new Error('Active tab not found');

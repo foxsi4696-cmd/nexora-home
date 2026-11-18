@@ -104,14 +104,15 @@
     header.studio-header {
       height: 48px;
       min-height: 48px;
-      background: var(--chrome);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 16px;
       z-index: 100;
-      color: var(--chrome-ink);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
 
     .brand-wrap {
@@ -121,50 +122,58 @@
     }
 
     .logo-mark {
-      width: 22px;
-      height: 22px;
-      border: 1.5px solid var(--chrome-ink);
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: center;
+      color: var(--accent);
     }
     .logo-mark svg {
-      width: 14px;
-      height: 14px;
-      stroke: var(--col-ivory);
+      width: 15px;
+      height: 15px;
+      stroke: var(--accent);
     }
 
     .brand-title {
-      font-family: var(--font-display);
-      font-size: 19px;
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 2.2px;
-      color: var(--chrome-ink);
+      letter-spacing: 0.5px;
+      color: var(--text);
     }
     .brand-sub {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 600;
-      letter-spacing: 1.6px;
-      color: #A69E90;
+      letter-spacing: 1px;
+      color: var(--accent);
       text-transform: uppercase;
-      margin-left: 2px;
+      margin-left: 4px;
     }
 
     .project-meta-pill {
       display: flex;
       align-items: center;
-      gap: 16px;
-      font-size: 11.5px;
-      color: #A69E90;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0 16px;
-      height: 26px;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 14px;
+      height: 28px;
     }
     .project-meta-pill strong {
-      color: var(--chrome-ink);
+      color: var(--text);
       font-weight: 600;
       margin-left: 4px;
+    }
+    #header-total-estimate {
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .header-actions {
@@ -174,10 +183,10 @@
     }
 
     .btn-header {
-      background: #36312C;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius);
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
       font-family: var(--font-sans);
       font-size: 11.5px;
       font-weight: 500;
@@ -187,16 +196,17 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: all 0.15s ease;
     }
     .btn-header:hover {
-      background: #423C36;
-      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--border);
+      color: var(--text);
     }
     .btn-header.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: var(--chrome-ink);
+      color: #FFFFFF;
+      font-weight: 600;
     }
     .btn-header.primary:hover {
       background: var(--accent-hover);
@@ -214,25 +224,26 @@
     aside.nav-rail {
       width: 72px;
       min-width: 72px;
-      background: var(--chrome);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 12px 0;
       z-index: 50;
+      box-shadow: var(--shadow-sm);
     }
 
     .rail-items {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       width: 100%;
       align-items: center;
     }
 
     .rail-btn {
-      width: 58px;
+      width: 60px;
       height: 52px;
       display: flex;
       flex-direction: column;
@@ -241,34 +252,38 @@
       gap: 4px;
       background: transparent;
       border: none;
-      border-radius: var(--radius);
-      color: #A69E90;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: all 0.15s ease;
       font-family: var(--font-sans);
     }
     .rail-btn svg {
       width: 18px;
       height: 18px;
-      stroke: var(--col-ivory);
+      stroke: var(--text-muted);
+      transition: stroke 0.15s ease;
     }
     .rail-btn span {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 500;
       letter-spacing: 0.1px;
     }
     .rail-btn:hover {
-      background: #36312C;
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .rail-btn:hover svg {
+      stroke: var(--text);
     }
     .rail-btn.active {
-      background: #3B352F;
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      color: var(--accent);
       font-weight: 600;
-      border-left: 2px solid var(--accent);
+      border-left: 3px solid var(--accent);
     }
     .rail-btn.active svg {
-      stroke: var(--chrome-ink);
+      stroke: var(--accent);
     }
 
     /* Main Content Screen Panels */
@@ -2733,9 +2748,9 @@
         padding: 0 4px env(safe-area-inset-bottom, 0px) 4px !important;
         z-index: 120 !important;
         border-right: none !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-        background: var(--chrome) !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35) !important;
+        border-top: 1px solid var(--border) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--shadow-md) !important;
       }
       .rail-items {
         display: flex !important;
