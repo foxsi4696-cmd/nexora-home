@@ -481,7 +481,7 @@
       const btn = document.getElementById('btn-gizmo-space');
       const badge = document.getElementById('btn-gizmo-space-label');
       if (btn) btn.classList.toggle('active', next === 'local');
-      if (badge) badge.innerText = next === 'world' ? '🌐 Мир' : '📦 Объект';
+      if (badge) badge.innerHTML = next === 'world' ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Мир' : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Объект';
       showToast(`Оси: ${next === 'world' ? 'Глобальные (Мир)' : 'Локальные (Объект)'} [X]`);
     }
     window.toggleGizmoSpace = toggleGizmoSpace;
@@ -2446,7 +2446,7 @@
         // Headless / sandbox environment
       }
 
-      showToast(`📸 4K Снимок (${targetW}×${targetH}) успешно сформирован`);
+      showToast(`4K Снимок (${targetW}×${targetH}) успешно сформирован`);
       return {
         width: targetW,
         height: targetH,
@@ -2475,7 +2475,7 @@
         clearRuler3D();
         const badge = document.getElementById('ruler-3d-badge');
         if (badge) badge.style.display = 'none';
-        showToast('📏 Линейка: кликните точку А, затем точку Б для замера в мм');
+        showToast('Линейка: кликните точку А, затем точку Б для замера в мм');
         renderer.domElement.addEventListener('pointerdown', _onRulerPointerDown);
         renderer.domElement.addEventListener('pointermove', _onRulerPointerMove);
       } else {
@@ -2558,7 +2558,7 @@
     function _finishRulerMeasurement(p1, p2) {
       _updateRulerPreviewLine(p1, p2);
       const distMm = Math.round(p1.distanceTo(p2) * 1000);
-      showToast(`📏 Расстояние: ${distMm}&nbsp;мм`);
+      showToast(`Расстояние: ${distMm}&nbsp;мм`);
     }
 
     function _updateRulerBadge(p1, p2, distMm) {
@@ -2573,7 +2573,7 @@
         badge.style.display = 'block';
         badge.style.left = `${x}px`;
         badge.style.top = `${y}px`;
-        badge.innerHTML = `📏 <strong>${distMm}</strong>&nbsp;мм`;
+        badge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/></svg> `+<strong>${distMm}</strong>&nbsp;мм`;
       }
     }
 
@@ -2656,7 +2656,7 @@
         btn.classList.toggle('active', btn.id === `btn-style-${styleKey}`);
       });
 
-      showToast(`✨ Применён стиль интерьера: «${style.name}» (${style.desc})`);
+      showToast(`Применён стиль интерьера: «${style.name}» (${style.desc})`);
     }
     window.applyStylePreset = applyStylePreset;
 
@@ -2768,7 +2768,7 @@
           if (result && result.noData) {
             listEl.innerHTML = `
               <div style="padding:24px 16px; text-align:center; color:var(--text-muted); font-size:13px; line-height:1.6;">
-                <div style="font-size:24px; margin-bottom:8px;">🚪</div>
+                <div style="margin-bottom:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><path d="M3 21h18"/><path d="M3 7v14h4V7z"/><path d="M17 7v14"/><path d="M7 7h10a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2z"/><circle cx="15" cy="14" r="1"/></svg></div>
                 <div><strong>Нет данных для проверки норм</strong></div>
                 <div style="margin-top:4px;">${result.message}</div>
               </div>
@@ -4688,7 +4688,7 @@
         if (!isDefaultVilla && !hasCustomData) {
           markup += `
             <g transform="translate(575, 340)" text-anchor="middle">
-              <text y="-20" font-family="var(--font-sans)" font-size="28" fill="var(--text-muted)">📋</text>
+              <text y="-20" font-family="var(--font-sans)" font-size="10" fill="var(--text-muted)">план</text>
               <text y="20" font-family="var(--font-sans)" font-size="16" font-weight="600" fill="var(--text)">Нет данных для отображения чертежа</text>
               <text y="46" font-family="var(--font-sans)" font-size="12" fill="var(--text-muted)">Нарисуйте стены на плане или создайте объекты в 3D для генерации чертежа</text>
             </g>
@@ -5302,13 +5302,13 @@
               </div>
             </div>
             <div class="sample-card-disclaimer">
-              ⚠️ ${s.disclaimer || 'Учебный образец. Не является проектом реального объекта.'}
+              ${s.disclaimer || 'Учебный образец. Не является проектом реального объекта.'}
             </div>
             <div class="sample-card-actions">
               <button class="btn-header primary" onclick="openSampleAsUserProject('${s.id}')">
-                📂 Открыть как свой проект
+                Открыть как свой проект
               </button>
-              ${isComplex ? `<button class="btn-header" onclick="openSampleGenplan('${s.id}')">🗺️ Генплан</button>` : ''}
+              ${isComplex ? `<button class="btn-header" onclick="openSampleGenplan('${s.id}')">Генплан</button>` : ''}
             </div>
           </div>
         `;
@@ -5692,12 +5692,12 @@
         slab: 'Перекрытие'
       };
       const typeIcons = {
-        wall: '🧱',
+        wall: 'W',
         floor: '🪵',
-        ceiling: '🏢',
-        slab: '🏢',
-        cube: '📦',
-        column: '🏛️'
+        ceiling: 'C',
+        slab: 'S',
+        cube: 'B',
+        column: 'P'
       };
 
       const imgEl = document.getElementById('inspect-obj-img');
@@ -5711,7 +5711,7 @@
       if (customIconEl && imgEl) {
         imgEl.style.display = 'none';
         customIconEl.style.display = 'flex';
-        customIconEl.innerText = typeIcons[type] || '📐';
+        customIconEl.innerText = typeIcons[type] || '·';
       }
 
       const geomParams = mesh.geometry && mesh.geometry.parameters ? mesh.geometry.parameters : {};
@@ -6451,14 +6451,14 @@
       const furniture = st.furnitureItems || (myStore && myStore.getFurniture ? myStore.getFurniture() : []);
 
       const groups = {
-        wall: { title: 'Стены', icon: '🧱', items: [] },
+        wall: { title: 'Стены', icon: '', items: [] },
         floor: { title: 'Полы', icon: '🪵', items: [] },
-        ceiling: { title: 'Перекрытия', icon: '🏢', items: [] },
-        column: { title: 'Колонны', icon: '🏛️', items: [] },
-        cube: { title: 'Кубы', icon: '📦', items: [] },
-        door: { title: 'Двери', icon: '🚪', items: [] },
+        ceiling: { title: 'Перекрытия', icon: '', items: [] },
+        column: { title: 'Колонны', icon: '', items: [] },
+        cube: { title: 'Кубы', icon: '', items: [] },
+        door: { title: 'Двери', icon: '', items: [] },
         window: { title: 'Окна', icon: '🪟', items: [] },
-        furniture: { title: 'Мебель', icon: '🛋️', items: [] }
+        furniture: { title: 'Мебель', icon: '', items: [] }
       };
 
       // Custom & project objects
@@ -6604,7 +6604,7 @@
 
       html += `
         <div style="font-size:9.5px; font-weight:700; color:var(--text-muted); margin:4px 0 2px 2px; text-transform:uppercase; letter-spacing:0.04em;">
-          📍 1-й этаж (отм. 0.000)
+          1-й этаж (отм. 0.000)
         </div>
       `;
 
@@ -6626,10 +6626,10 @@
           html += `
             <div class="hierarchy-item-row ${isSel ? 'active' : ''}" id="hier-row-${it.id}" onclick="onHierarchyRowClick('${it.id}', '${it.kind}', '${it.type}')">
               <button class="hierarchy-btn-icon ${isHidden ? 'disabled' : ''}" title="${isHidden ? 'Показать' : 'Скрыть'}" onclick="toggleHierarchyVisibility('${it.id}', '${it.kind}', event)">
-                ${isHidden ? '👁️‍🗨️' : '👁️'}
+                ${isHidden ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'}
               </button>
               <button class="hierarchy-btn-icon ${isLocked ? 'active' : ''}" title="${isLocked ? 'Разблокировать' : 'Заблокировать'}" onclick="toggleHierarchyLock('${it.id}', '${it.kind}', event)">
-                ${isLocked ? '🔒' : '🔓'}
+                ${isLocked ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'}
               </button>
               <span class="hierarchy-item-title" title="${it.name}">${it.name}</span>
               <span class="hierarchy-item-dims">${it.dimsStr}</span>
