@@ -126,6 +126,9 @@
         const req = store.get(id);
         req.onsuccess = () => {
           let res = req.result || null;
+          if (res && typeof global.normalizeProjectData === 'function') {
+            res = global.normalizeProjectData(res);
+          }
           if (res && typeof global.NexoraStore !== 'undefined' && typeof global.NexoraStore.normalizeProjectFurnitureNames === 'function') {
             res = global.NexoraStore.normalizeProjectFurnitureNames(res);
           }

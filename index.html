@@ -33,6 +33,7 @@
   <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
+  <script src="js/tools/project_normalizer.js"></script>
   <script src="nexora-data.js"></script>
   <script src="nexora-projects.js"></script>
   <script src="nexora-builder.js" defer></script>
@@ -44,6 +45,14 @@
   <script src="nexora-floors-roof.js"></script>
 
   <link rel="stylesheet" href="app.min.css">
+  <script id="nexora_theme_init">
+    try {
+      if (localStorage.getItem('nexora_theme') === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+        document.body ? document.body.classList.add('dark-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-theme'));
+      }
+    } catch(e) {}
+  </script>
 </head>
 <body>
 
@@ -142,11 +151,6 @@
         <button class="rail-btn" id="rail-btn-estimate" onclick="switchNavScreen('estimate')">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span>Смета</span>
-        </button>
-
-        <button class="rail-btn" id="rail-btn-prices" onclick="switchNavScreen('prices')">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"/><path d="M9 15h3l8.5-8.5a1.5 1.5 0 0 0-3-3L9 12v3"/><line x1="16" x2="19" y1="5" y2="8"/></svg>
-          <span>Прайс</span>
         </button>
         <button class="rail-btn mobile-more-btn" id="rail-btn-more" onclick="toggleMobileMoreSheet(event)" title="Дополнительные разделы">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
@@ -1228,7 +1232,7 @@
             </button>
             <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
               <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
-              <span class="more-item-title">Прайс-лист</span>
+              <span class="more-item-title">Цены и поставщики</span>
             </button>
                         <button class="mobile-more-item" id="btn-quality-toggle" onclick="if(window.NexoraAdaptiveQuality)window.NexoraAdaptiveQuality.cycleQualityMode();">
               <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>

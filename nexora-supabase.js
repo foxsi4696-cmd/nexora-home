@@ -559,7 +559,7 @@
   function createUI() {
     // 1. Inject Cloud Button in header-actions
     const headerActions = document.querySelector('.header-actions');
-    if (headerActions && !document.getElementById('btn-cloud-sync')) {
+    if (false && headerActions && !document.getElementById('btn-cloud-sync')) {
       const btn = document.createElement('button');
       btn.className = 'btn-header';
       btn.id = 'btn-cloud-sync';

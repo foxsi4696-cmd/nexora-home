@@ -1463,7 +1463,17 @@
     }
     const width = item.width !== undefined ? item.width : (item['ширина'] !== undefined ? item['ширина'] : (item.d !== undefined ? item.d : length));
     const height = item.height !== undefined ? item.height : (item['высота'] !== undefined ? item['высота'] : (item.h !== undefined ? item.h : 3.0));
-    const thickness = item.thickness !== undefined ? item.thickness : (item['толщина'] !== undefined ? item['толщина'] : 0.20);
+    const rawThickness = item.thickness !== undefined ? item.thickness : (item['толщина'] !== undefined ? item['толщина'] : 0.20);
+    // Safeguard against millimeter scaling
+    let nLen = length;
+    if (typeof nLen === 'number' && nLen > 500) { while(nLen > 500) nLen /= 1000; }
+    let nWidth = width;
+    if (typeof nWidth === 'number' && nWidth > 500) { while(nWidth > 500) nWidth /= 1000; }
+    let nHeight = height;
+    if (typeof nHeight === 'number' && nHeight > 500) { while(nHeight > 500) nHeight /= 1000; }
+    let nThickness = rawThickness;
+    if (typeof nThickness === 'number' && nThickness > 50) { while(nThickness > 50) nThickness /= 1000; }
+    const thickness = nThickness;
     const material = item.material || item['материал'] || item.matInner || item.floorMatId || 'plaster';
 
     const obj = {

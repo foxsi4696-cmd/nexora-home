@@ -278,7 +278,8 @@
     // --- THREE.JS SCENE SETUP ---
     const container = document.getElementById('canvas-viewport');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(getCssColor('--col-3d-bg') || '#D9CFBD');
+    const _isInitDark = document.body.classList.contains('dark-theme') || (typeof localStorage !== 'undefined' && localStorage.getItem('nexora_theme') === 'dark');
+    scene.background = new THREE.Color(_isInitDark ? '#0F1419' : '#F6F8FA');
 
     const camera = new THREE.PerspectiveCamera(34, (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight), 0.1, 1000);
     camera.position.set(13.5, 11.5, 14.5);
@@ -2388,7 +2389,7 @@
       if (icon) icon.innerHTML = isDark ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       showToast(isDark ? 'Тёмная тема интерфейса' : 'Светлая тема интерфейса');
       if (typeof scene !== 'undefined' && scene && typeof THREE !== 'undefined') {
-        const bgCol = getCssColor('--col-3d-bg') || (isDark ? '#0F1419' : '#F6F8FA');
+        const bgCol = isDark ? '#0F1419' : '#F6F8FA';
         scene.background = new THREE.Color(bgCol);
       }
     }
@@ -2402,7 +2403,7 @@
         const icon = document.getElementById('theme-toggle-icon');
         if (label) label.innerText = 'Светлая тема';
         if (typeof scene !== 'undefined' && scene && typeof THREE !== 'undefined') {
-          const bgCol = getCssColor('--col-3d-bg') || '#0F1419';
+          const bgCol = '#0F1419';
           scene.background = new THREE.Color(bgCol);
         }
         if (icon) icon.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
@@ -5121,6 +5122,7 @@
     window.toggleRoomsPanelCollapse = toggleRoomsPanelCollapse;
 
     async function resetProjectState(proj) {
+      if (typeof normalizeProjectData === 'function') proj = normalizeProjectData(proj);
       // 1. Detach Transform Controls & selection
       if (typeof transformControls !== 'undefined' && transformControls) {
         transformControls.detach();
