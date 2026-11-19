@@ -1,0 +1,269 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NEXORA HOME — Complete UI Inventory",
+  "description": "Comprehensive audit inventory of all screens, panels, popups, sheets, and states across viewport resolutions and themes",
+  "version": "2.0.0",
+  "screens": [
+    {
+      "id": "screen-view-project",
+      "name": "Главная — Проекты",
+      "selector": "#screen-view-project",
+      "subtabs": ["projects", "samples", "passport"],
+      "url_param": "screen=project",
+      "description": "Экран проектов и галерея пресетов/образцов"
+    },
+    {
+      "id": "screen-view-project-samples",
+      "name": "Главная — Примеры (Галерея образцов)",
+      "selector": "#subtab-view-samples",
+      "parent_screen": "screen-view-project",
+      "description": "Каталог архитектурных образцов: Вилла, Коттедж, Кампус и др."
+    },
+    {
+      "id": "screen-view-3d",
+      "name": "3D Редактор",
+      "selector": "#screen-view-3d",
+      "url_param": "screen=3d",
+      "description": "Основной 3D-вьюпорт Three.js с интерактивными элементами и гизмо"
+    },
+    {
+      "id": "screen-view-catalog",
+      "name": "Каталог мебели и оборудования",
+      "selector": "#screen-view-catalog",
+      "url_param": "screen=catalog",
+      "description": "Сетка готовых моделей и элементов интерьера с фильтрами"
+    },
+    {
+      "id": "screen-view-estimate",
+      "name": "Смета",
+      "selector": "#screen-view-estimate",
+      "url_param": "screen=estimate",
+      "description": "Генеральная смета проекта (Вилла: строго 66 120 000 ₸)"
+    },
+    {
+      "id": "screen-view-blueprints",
+      "name": "Чертежи (CAD)",
+      "selector": "#screen-view-blueprints",
+      "url_param": "screen=blueprints",
+      "description": "2D планы этажей, электрика (ЭОМ), фасады и разрезы"
+    },
+    {
+      "id": "screen-view-materials",
+      "name": "Материалы отделки",
+      "selector": "#screen-view-materials",
+      "url_param": "screen=materials",
+      "description": "Ведомость материалов, текстуры и площади отделки"
+    },
+    {
+      "id": "screen-view-passport",
+      "name": "Паспорт проекта",
+      "selector": "#subtab-view-passport",
+      "parent_screen": "screen-view-project",
+      "description": "Архитектурный паспорт объекта: ТЭП, площади, высоты"
+    },
+    {
+      "id": "screen-view-prices",
+      "name": "Цены и поставщики",
+      "selector": "#screen-view-prices",
+      "url_param": "screen=prices",
+      "description": "Таблица актуальных расценок, поставщиков и переопределений цен"
+    },
+    {
+      "id": "screen-view-policy",
+      "name": "Политика конфиденциальности",
+      "path": "privacy.html",
+      "description": "Автономный документ с политикой обработки персональных данных"
+    },
+    {
+      "id": "screen-view-licenses",
+      "name": "Лицензии",
+      "path": "licenses.html",
+      "description": "Автономный документ лицензий на шрифты, 3D-модели и библиотеки"
+    }
+  ],
+  "panels": [
+    {
+      "id": "panel-rooms",
+      "name": "Список «Комнаты»",
+      "selector": "#viewport-rooms-sidebar, .viewport-rooms-sidebar, .rooms-panel",
+      "type": "sidebar",
+      "description": "Боковая панель выбора активной комнаты с площадями и фокусом камеры"
+    },
+    {
+      "id": "panel-objects",
+      "name": "Список «Объекты» (Иерархия)",
+      "selector": "#viewport-hierarchy-panel, .viewport-hierarchy-panel",
+      "type": "sidebar",
+      "description": "Древовидная панель объектов сцены с фильтрацией и быстрым выбором"
+    },
+    {
+      "id": "inspector-card-object",
+      "name": "Инспектор — Карточка объекта (Мебель / Оборудование)",
+      "selector": "#inspect-furniture-card",
+      "type": "inspector",
+      "description": "Инспектор мебели: превью, габариты, координаты, цена, переключатель состояния"
+    },
+    {
+      "id": "inspector-card-door",
+      "name": "Инспектор — Карточка двери",
+      "selector": "#inspector-dock .inspect-card[data-type='door'], #inspector-dock",
+      "type": "inspector",
+      "description": "Параметры полотна, угол открывания, ориентация (левая/правая)"
+    },
+    {
+      "id": "inspector-card-window",
+      "name": "Инспектор — Карточка окна",
+      "selector": "#inspector-dock .inspect-card[data-type='window'], #inspector-dock",
+      "type": "inspector",
+      "description": "Ширина, высота, отметка подоконника, тип остекления"
+    },
+    {
+      "id": "inspector-card-material",
+      "name": "Инспектор — Карточка материала",
+      "selector": "#inspect-material-section, .inspect-material-section",
+      "type": "inspector",
+      "description": "Выбор категории, образцов текстур (swatches), расчет площади и стоимости"
+    },
+    {
+      "id": "inspector-card-light",
+      "name": "Инспектор — Карточка освещения",
+      "selector": "#inspect-interactive-wrap, .inspect-interactive-row",
+      "type": "inspector",
+      "description": "Управление выключателями, интенсивность света и цвет свечения"
+    },
+    {
+      "id": "toolbar-gizmo",
+      "name": "Панель инструментов и гизмо",
+      "selector": "#viewport-gizmo-bar, .viewport-gizmo-bar",
+      "type": "floating-bar",
+      "description": "Кнопки трансформации: Перемещение (W), Вращение (E), Масштаб (R), Удаление, Дублирование"
+    },
+    {
+      "id": "toolbar-create",
+      "name": "Панель создания",
+      "selector": "#viewport-create-bar, .viewport-create-bar",
+      "type": "floating-bar",
+      "description": "Быстрое добавление: Стены, Окна, Двери, Колонны, Перекрытия, Кубы"
+    },
+    {
+      "id": "menu-camera",
+      "name": "Всплывающее меню камеры",
+      "selector": "#camera-menu, .camera-menu-popup, #mobile-camera-dropdown",
+      "type": "popup",
+      "description": "Выбор ракурсов: Перспектива, План (сверху), Фасад, Изометрия"
+    },
+    {
+      "id": "menu-quality",
+      "name": "Всплывающее меню качества",
+      "selector": "#quality-menu, .quality-menu-popup, #desktop-quality-icon",
+      "type": "popup",
+      "description": "Выбор режима рендера: Авто, Высокое (PBR + тени), Среднее, Низкое"
+    },
+    {
+      "id": "modal-cloud",
+      "name": "Модальное окно — Облако Supabase",
+      "selector": "#supabase-modal-backdrop, .supa-modal-backdrop",
+      "type": "modal",
+      "description": "Статус синхронизации с облаком, время последнего сохранения, репликация"
+    },
+    {
+      "id": "modal-login",
+      "name": "Модальное окно — Вход",
+      "selector": "#supabase-modal-backdrop .supa-auth-form, #supa-auth-tab-login",
+      "type": "modal",
+      "description": "Форма авторизации пользователя по email и паролю"
+    },
+    {
+      "id": "modal-register",
+      "name": "Модальное окно — Регистрация",
+      "selector": "#supabase-modal-backdrop #supa-auth-tab-register",
+      "type": "modal",
+      "description": "Форма создания нового аккаунта"
+    },
+    {
+      "id": "modal-delete",
+      "name": "Модальное окно — Удаление данных",
+      "selector": "#btn-cloud-clear-data, .modal-confirm-delete",
+      "type": "modal",
+      "description": "Подтверждение удаления локального кэша и сброса сохраненных состояний"
+    },
+    {
+      "id": "modal-save",
+      "name": "Модальное окно — Сохранение",
+      "selector": "#modal-save-snapshot, .modal-save",
+      "type": "modal",
+      "description": "Диалог сохранения снапшота проекта, имени файла и формата экспорта"
+    },
+    {
+      "id": "sheet-more",
+      "name": "Шторка «Ещё» (Мобильная)",
+      "selector": "#mobile-more-sheet, .mobile-more-sheet",
+      "type": "bottom-sheet",
+      "description": "Мобильное нижнее меню: Облако, Проекты, Цены, Экспорт, Настройки"
+    },
+    {
+      "id": "sheet-create",
+      "name": "Шторка «Создать» (Мобильная)",
+      "selector": "#mobile-create-sheet, .mobile-more-sheet",
+      "type": "bottom-sheet",
+      "description": "Мобильная шторка добавления архитектурных элементов на сенсорных устройствах"
+    },
+    {
+      "id": "toast",
+      "name": "Плашки и тосты",
+      "selector": "#toast-pill, .toast, .nexora-toast",
+      "type": "toast",
+      "description": "Всплывающие уведомления о сохранении, ошибках сети и статусе действий"
+    }
+  ],
+  "states": [
+    {
+      "id": "state-empty-project",
+      "name": "Пустой проект",
+      "description": "Состояние с нулевым количеством стен и мебели, смета строго 0 ₸, экран empty-state"
+    },
+    {
+      "id": "state-long-names",
+      "name": "Длинные названия (проект и комнаты по 60 символов)",
+      "description": "Экстремальная длина строковых полей: «Резиденция в сосновом бору с панорамными террасами и спа-зоной 2026»"
+    },
+    {
+      "id": "state-many-objects",
+      "name": "Много объектов (200+)",
+      "description": "Проект кампуса или отеля с 200+ элементами в иерархии и смете"
+    },
+    {
+      "id": "state-error-offline",
+      "name": "Ошибка — нет сети (Offline)",
+      "description": "Срабатывание автономного Service Worker, плашка offline-режима"
+    },
+    {
+      "id": "state-error-cloud",
+      "name": "Ошибка облака Supabase",
+      "description": "Индикатор ошибки синхронизации (красный бейдж, fallback на localStorage)"
+    },
+    {
+      "id": "state-theme-light",
+      "name": "Светлая тема",
+      "description": "Стандартная дневная тема с архитектурной палитрой и контрастом WCAG AA"
+    },
+    {
+      "id": "state-theme-dark",
+      "name": "Тёмная тема",
+      "description": "Контрастная ночная тема studio-dark с темно-зелеными акцентами"
+    }
+  ],
+  "viewports": [
+    {"w": 360, "h": 640, "label": "mobile-compact-360", "is_touch": true},
+    {"w": 390, "h": 844, "label": "mobile-iphone-390", "is_touch": true},
+    {"w": 412, "h": 915, "label": "mobile-android-412", "is_touch": true},
+    {"w": 768, "h": 1024, "label": "tablet-portrait-768", "is_touch": true},
+    {"w": 810, "h": 1080, "label": "tablet-ipad-810", "is_touch": true},
+    {"w": 1024, "h": 768, "label": "tablet-desktop-1024", "is_touch": false},
+    {"w": 1280, "h": 800, "label": "desktop-standard-1280", "is_touch": false},
+    {"w": 1440, "h": 900, "label": "desktop-wide-1440", "is_touch": false},
+    {"w": 1920, "h": 1080, "label": "desktop-fullhd-1920", "is_touch": false},
+    {"w": 844, "h": 390, "label": "mobile-landscape-844x390", "is_touch": true},
+    {"w": 915, "h": 412, "label": "mobile-landscape-915x412", "is_touch": true}
+  ]
+}
