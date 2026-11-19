@@ -3382,3 +3382,39 @@ table.price-table tr:hover td,
   margin-bottom: 12px !important;
   stroke: var(--text-muted) !important;
 }
+
+
+/* === UI AUDIT FIXES v1 === */
+
+/* А. Смета: перенос длинных сумм */
+.est-total-num, .est-grand-total { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.est-summary-row { flex-wrap: wrap; gap: 8px; }
+
+/* Б. Шапка: project-meta-pill на 360px */
+.project-meta-pill { flex-wrap: wrap; min-width: 0; overflow: hidden; max-width: 100%; }
+.project-meta-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* В. Кнопки в шапке: иконки не скрываются */
+.btn-header { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+.btn-header svg { flex-shrink: 0; }
+.btn-header > span { display: inline-flex !important; }
+
+/* Г. Общие overflow-фиксы */
+.screen-panel { overflow-x: hidden; }
+.card, .est-row, .cat-product-card, .mat-swatch-card { min-width: 0; overflow: hidden; }
+.obj-title-text, .product-name-heading, .mat-title, .room-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Длинные названия (60+ символов) */
+.inspector-panel .obj-title-text { white-space: normal; overflow-wrap: anywhere; }
+
+/* Д. Flex-row → column на mobile */
+@media (max-width: 480px) {
+  .est-summary-block { flex-direction: column; }
+  .header-actions { flex-wrap: wrap; gap: 4px; }
+  .project-meta-pill { display: none; } /* на 360px убрать в More */
+}
+
+/* Е. Текстовые overflow */
+.rail-btn span, .mode-pill-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-filter-pill { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+/* === END UI AUDIT FIXES v1 === */
