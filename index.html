@@ -16,7 +16,7 @@
   <link rel="preload" href="tokens.css" as="style">
   <link rel="preload" href="app.min.css" as="style">
   <link rel="preload" href="vendor/three.min.js" as="script">
-  <link rel="preload" href="app.min.js" as="script">
+  <link rel="preload" href="app.js?v=b41fff9" as="script">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
 
   <!-- Core Design Tokens -->
@@ -34,7 +34,7 @@
 
   <!-- Architectural Data Engine -->
   <script src="js/tools/project_normalizer.js"></script>
-  <script src="nexora-data.js"></script>
+  <script src="nexora-data.js?v=b41fff9"></script>
   <script src="nexora-projects.js"></script>
   <script src="nexora-builder.js" defer></script>
 
@@ -46,7 +46,7 @@
 
   <link rel="stylesheet" href="app.min.css">
   <!-- UI Audit override fixes (flex, overflow, touch targets, tokens) — loaded after app.min.css -->
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=b41fff9">
   <script id="nexora_theme_init">
     try {
       if (localStorage.getItem('nexora_theme') === 'dark') {
@@ -110,7 +110,7 @@
         <span id="header-cloud-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
         <span id="header-cloud-label">Облако</span>
       </button>
-      <button class="btn-header primary" onclick="saveProjectSnapshot()">
+      <button class="btn-header primary" onclick="saveProjectSnapshot()" title="Сохранить проект · feature/redesign · 28f0e78">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span>Сохранить проект</span>
       </button>
@@ -751,6 +751,9 @@
                 </tr>
               </table>
 
+              <div style="text-align:center; padding:8px; font-size:10px; opacity:0.4; color:var(--text-secondary);">
+                Nexora Home v1.1.0 · сборка 28f0e78
+              </div>
               <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026 · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a> · <a href="licenses.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Лицензии</a></span>
                 <button class="btn-header primary" onclick="switchNavScreen('3d')">
@@ -1234,7 +1237,7 @@
               <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg></span>
               <span class="more-item-title">Материалы</span>
             </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
+            <button class="mobile-more-item" id="rail-btn-prices" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
               <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
               <span class="more-item-title">Цены и поставщики</span>
             </button>
@@ -1316,7 +1319,7 @@
   <script src="js/tools/input.js"></script>
   <script src="js/tools/draw.js"></script>
   <script src="js/tools/pushpull.js"></script>
-  <script src="app.min.js"></script>
+  <script src="app.js?v=b41fff9"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>

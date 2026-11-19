@@ -927,6 +927,11 @@
   function updateHeaderWidget() {
     const btnLabel = document.getElementById('cloud-btn-label');
     const dot = document.getElementById('cloud-status-dot');
+    // FIX BUG3: support the static index.html cloud button label
+    const headerCloudLabel = document.getElementById('header-cloud-label');
+    if (headerCloudLabel) {
+      headerCloudLabel.innerText = currentUser ? currentUser.email.split('@')[0] : 'Облако';
+    }
     const profileEmail = document.getElementById('supa-profile-email');
     const avatar = document.getElementById('supa-avatar-text');
     const signedInBox = document.getElementById('supa-signed-in-box');

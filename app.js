@@ -612,6 +612,19 @@
       };
 
       const st = store.getState();
+      // If wall, calculate start & end from current mesh position and rotation
+      if (ud.isWall || ud.wallId) {
+        const curWall = (st.walls || []).find(w => w.id === objId) || (st.objects || []).find(o => o.id === objId);
+        const halfLen = (curWall && curWall.length) ? (curWall.length / 2) : 1.5;
+        const angle = -obj.rotation.y;
+        const cx = position.x;
+        const cz = position.z;
+        patch.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
+        patch.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
+        patch.scale = { x: 1, y: 1, z: 1 };
+        patch['масштаб'] = { x: 1, y: 1, z: 1 };
+      }
+
       const isCustomInObjects = (st.objects || []).some(o => o.id === objId);
 
       if (isCustomInObjects) {
@@ -619,12 +632,22 @@
       } else if (st.walls) {
         const wall = st.walls.find(w => w.id === objId);
         if (wall) {
+          // FIX BUG1&2: propagate mesh position delta to start/end so rebuild stays in sync
+          if (wall.start && wall.end) {
+            const oldCX = (wall.start.x + wall.end.x) / 2;
+            const oldCZ = (wall.start.z + wall.end.z) / 2;
+            const deltaX = position.x - oldCX;
+            const deltaZ = position.z - oldCZ;
+            wall.start = { x: wall.start.x + deltaX, z: wall.start.z + deltaZ };
+            wall.end   = { x: wall.end.x   + deltaX, z: wall.end.z   + deltaZ };
+          }
           wall.position = position;
           wall['позиция'] = { ...position };
           wall.rotation = rotation;
           wall['поворот'] = { ...rotation };
-          wall.scale = scale;
-          wall['масштаб'] = { ...scale };
+          // FIX BUG1: walls store scale=1; actual size is in start/end distance
+          wall.scale = { x: 1, y: 1, z: 1 };
+          wall['масштаб'] = { x: 1, y: 1, z: 1 };
           store.saveState();
         } else {
           store.updateProjectObject(objId, patch);
@@ -789,6 +812,25 @@
             rotation: { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
             'поворот': { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z }
           });
+          // FIX BUG1: when rotY changes on a wall, recalculate start/end so rebuild stays in sync
+          if (prop === 'rotY' && (obj.userData.isWall || obj.userData.wallId)) {
+            const stNow = store.getState();
+            const wall = (stNow.walls || []).find(w => w.id === objId);
+            if (wall && wall.start && wall.end) {
+              const halfLen = Math.sqrt(
+                Math.pow(wall.end.x - wall.start.x, 2) +
+                Math.pow(wall.end.z - wall.start.z, 2)
+              ) / 2;
+              const angle = -obj.rotation.y; // mesh.rotation.y = -atan2(dz,dx)
+              const cx = obj.position.x;
+              const cz = obj.position.z;
+              wall.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
+              wall.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
+              wall.rotation = { x: 0, y: obj.rotation.y, z: 0 };
+              wall['поворот'] = { ...wall.rotation };
+              store.saveState();
+            }
+          }
           if (typeof renderCADSheet === 'function') renderCADSheet();
         }
       }
@@ -861,6 +903,19 @@
         rebuildFurniture();
         rebuild3DArchitecture();
         if (typeof renderCADSheet === 'function') renderCADSheet();
+        if (selectedFurnitureId) {
+          const it = store.getFurnitureById(selectedFurnitureId);
+          if (it) {
+            const grp = furnitureGroup.children.find(c => c.userData.id === it.id);
+            if (grp) selectFurnitureObject(grp, false);
+          } else {
+            detachGizmo();
+          }
+        } else if (selectedCustomObjectId) {
+          const m = wallsGroup.children.find(c => c.userData && (c.userData.objectId === selectedCustomObjectId || c.userData.wallId === selectedCustomObjectId));
+          if (m) selectCustomObject(m);
+          else detachGizmo();
+        }
         showToast('Повтор выполнен');
       } catch (e) {
         console.error('Redo error', e);
@@ -902,6 +957,29 @@
         deleteSelectedObject();
       } else if ((e.ctrlKey || e.metaKey) && (key === 'd' || key === 'в')) {
         e.preventDefault();
+        duplicateSelectedObject();
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (key === 'c' || key === 'с')) {
+        e.preventDefault();
+        // Copy: remember selected object id
+        window._clipboardId = selectedCustomObjectId || selectedFurnitureId || null;
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (key === 'v' || key === 'м')) {
+        e.preventDefault();
+        // Paste = re-select clipboard source then duplicate
+        if (window._clipboardId) {
+          const st = store.getState();
+          const wallEntry = (st.walls || []).find(w => w.id === window._clipboardId);
+          const objEntry  = (st.objects || []).find(o => o.id === window._clipboardId);
+          if (wallEntry || objEntry) {
+            const meshToSelect = wallsGroup
+              ? wallsGroup.children.find(c => c.userData.wallId === window._clipboardId || c.userData.objectId === window._clipboardId)
+              : null;
+            const furnitureMesh = furnitureGroup
+              ? furnitureGroup.children.find(c => c.userData.objectId === window._clipboardId)
+              : null;
+            if (meshToSelect) selectCustomObject(meshToSelect);
+            else if (furnitureMesh) selectCustomObject(furnitureMesh);
+          }
+        }
         duplicateSelectedObject();
       } else if ((e.ctrlKey || e.metaKey) && (key === 'z' || key === 'я')) {
         e.preventDefault();
@@ -1211,8 +1289,8 @@
             const wallMesh = new THREE.Mesh(wGeom, sharedMats.plaster);
             wallMesh.position.set((w.start.x + w.end.x) / 2, h / 2, (w.start.z + w.end.z) / 2);
             wallMesh.rotation.y = -angle;
-            const wScl = w.scale || w['масштаб'] || { x: 1, y: 1, z: 1 };
-            wallMesh.scale.set(wScl.x ?? 1, wScl.y ?? 1, wScl.z ?? 1);
+            // FIX BUG1: scale is encoded in len (start→end distance); always reset to 1
+            wallMesh.scale.set(1, 1, 1);
             wallMesh.castShadow = true;
             wallMesh.receiveShadow = true;
             wallMesh.userData = { isWall: true, wallId: w.id, objectId: w.id, floorId: w.floorId };
@@ -2582,7 +2660,7 @@
         badge.style.display = 'block';
         badge.style.left = `${x}px`;
         badge.style.top = `${y}px`;
-        badge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/></svg> `+<strong>${distMm}</strong>&nbsp;мм`;
+        badge.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/></svg> <strong>${distMm}</strong>&nbsp;мм`;
       }
     }
 
@@ -5658,6 +5736,10 @@
 
     function selectCustomObject(mesh) {
       if (!mesh) return;
+      if (mesh.userData && (mesh.userData.isFurniture || mesh.userData.item)) {
+        selectFurnitureObject(mesh, false);
+        return;
+      }
       if (attachedGizmoTarget && attachedGizmoTarget !== mesh) {
         syncObjectTransformToStore(attachedGizmoTarget);
       }
@@ -8027,6 +8109,7 @@
           const sx = Math.round(targetPoint.x / 0.05) * 0.05;
           const sz = Math.round(targetPoint.z / 0.05) * 0.05;
           place3DObject(currentCreateTool3D, sx, sz);
+          set3DCreateTool(null);
         }
         return;
       }
@@ -8349,10 +8432,16 @@
             }
           }
 
+          // FIX BUG1: walls must always have scale=1; size is in start/end distance
+          if (isFromWalls) {
+            copy.scale = { x: 1, y: 1, z: 1 };
+            copy['масштаб'] = { x: 1, y: 1, z: 1 };
+          }
+
           // Offset copy position so it is immediately visible and not hidden inside original
           const offsetX = 0.5;
           const offsetZ = 0.5;
-          if (copy.position) {
+          if (copy.position && !isFromWalls) {
             copy.position.x += offsetX;
             copy.position.z += offsetZ;
             copy['позиция'] = { ...copy.position };
@@ -8365,6 +8454,19 @@
           }
           if (copy.points && Array.isArray(copy.points)) {
             copy.points = copy.points.map(pt => ({ x: pt.x + offsetX, z: pt.z + offsetZ }));
+          }
+
+          // Ensure copy start and end match its new position and angle
+          if (copy.type === 'wall' || isFromWalls || orig.type === 'wall') {
+            copy.scale = { x: 1, y: 1, z: 1 };
+            copy['масштаб'] = { x: 1, y: 1, z: 1 };
+            const halfLen = (copy.length || copy.width || 3.0) / 2;
+            const rotY = (copy.rotation && copy.rotation.y !== undefined) ? copy.rotation.y : 0;
+            const angle = -rotY;
+            const cx = copy.position.x;
+            const cz = copy.position.z;
+            copy.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
+            copy.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
           }
 
           // Add to store
@@ -8390,7 +8492,7 @@
           rebuildFurniture();
           updateInspectorForObject(copy);
           const grp = furnitureGroup.children.find(c => c.userData && c.userData.id === copy.id);
-          if (grp) selectFurnitureObject(grp, true);
+          if (grp) selectFurnitureObject(grp, false);
           showToast('Копия мебели добавлена на сцену');
         }
       }

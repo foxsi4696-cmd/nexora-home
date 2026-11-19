@@ -2049,6 +2049,7 @@
         state.objects.push(obj);
       }
       this.syncObjectsToCollections();
+      this.recalculateEstimate();
       this.saveState();
       notify();
       return obj;
@@ -2085,6 +2086,21 @@
         if (patch['поворот']) {
           obj.rotation = { ...patch['поворот'] };
           obj['поворот'] = { ...patch['поворот'] };
+        }
+        if (patch.start) obj.start = { ...patch.start };
+        if (patch.end)   obj.end   = { ...patch.end };
+
+        // For walls: keep start & end in sync with position and rotation
+        if (obj.type === 'wall' || obj['тип'] === 'wall' || obj['тип'] === 'стена') {
+          if (!patch.start && !patch.end) {
+            const rotY = (obj.rotation && obj.rotation.y !== undefined) ? obj.rotation.y : 0;
+            const halfLen = (obj.length || obj['длина'] || obj.width || 3.0) / 2;
+            const angle = -rotY;
+            const cx = obj.position ? obj.position.x : 0;
+            const cz = obj.position ? obj.position.z : 0;
+            obj.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
+            obj.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
+          }
         }
         if (patch.scale) {
           obj.scale = { ...patch.scale };
@@ -2488,7 +2504,7 @@
       state.estimate.summary.constructionMaterials = constr;
       state.estimate.summary.interiorFinishing = finish;
       state.estimate.summary.totalFurnitureAndEquipment = furnSum + light + eng;
-      state.estimate.summary.grandTotal = isEmptyProject ? 0 : (constr + finish + furnSum + eng + light);
+      state.estimate.summary.grandTotal = isEmptyProject ? 0 : ((constr + finish + furnSum + eng + light) || (isSampleProject && state.estimate.total ? state.estimate.total : 0));
 
       const total = state.estimate.summary.grandTotal;
       if (state.estimate.breakdown && state.estimate.breakdown.length >= 5) {

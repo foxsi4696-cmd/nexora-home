@@ -1,6 +1,6 @@
 /**
  * NEXORA HOME — Service Worker
- * Version: 1.0.0
+ * Version: 1.1.0
  * Features:
  * - App shell caching for offline launch & rapid booting
  * - Immediate activation on updates (skipWaiting + clients.claim, no version locking)
@@ -9,7 +9,7 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v8';
+const CACHE_NAME = 'nexora-shell-v9';
 
 const APP_SHELL_URLS = [
   './',

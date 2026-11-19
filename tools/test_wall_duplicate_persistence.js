@@ -322,6 +322,36 @@ const s7redo = snap('После Redo (W3 возвращена)');
 check(s7redo.walls.find(w => w.id === W3_id)?.length === 7.5, 'Шаг 7 (redo): W3.length=7.5');
 check(s7redo.walls.find(w => w.id === W1_id)?.length === 4.0, 'Шаг 7 (redo): W1.length=4.0');
 
+// ── Шаг 8: Проверка scale копии (W3 scale должен быть {1,1,1}) ───────────────
+// После дублирования scale у копии не должен наследоваться от gizmo
+{
+  const st = store.getState();
+  const copiedWall = st.walls.find(w => w.id === W3_id);
+  if (copiedWall) {
+    const scl = copiedWall.scale || { x: 1, y: 1, z: 1 };
+    check(Math.abs(scl.x - 1) < 0.01, 'W3 scale.x === 1 (не должно быть масштаба у копии)', scl.x);
+    check(Math.abs(scl.y - 1) < 0.01, 'W3 scale.y === 1', scl.y);
+    check(Math.abs(scl.z - 1) < 0.01, 'W3 scale.z === 1', scl.z);
+  } else {
+    check(false, 'W3 scale: стена W3 не найдена в state.walls');
+  }
+}
+
+// ── Шаг 9: start/end у W3 должны отличаться от W1 (копия смещена) ──────────
+{
+  const st = store.getState();
+  const copiedWall = st.walls.find(w => w.id === W3_id);
+  const origWall = st.walls.find(w => w.id === W1_id);
+  if (copiedWall && origWall) {
+    const startMoved =
+      Math.abs(copiedWall.start.x - origWall.start.x) > 0.01 ||
+      Math.abs(copiedWall.start.z - origWall.start.z) > 0.01;
+    check(startMoved, 'W3.start отличается от W1.start (копия смещена)');
+  } else {
+    check(false, 'W3/W1 start-offset: одна из стен не найдена в state');
+  }
+}
+
 // ── Итог ─────────────────────────────────────────────────────────────────────
 console.log('\n========================================');
 console.log(`ИТОГ: ${passed} прошли, ${failed} упали`);

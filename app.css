@@ -3389,9 +3389,11 @@ html, body {
 }
 
 /* Off-canvas inspector must not cause horizontal scroll when closed */
-aside.inspector-dock:not(.drawer-open) {
-  visibility: hidden !important;
-  pointer-events: none !important;
+@media (max-width: 1180px) {
+  aside.inspector-dock:not(.drawer-open) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
 
 /* Header layout & responsiveness */
