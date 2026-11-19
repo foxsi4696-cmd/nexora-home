@@ -160,7 +160,7 @@ async function main() {
         width: vp.w,
         height: vp.h,
         deviceScaleFactor: 1,
-        mobile: vp.touch
+        mobile: false
       });
       await sendCDP('Emulation.setVisibleSize', { width: vp.w, height: vp.h });
       await new Promise(r => setTimeout(r, 150));

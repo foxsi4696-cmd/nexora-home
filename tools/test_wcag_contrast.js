@@ -38,8 +38,8 @@ const darkTokens = {
   border: '#263140',
   text: '#E8EDF2',
   textMuted: '#93A1B3',
-  accent: '#3DD6C6',
-  accent2: '#7C9CFF',
+  accent: '#1E7F55',
+  accent2: '#4CC38A',
   danger: '#F2646B',
   warning: '#F5B544',
   success: '#4ADE80'

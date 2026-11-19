@@ -1,4 +1,10 @@
 {
+  "scripts": {
+    "test": "node tools/test_accent_contrast.js",
+    "test:contrast": "node tools/test_accent_contrast.js",
+    "test:crawl": "node tools/test_ui_overflow_crawl.js",
+    "test:smoke": "node smoke-test-all.js"
+  },
   "devDependencies": {
     "ws": "^8.22.1"
   }

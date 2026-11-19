@@ -205,7 +205,7 @@
     .btn-header.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #FFFFFF;
+      color: var(--text-on-accent);
       font-weight: 600;
     }
     .btn-header.primary:hover {
@@ -3183,13 +3183,13 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px rgba(61, 214, 198, 0.15) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
 
 body:not(.dark-theme) input:focus,
 body:not(.dark-theme) select:focus,
 body:not(.dark-theme) textarea:focus {
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
 
 input:disabled,
@@ -3217,13 +3217,9 @@ button:disabled {
 
 .btn-header.primary {
   background: var(--accent) !important;
-  color: #0F172A !important;
+  color: var(--text-on-accent) !important;
   border: 1px solid var(--accent) !important;
   font-weight: 600 !important;
-}
-
-body:not(.dark-theme) .btn-header.primary {
-  color: #FFFFFF !important;
 }
 
 .btn-header.primary:hover {
@@ -3386,32 +3382,106 @@ table.price-table tr:hover td,
 
 /* === UI AUDIT FIXES v1 === */
 
-/* А. Смета: перенос длинных сумм */
+/* Global horizontal scroll prevention */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+}
+
+/* Off-canvas inspector must not cause horizontal scroll when closed */
+aside.inspector-dock:not(.drawer-open) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Header layout & responsiveness */
+header.studio-header {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  height: 48px !important;
+  min-height: 48px !important;
+}
+.header-actions {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.btn-header {
+  flex-shrink: 0 !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.btn-header svg {
+  flex-shrink: 0 !important;
+}
+
+/* On screens <= 920px: hide button text labels, leaving 44x44 icon buttons */
+@media (max-width: 920px) {
+  .btn-header span:not(:has(svg)):not([id*="icon"]) {
+    display: none !important;
+  }
+  .btn-header {
+    padding: 0 10px !important;
+  }
+  .project-meta-pill {
+    display: none !important;
+  }
+}
+
+/* А. Смета: перенос длинных сумм и таблица скролла */
 .est-total-num, .est-grand-total { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
 .est-summary-row { flex-wrap: wrap; gap: 8px; }
+.clean-table-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
 
-/* Б. Шапка: project-meta-pill на 360px */
-.project-meta-pill { flex-wrap: wrap; min-width: 0; overflow: hidden; max-width: 100%; }
-.project-meta-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Б. Паспорт & Dims Table */
+table.dims-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+}
+table.dims-table td, table.dims-table th {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.val-mono {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
 
-/* В. Кнопки в шапке: иконки не скрываются */
-.btn-header { flex-shrink: 0; min-width: 44px; min-height: 44px; }
-.btn-header svg { flex-shrink: 0; }
-.btn-header > span { display: inline-flex !important; }
+/* В. 3D Toolbar overlap & Touch targets (≤ 1024px & landscape) */
+@media (max-width: 1024px), (max-height: 550px) {
+  .mode-pill-btn {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .viewport-gizmo-bar {
+    top: 56px !important;
+    right: 8px !important;
+  }
+  .viewport-floor-bar {
+    top: 112px !important;
+    right: 8px !important;
+  }
+}
 
 /* Г. Общие overflow-фиксы */
 .screen-panel { overflow-x: hidden; }
 .card, .est-row, .cat-product-card, .mat-swatch-card { min-width: 0; overflow: hidden; }
 .obj-title-text, .product-name-heading, .mat-title, .room-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-/* Длинные названия (60+ символов) */
 .inspector-panel .obj-title-text { white-space: normal; overflow-wrap: anywhere; }
-
-/* Д. Flex-row → column на mobile */
-@media (max-width: 480px) {
-  .est-summary-block { flex-direction: column; }
-  .header-actions { flex-wrap: wrap; gap: 4px; }
-  .project-meta-pill { display: none; } /* на 360px убрать в More */
-}
 
 /* Е. Текстовые overflow */
 .rail-btn span, .mode-pill-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

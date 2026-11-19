@@ -2796,7 +2796,7 @@
                 </div>
                 <div>
                   <span class="${c.pass ? 'ergo-badge-pass' : 'ergo-badge-fail'}" style="${c.pass ? '' : 'background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.4); border-radius:4px; padding:3px 8px; font-size:11px; font-weight:600;'}">
-                    ${c.pass ? '✓ Соблюдено' : '⚠ Заужение'}
+                    ${c.pass ? 'Соблюдено' : 'Внимание: заужение'}
                   </span>
                 </div>
               </div>
@@ -5703,7 +5703,7 @@
       };
       const typeIcons = {
         wall: 'W',
-        floor: '🪵',
+        floor: 'F',
         ceiling: 'C',
         slab: 'S',
         cube: 'B',
@@ -6462,12 +6462,12 @@
 
       const groups = {
         wall: { title: 'Стены', icon: '', items: [] },
-        floor: { title: 'Полы', icon: '🪵', items: [] },
+        floor: { title: 'Полы', icon: '', items: [] },
         ceiling: { title: 'Перекрытия', icon: '', items: [] },
         column: { title: 'Колонны', icon: '', items: [] },
         cube: { title: 'Кубы', icon: '', items: [] },
         door: { title: 'Двери', icon: '', items: [] },
-        window: { title: 'Окна', icon: '🪟', items: [] },
+        window: { title: 'Окна', icon: '', items: [] },
         furniture: { title: 'Мебель', icon: '', items: [] }
       };
 
@@ -9119,7 +9119,7 @@
 
       tbody.innerHTML = filtered.map(p => {
         const tierColor = { 'премиум': 'var(--gold, #c8a876)', 'средний': 'var(--text-muted)', 'эконом': '#27ae60' }[p.tier] || 'var(--text-muted)';
-        const overrideBadge = p.isOverridden ? '<span title="Изменено пользователем" style="color:var(--gold, #c8a876); font-weight:700;">✏️ </span>' : '';
+        const overrideBadge = p.isOverridden ? '<span title="Изменено пользователем" style="color:var(--gold, #c8a876); display:inline-flex; align-items:center; vertical-align:middle; margin-right:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' : '';
         const isReqOnly = p.requestOnly;
 
         let priceCellHtml = '';

@@ -262,6 +262,16 @@ setTimeout(async () => {
         allPassed = false;
       }
 
+      // 5. WCAG AA Accent Contrast Test
+      try {
+        const { execSync } = require('child_process');
+        execSync('node tools/test_accent_contrast.js', { stdio: 'inherit', cwd: __dirname });
+        console.log('✓ PASS: WCAG AA accent contrast verified');
+      } catch (e) {
+        console.error('✗ FAIL: WCAG AA accent contrast failed');
+        allPassed = false;
+      }
+
       console.log('OVERALL TEST RESULT: ' + (allPassed ? 'ALL TESTS PASSED' : 'SOME TESTS FAILED'));
       console.log('========================================');
 

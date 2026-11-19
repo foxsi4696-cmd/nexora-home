@@ -1,5 +1,11 @@
 node_modules/
 screenshots/
 *.log
-
+server-err.log
+server.log
 .vercel
+
+# Generated test and crawl reports
+tools/*_report.json
+tools/*_report.md
+ui_overflow_crawl_report.json

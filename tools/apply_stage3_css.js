@@ -30,7 +30,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px rgba(61, 214, 198, 0.15) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
 
 body:not(.dark-theme) input:focus,

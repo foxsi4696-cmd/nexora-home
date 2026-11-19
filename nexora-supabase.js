@@ -617,7 +617,7 @@
               </div>
               <div style="margin:16px 0; display:flex; gap:8px;">
                 <button class="btn-header primary" style="flex:1;" onclick="window.NexoraSupabase.syncNow()">
-                  🔄 Синхронизировать сейчас
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:middle;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg> Синхронизировать сейчас
                 </button>
                 <button class="btn-header" style="flex:1;" onclick="window.NexoraSupabase.signOutUser()">
                   Выйти
@@ -625,7 +625,7 @@
               </div>
               <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle, rgba(255,255,255,0.08));">
                 <button id="btn-delete-user-data" class="btn-header" style="width:100%; justify-content:center; color:#f87171; border-color:rgba(248,113,113,0.3); font-size:11.5px; padding:8px 12px; cursor:pointer;" onclick="window.NexoraSupabase.handleDeleteUserData()">
-                  🗑️ Удалить мои данные
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:middle;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Удалить мои данные
                 </button>
                 <div id="supa-delete-msg" style="display:none; margin-top:10px; font-size:11.5px; line-height:1.45; border-radius:6px; padding:10px;"></div>
               </div>
@@ -1365,7 +1365,7 @@
     } finally {
       if (deleteBtn) {
         deleteBtn.disabled = false;
-        deleteBtn.innerText = '🗑️ Удалить мои данные';
+        deleteBtn.innerText = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:middle;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Удалить мои данные';
       }
     }
   }
