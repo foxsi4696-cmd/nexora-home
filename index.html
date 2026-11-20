@@ -428,6 +428,43 @@
         <button class="inspector-toggle-fab" id="btn-toggle-inspector" onclick="toggleInspectorDrawer()" title="Инспектор объекта">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </button>
+
+        <!-- Tablet Quick Actions Toolbar (Undo, Redo, Duplicate, Delete) -->
+        <div class="tablet-quick-actions" id="tablet-quick-actions" style="display:none;">
+          <button class="tablet-action-btn" id="btn-tablet-undo" onclick="undo()" title="Отменить действие" aria-label="Отменить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <button class="tablet-action-btn" id="btn-tablet-redo" onclick="redo()" title="Повторить действие" aria-label="Повторить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <div class="tablet-action-divider"></div>
+          <button class="tablet-action-btn" id="btn-tablet-duplicate" onclick="duplicateSelectedObject()" title="Дублировать выбранное" aria-label="Дублировать">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button class="tablet-action-btn danger" id="btn-tablet-delete" onclick="deleteSelectedObject()" title="Удалить выбранное" aria-label="Удалить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+
+        <!-- Tablet / Touch Context Menu Backdrop -->
+        <div class="tablet-context-backdrop" id="tablet-context-backdrop" style="display:none;" onclick="closeTabletContextMenu()"></div>
+
+        <!-- Tablet / Touch Context Menu (Long-press) -->
+        <div class="tablet-context-menu" id="tablet-context-menu" style="display:none;">
+          <div class="context-menu-header" id="tablet-context-header">Объект</div>
+          <button class="context-menu-item" id="btn-ctx-duplicate" onclick="handleContextAction('duplicate')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Дублировать</span>
+          </button>
+          <button class="context-menu-item" id="btn-ctx-properties" onclick="handleContextAction('properties')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Свойства</span>
+          </button>
+          <button class="context-menu-item danger" id="btn-ctx-delete" onclick="handleContextAction('delete')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Удалить</span>
+          </button>
+        </div>
       </section>
 
       <!-- SCREEN 4: DESIGNER FURNITURE CATALOG -->
@@ -1013,7 +1050,7 @@
           </div>
 
           <!-- Numeric Transform Coordinates (Unity-Style 2-Way Binding) -->
-          <div style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
+          <div id="inspect-transform-box" style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span style="font-size:11px; font-weight:600; color:var(--text);">Трансформация (Gizmo)</span>
               <div style="display:flex; gap:3px;">
