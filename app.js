@@ -14,6 +14,15 @@
 
     const store = window.NexoraStore;
     window.store = store; // expose for make-thumbs.js CDP access
+
+    function isReadOnly() {
+      if (window.NexoraViewerMode && typeof window.NexoraViewerMode.isViewerMode === 'function') {
+        return window.NexoraViewerMode.isViewerMode();
+      }
+      const st = store ? store.getState() : null;
+      return !!(st && st.readOnly);
+    }
+    window.isReadOnly = isReadOnly;
     let activeCatalogFilter = 'all';
     let currentCadSheetKey = 'floor';
     let selectedFurnitureId = 'furn_sofa_flexform';
@@ -449,6 +458,13 @@
     }
 
     function attachGizmo(target) {
+      if (isReadOnly()) {
+        if (transformControls) transformControls.detach();
+        attachedGizmoTarget = null;
+        window.attachedGizmoTarget = null;
+        document.body.classList.remove('has-selected-object');
+        return;
+      }
       if (!transformControls || !target) return;
       if (target.userData && target.userData.locked) {
         transformControls.detach();
@@ -478,7 +494,7 @@
     window.detachGizmo = detachGizmo;
 
     function toggleGizmoSpace(forcedSpace) {
-      if (!transformControls) return;
+      if (isReadOnly() || !transformControls) return;
       const current = transformControls.space || 'world';
       const next = forcedSpace ? forcedSpace : (current === 'world' ? 'local' : 'world');
       transformControls.setSpace(next);
@@ -492,7 +508,7 @@
     window.toggleGizmoSpace = toggleGizmoSpace;
 
     function setGizmoMode(mode) {
-      if (!['translate', 'rotate', 'scale'].includes(mode)) return;
+      if (isReadOnly() || !['translate', 'rotate', 'scale'].includes(mode)) return;
       gizmoMode = mode;
       window.gizmoMode = mode;
       if (transformControls) transformControls.setMode(mode);
@@ -612,7 +628,7 @@
     window.onGizmoDragStart = onGizmoDragStart;
 
     function applyObjectFinalScale(target, finalW, finalH, finalD) {
-      if (!target) return;
+      if (isReadOnly() || !target) return;
       const ud = target.userData || {};
       const objId = ud.objectId || ud.wallId || ud.roomId;
       const st = store.getState();
@@ -713,6 +729,10 @@
     window.applyObjectFinalScale = applyObjectFinalScale;
 
     function resetSelectedObjectDimensions() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: сброс размеров недоступен');
+        return;
+      }
       const obj = attachedGizmoTarget;
       if (!obj) {
         showToast('Выберите объект для сброса размеров');
@@ -1111,7 +1131,7 @@
     window.updateInspectorTransformFields = updateInspectorTransformFields;
 
     function onInspectorScaleInput(axis, val) {
-      if (!attachedGizmoTarget) return;
+      if (isReadOnly() || !attachedGizmoTarget) return;
       const num = parseFloat(val);
       if (isNaN(num) || !isFinite(num) || num <= 0 || num > 50) return;
       recordUndoState(`Изменение масштаба ${axis}`);
@@ -1144,7 +1164,7 @@
     window.onInspectorScaleInput = onInspectorScaleInput;
 
     function onInspectorTransformInput(prop, val) {
-      if (!attachedGizmoTarget) return;
+      if (isReadOnly() || !attachedGizmoTarget) return;
       const obj = attachedGizmoTarget;
       const num = parseFloat(val);
       if (isNaN(num)) return;
@@ -1215,6 +1235,7 @@
     }
 
     function recordUndoState(actionName = 'Edit', force = false) {
+      if (isReadOnly()) return;
       const snap = getProjectSnapshot();
       if (!force && undoStack.length > 0 && undoStack[undoStack.length - 1].data === snap) return;
       undoStack.push({ name: actionName, data: snap });
@@ -1224,6 +1245,10 @@
     window.recordUndoState = recordUndoState;
 
     function undo() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: история изменений недоступна');
+        return;
+      }
       if (undoStack.length === 0) {
         showToast('История изменений пуста');
         return;
@@ -1254,6 +1279,10 @@
     window.undo = undo;
 
     function redo() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: история изменений недоступна');
+        return;
+      }
       if (redoStack.length === 0) {
         showToast('Повтор невозможен');
         return;
@@ -1289,7 +1318,18 @@
 
     // KEYBOARD SHORTCUTS (W, E, R, Delete, Ctrl+D, Ctrl+Z, Ctrl+Y)
     window.addEventListener('keydown', (e) => {
+      if (isReadOnly()) {
+        const key = e.key.toLowerCase();
+        if (key === 'x' || key === 'ч' || key === 'w' || key === 'ц' ||
+            key === 'e' || key === 'у' || key === 'r' || key === 'к' ||
+            key === 'delete' || key === 'backspace' ||
+            ((e.ctrlKey || e.metaKey) && ['d', 'в', 'c', 'с', 'v', 'м', 'z', 'я', 'y', 'н'].includes(key))) {
+          e.preventDefault();
+          return;
+        }
+      }
       if (window.currentCreateTool3D === 'rect' || window.currentCreateTool3D === 'pushpull') {
+        if (isReadOnly()) return;
         if (e.key === 'Enter') {
           const inputVal = window.prompt('Введите размеры (напр. 3500; 4000 или 2800):');
           if (inputVal) {
@@ -6082,6 +6122,7 @@
     window.updateProjectPassportTable = updateProjectPassportTable;
 
     function setBuilderTool(tool) {
+      if (isReadOnly()) return;
       if (window.NexoraBuilder) window.NexoraBuilder.setTool(tool);
       document.querySelectorAll('.cad-tool-btn').forEach(btn => btn.classList.remove('active'));
       const activeBtn = document.getElementById(`btn-cad-tool-${tool}`);
@@ -6096,6 +6137,16 @@
     window.selectedCustomObjectId = null;
 
     function set3DCreateTool(toolType) {
+      if (isReadOnly()) {
+        if (toolType) showToast('Режим просмотра: создание объектов недоступно');
+        currentCreateTool3D = null;
+        window.currentCreateTool3D = null;
+        document.querySelectorAll('.create-tool-btn').forEach(btn => btn.classList.remove('active'));
+        if (controls && controls.touches) {
+          controls.touches.ONE = THREE.TOUCH.ROTATE;
+        }
+        return;
+      }
       currentCreateTool3D = (currentCreateTool3D === toolType) ? null : toolType;
       window.currentCreateTool3D = currentCreateTool3D;
       document.querySelectorAll('.create-tool-btn').forEach(btn => btn.classList.remove('active'));
@@ -6104,11 +6155,23 @@
         if (btn) btn.classList.add('active');
         const names = { wall: 'Стена', floor: 'Пол', ceiling: 'Перекрытие', cube: 'Куб', column: 'Колонна' };
         showToast(`Инструмент: ${names[currentCreateTool3D] || currentCreateTool3D}. Кликните на сетку в 3D.`);
+        // Touch optimization: when drawing tool active, one finger places points, two fingers move camera
+        if (controls && controls.touches) {
+          controls.touches.ONE = null;
+        }
+      } else {
+        if (controls && controls.touches) {
+          controls.touches.ONE = THREE.TOUCH.ROTATE;
+        }
       }
     }
     window.set3DCreateTool = set3DCreateTool;
 
     function place3DObject(type, x, z) {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: создание объектов недоступно');
+        return null;
+      }
       recordUndoState(`Создание: ${type}`);
       const defaults = {
         wall:    { w: 3.0, h: 3.0, d: 0.20 },
@@ -6766,6 +6829,7 @@
 
     // Apply material to the currently selected object / mesh
     function applyMaterialToObject(matId) {
+      if (isReadOnly()) return;
       const mesh = attachedGizmoTarget;
       if (!mesh) return;
 
@@ -6863,7 +6927,7 @@
     window.updateInspectorForCustomObject3D = updateInspectorForCustomObject3D;
 
     function onInspectorDimInput(dim, val) {
-      if (!attachedGizmoTarget) return;
+      if (isReadOnly() || !attachedGizmoTarget) return;
       const num = parseFloat(val);
       if (isNaN(num) || !isFinite(num) || num < 0.010 || num > 200.0) {
         showToast('Размер должен быть в диапазоне от 10 мм до 200 м');
@@ -8885,6 +8949,7 @@
     }
 
     function applyColorSwatch(colorVal) {
+      if (isReadOnly()) return;
       const it = store.getFurnitureById(selectedFurnitureId);
       if (it) {
         it.color = colorVal;
@@ -8906,6 +8971,7 @@
     }
 
     function rotateSelectedObject() {
+      if (isReadOnly()) return;
       recordUndoState('Поворот объекта на 45°');
       const it = store.getFurnitureById(selectedFurnitureId);
       if (it) {
@@ -8918,6 +8984,10 @@
     }
 
     function duplicateSelectedObject() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: дублирование объектов недоступно');
+        return;
+      }
       recordUndoState('Дублирование объекта');
       const st = store.getState();
 
@@ -9045,6 +9115,10 @@
     }
 
     function deleteSelectedObject() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: удаление объектов недоступно');
+        return;
+      }
       if (selectedCustomObjectId) {
         recordUndoState('Удаление объекта');
         store.deleteProjectObject(selectedCustomObjectId);
@@ -9240,6 +9314,10 @@
     }
 
     function saveProjectSnapshot() {
+      if (isReadOnly()) {
+        showToast('Проект открыт в режиме просмотра (только чтение)');
+        return;
+      }
       if (attachedGizmoTarget) syncObjectTransformToStore(attachedGizmoTarget);
       store.saveState();
       if (window.NexoraProjectsDB) {
@@ -9475,6 +9553,7 @@
     }
 
     function handleTvImageUpload(event) {
+      if (isReadOnly()) return;
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -9508,6 +9587,7 @@
     }
 
     function resetTvScreenImage() {
+      if (isReadOnly()) return;
       saveTvImageToIDB(selectedFurnitureId || 'furn_tv_media', null);
       const prev = document.getElementById('tv-screen-preview-thumb');
       if (prev) prev.src = 'assets/tv/screen.jpg';
@@ -9902,6 +9982,7 @@
     window.renderPricesScreen = renderPricesScreen;
 
     function savePriceRowEdit(id, priceVal, sourceVal, dateVal, statusVal) {
+      if (isReadOnly()) return;
       const data = {};
       if (priceVal !== null && priceVal !== undefined && priceVal !== '') {
         const num = Number(priceVal);
@@ -9922,6 +10003,7 @@
     window.savePriceRowEdit = savePriceRowEdit;
 
     function resetPriceRow(id) {
+      if (isReadOnly()) return;
       if (store && store.resetUserPrice) {
         store.resetUserPrice(id);
         renderPricesScreen();
@@ -9933,6 +10015,7 @@
     window.resetPriceRow = resetPriceRow;
 
     function resetAllUserPrices() {
+      if (isReadOnly()) return;
       if (!confirm('Сбросить все пользовательские цены и вернуться к общему прайс-листу?')) return;
       if (store && store.setUserPriceOverrides) {
         store.setUserPriceOverrides({});
@@ -9953,6 +10036,7 @@
     window.exportPricesCSVFromScreen = exportPricesCSVFromScreen;
 
     function handlePricesCSVImport(inputEl) {
+      if (isReadOnly()) return;
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
 
