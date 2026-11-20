@@ -430,9 +430,13 @@
         // OrbitControls is blocked during gizmo drag
         controls.enabled = !e.value;
         if (e.value) {
+          // BUG B FIX: cancel long-press timer when gizmo drag starts so it never fires onSingleClickCanvas
+          if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+          pointerDownState = null;
           if (attachedGizmoTarget) {
             lastValidGizmoPos.copy(attachedGizmoTarget.position);
-            recordUndoState(`Перемещение ${attachedGizmoTarget.userData?.item?.name || 'объекта'}`);
+            recordUndoState(`Трансформация ${attachedGizmoTarget.userData?.item?.name || 'объекта'}`);
+            if (typeof onGizmoDragStart === 'function') onGizmoDragStart(attachedGizmoTarget);
           }
         } else {
           onGizmoDragEnd();
@@ -562,8 +566,186 @@
     }
     window.checkObjectWallCollision = checkObjectWallCollision;
 
+    let gizmoDragStartState = null;
+    window.gizmoDragStartState = null;
+
+    function onGizmoDragStart(obj) {
+      if (!obj) return;
+      const ud = obj.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const st = store.getState();
+      const wall = (st.walls || []).find(w => w.id === objId);
+      const room = (st.rooms || []).find(r => r.id === objId);
+      const custom = (st.objects || []).find(o => o.id === objId);
+      const furn = ud.id ? store.getFurnitureById(ud.id) : null;
+      const item = wall || room || custom || furn || ud.objData;
+
+      let w, h, d;
+      if (item) {
+        w = item.width || item.length || item['ширина'] || item['длина'];
+        h = item.height || item['высота'];
+        d = item.thickness || item.depth || item['толщина'] || item['глубина'];
+      }
+      if (!w || !h || !d) {
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        if (!w) w = size.x;
+        if (!h) h = size.y;
+        if (!d) d = size.z;
+      }
+
+      gizmoDragStartState = {
+        obj,
+        position: obj.position.clone(),
+        rotation: obj.rotation.clone(),
+        startScale: obj.scale.clone(),
+        dimensions: {
+          w: Math.max(0.010, Math.min(200.0, Number(w) || 1.0)),
+          h: Math.max(0.010, Math.min(200.0, Number(h) || 1.0)),
+          d: Math.max(0.010, Math.min(200.0, Number(d) || 1.0))
+        },
+        mode: gizmoMode
+      };
+      window.gizmoDragStartState = gizmoDragStartState;
+    }
+    window.onGizmoDragStart = onGizmoDragStart;
+
+    function applyObjectFinalScale(target, finalW, finalH, finalD) {
+      if (!target) return;
+      const ud = target.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const st = store.getState();
+
+      // Enforce safe limits: 10 mm (0.010 m) to 200 m (200.0 m)
+      finalW = Math.max(0.010, Math.min(200.0, (isFinite(finalW) && finalW > 0) ? finalW : 1.0));
+      finalH = Math.max(0.010, Math.min(200.0, (isFinite(finalH) && finalH > 0) ? finalH : 1.0));
+      finalD = Math.max(0.010, Math.min(200.0, (isFinite(finalD) && finalD > 0) ? finalD : 1.0));
+
+      finalW = Math.round(finalW * 1000) / 1000;
+      finalH = Math.round(finalH * 1000) / 1000;
+      finalD = Math.round(finalD * 1000) / 1000;
+
+      const cx = target.position.x;
+      const cy = target.position.y;
+      const cz = target.position.z;
+
+      // 1. Wall in state.walls
+      const wall = (st.walls || []).find(w => w.id === objId);
+      if (wall || ud.isWall || ud.wallId) {
+        const angle = -target.rotation.y;
+        const halfLen = finalW / 2;
+        const start = {
+          x: Math.round((cx - Math.cos(angle) * halfLen) * 1000) / 1000,
+          z: Math.round((cz - Math.sin(angle) * halfLen) * 1000) / 1000
+        };
+        const end = {
+          x: Math.round((cx + Math.cos(angle) * halfLen) * 1000) / 1000,
+          z: Math.round((cz + Math.sin(angle) * halfLen) * 1000) / 1000
+        };
+        if (wall) {
+          wall.length = finalW; wall.width = finalW;
+          wall['длина'] = finalW; wall['ширина'] = finalW;
+          wall.height = finalH; wall['высота'] = finalH;
+          wall.thickness = finalD; wall.depth = finalD; wall['толщина'] = finalD;
+          wall.start = start; wall.end = end;
+          wall.scale = { x: 1, y: 1, z: 1 }; wall['масштаб'] = { x: 1, y: 1, z: 1 };
+          wall.position = { x: cx, y: cy, z: cz };
+          wall['позиция'] = { x: cx, y: cy, z: cz };
+        }
+      }
+
+      // 2. Room in state.rooms
+      const room = (st.rooms || []).find(r => r.id === objId);
+      if (room) {
+        const hw = finalW / 2;
+        const hd = finalD / 2;
+        room.width = finalW; room['ширина'] = finalW;
+        room.length = finalD; room['длина'] = finalD;
+        room.thickness = finalD; room['толщина'] = finalD;
+        room.height = finalH; room['высота'] = finalH;
+        room.area = Math.round(finalW * finalD * 100) / 100;
+        room.points = [
+          { x: Math.round((cx - hw) * 1000) / 1000, z: Math.round((cz - hd) * 1000) / 1000 },
+          { x: Math.round((cx + hw) * 1000) / 1000, z: Math.round((cz - hd) * 1000) / 1000 },
+          { x: Math.round((cx + hw) * 1000) / 1000, z: Math.round((cz + hd) * 1000) / 1000 },
+          { x: Math.round((cx - hw) * 1000) / 1000, z: Math.round((cz + hd) * 1000) / 1000 }
+        ];
+        room.position = { x: cx, y: cy, z: cz };
+        room['позиция'] = { x: cx, y: cy, z: cz };
+        room.scale = { x: 1, y: 1, z: 1 }; room['масштаб'] = { x: 1, y: 1, z: 1 };
+      }
+
+      // 3. Custom primitives (floor, ceiling, cube, column, etc.) in state.objects
+      const custom = (st.objects || []).find(o => o.id === objId);
+      if (custom) {
+        custom.width = finalW; custom['ширина'] = finalW;
+        custom.height = finalH; custom['высота'] = finalH;
+        custom.thickness = finalD; custom.depth = finalD; custom.length = finalD; custom['толщина'] = finalD;
+        custom.scale = { x: 1, y: 1, z: 1 }; custom['масштаб'] = { x: 1, y: 1, z: 1 };
+        custom.position = { x: cx, y: cy, z: cz };
+        custom['позиция'] = { x: cx, y: cy, z: cz };
+        if (custom.points) {
+          const hw = finalW / 2;
+          const hd = finalD / 2;
+          custom.points = [
+            { x: Math.round((cx - hw) * 1000) / 1000, z: Math.round((cz - hd) * 1000) / 1000 },
+            { x: Math.round((cx + hw) * 1000) / 1000, z: Math.round((cz - hd) * 1000) / 1000 },
+            { x: Math.round((cx + hw) * 1000) / 1000, z: Math.round((cz + hd) * 1000) / 1000 },
+            { x: Math.round((cx - hw) * 1000) / 1000, z: Math.round((cz + hd) * 1000) / 1000 }
+          ];
+          custom.area = Math.round(finalW * finalD * 100) / 100;
+        }
+      }
+
+      store.saveState();
+
+      if (target.geometry) target.geometry.dispose();
+      target.geometry = new THREE.BoxGeometry(finalW, finalH, finalD);
+      target.geometry.setAttribute('uv2', target.geometry.attributes.uv.clone());
+      target.scale.set(1, 1, 1);
+
+      if (selectionHelper) {
+        target.updateMatrixWorld(true);
+        selectionHelper.box.setFromObject(target);
+      }
+    }
+    window.applyObjectFinalScale = applyObjectFinalScale;
+
+    function resetSelectedObjectDimensions() {
+      const obj = attachedGizmoTarget;
+      if (!obj) {
+        showToast('Выберите объект для сброса размеров');
+        return;
+      }
+      recordUndoState('Сброс размеров объекта');
+      const ud = obj.userData || {};
+      const type = (ud.objType || (ud.isWall ? 'wall' : (ud.isFloor ? 'floor' : (ud.isCeiling ? 'ceiling' : '')))).toLowerCase();
+      const defaults = {
+        wall:    { w: 3.0, h: 3.0, d: 0.20 },
+        floor:   { w: 4.0, h: 0.05, d: 4.0 },
+        ceiling: { w: 4.0, h: 0.20, d: 4.0 },
+        slab:    { w: 4.0, h: 0.20, d: 4.0 },
+        cube:    { w: 1.0, h: 1.0, d: 1.0 },
+        column:  { w: 0.40, h: 3.0, d: 0.40 }
+      };
+      const def = defaults[type] || { w: 1.0, h: 1.0, d: 1.0 };
+
+      applyObjectFinalScale(obj, def.w, def.h, def.d);
+      obj.scale.set(1, 1, 1);
+      updateInspectorTransformFields(obj);
+      if (typeof renderHierarchyPanel === 'function') renderHierarchyPanel();
+      if (typeof renderCADSheet === 'function') renderCADSheet();
+      if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+      showToast(`Размеры сброшены к стандартным: ${Math.round(def.w * 1000)}×${Math.round(def.d * 1000)}×${Math.round(def.h * 1000)} мм`);
+    }
+    window.resetSelectedObjectDimensions = resetSelectedObjectDimensions;
+
     function syncObjectTransformToStore(obj) {
       if (!obj) return;
+      const curMode = (typeof transformControls !== 'undefined' && transformControls && transformControls.mode) || gizmoMode;
+      if (curMode === 'scale') return; // Scaling applied once on drag end via applyObjectFinalScale
+
       const ud = obj.userData || {};
 
       // 1. Furniture
@@ -589,11 +771,7 @@
       const objId = ud.objectId || ud.wallId || ud.roomId;
       if (!objId) return;
 
-      const scale = {
-        x: Math.round(obj.scale.x * 1000) / 1000,
-        y: Math.round(obj.scale.y * 1000) / 1000,
-        z: Math.round(obj.scale.z * 1000) / 1000
-      };
+      const scale = { x: 1, y: 1, z: 1 };
       const position = {
         x: Math.round(obj.position.x * 100) / 100,
         y: Math.round(obj.position.y * 100) / 100,
@@ -615,14 +793,50 @@
       // If wall, calculate start & end from current mesh position and rotation
       if (ud.isWall || ud.wallId) {
         const curWall = (st.walls || []).find(w => w.id === objId) || (st.objects || []).find(o => o.id === objId);
-        const halfLen = (curWall && curWall.length) ? (curWall.length / 2) : 1.5;
+        let curLen = (curWall && curWall.length) ? curWall.length : (curWall && curWall.width ? curWall.width : 3.0);
+        let curH = (curWall && curWall.height) ? curWall.height : 3.0;
+        let curT = (curWall && (curWall.thickness || curWall.depth)) ? (curWall.thickness || curWall.depth) : 0.2;
+
+        const halfLen = curLen / 2;
         const angle = -obj.rotation.y;
         const cx = position.x;
         const cz = position.z;
-        patch.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
-        patch.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
+        patch.length = curLen;
+        patch.width = curLen;
+        patch['длина'] = curLen;
+        patch['ширина'] = curLen;
+        patch.height = curH;
+        patch['высота'] = curH;
+        patch.thickness = curT;
+        patch.depth = curT;
+        patch['толщина'] = curT;
+        patch.start = { x: Math.round((cx - Math.cos(angle) * halfLen) * 1000) / 1000, z: Math.round((cz - Math.sin(angle) * halfLen) * 1000) / 1000 };
+        patch.end   = { x: Math.round((cx + Math.cos(angle) * halfLen) * 1000) / 1000, z: Math.round((cz + Math.sin(angle) * halfLen) * 1000) / 1000 };
         patch.scale = { x: 1, y: 1, z: 1 };
         patch['масштаб'] = { x: 1, y: 1, z: 1 };
+      }
+
+      // Floor transform sync (delta points shift on translation)
+      const isFloorObj = ud.isFloor || (objId && (objId.startsWith('rm_') || objId.startsWith('obj_floor')));
+      if (isFloorObj) {
+        const curFloor = (st.rooms || []).find(r => r.id === objId) || (st.objects || []).find(o => o.id === objId);
+        if (curFloor) {
+          const oldX = (curFloor.position && curFloor.position.x !== undefined) ? curFloor.position.x : position.x;
+          const oldZ = (curFloor.position && curFloor.position.z !== undefined) ? curFloor.position.z : position.z;
+          const deltaX = position.x - oldX;
+          const deltaZ = position.z - oldZ;
+          if (curFloor.points && (Math.abs(deltaX) > 0.0001 || Math.abs(deltaZ) > 0.0001)) {
+            curFloor.points = curFloor.points.map(pt => ({
+              x: Math.round((pt.x + deltaX) * 1000) / 1000,
+              z: Math.round((pt.z + deltaZ) * 1000) / 1000
+            }));
+            patch.points = curFloor.points;
+          }
+          curFloor.position = position;
+          curFloor['позиция'] = { ...position };
+          patch.scale = { x: 1, y: 1, z: 1 };
+          patch['масштаб'] = { x: 1, y: 1, z: 1 };
+        }
       }
 
       const isCustomInObjects = (st.objects || []).some(o => o.id === objId);
@@ -632,8 +846,20 @@
       } else if (st.walls) {
         const wall = st.walls.find(w => w.id === objId);
         if (wall) {
-          // FIX BUG1&2: propagate mesh position delta to start/end so rebuild stays in sync
-          if (wall.start && wall.end) {
+          if (patch.length !== undefined) {
+            wall.length = patch.length;
+            wall.width = patch.length;
+            wall['длина'] = patch.length;
+            wall['ширина'] = patch.length;
+            wall.height = patch.height;
+            wall['высота'] = patch.height;
+            wall.thickness = patch.thickness;
+            wall['толщина'] = patch.thickness;
+          }
+          if (patch.start && patch.end) {
+            wall.start = patch.start;
+            wall.end = patch.end;
+          } else if (wall.start && wall.end) {
             const oldCX = (wall.start.x + wall.end.x) / 2;
             const oldCZ = (wall.start.z + wall.end.z) / 2;
             const deltaX = position.x - oldCX;
@@ -645,7 +871,6 @@
           wall['позиция'] = { ...position };
           wall.rotation = rotation;
           wall['поворот'] = { ...rotation };
-          // FIX BUG1: walls store scale=1; actual size is in start/end distance
           wall.scale = { x: 1, y: 1, z: 1 };
           wall['масштаб'] = { x: 1, y: 1, z: 1 };
           store.saveState();
@@ -661,6 +886,40 @@
     function onGizmoChange() {
       if (!attachedGizmoTarget) return;
       const obj = attachedGizmoTarget;
+      const curMode = (typeof transformControls !== 'undefined' && transformControls && transformControls.mode) || gizmoMode;
+
+      if (curMode === 'scale' && gizmoDragStartState && gizmoDragStartState.dimensions) {
+        // Enforce safe scale limits (10 mm to 200 m)
+        const minScaleX = 0.010 / gizmoDragStartState.dimensions.w;
+        const maxScaleX = 200.0 / gizmoDragStartState.dimensions.w;
+        const minScaleY = 0.010 / gizmoDragStartState.dimensions.h;
+        const maxScaleY = 200.0 / gizmoDragStartState.dimensions.h;
+        const minScaleZ = 0.010 / gizmoDragStartState.dimensions.d;
+        const maxScaleZ = 200.0 / gizmoDragStartState.dimensions.d;
+
+        obj.scale.x = Math.max(minScaleX, Math.min(maxScaleX, Math.abs(obj.scale.x)));
+        obj.scale.y = Math.max(minScaleY, Math.min(maxScaleY, Math.abs(obj.scale.y)));
+        obj.scale.z = Math.max(minScaleZ, Math.min(maxScaleZ, Math.abs(obj.scale.z)));
+
+        updateInspectorTransformFields(obj);
+
+        if (selectionHelper) {
+          obj.updateMatrixWorld(true);
+          selectionHelper.box.setFromObject(obj);
+        }
+
+        const _ud = obj && obj.userData ? obj.userData : {};
+        if (typeof showWallDimBadge === 'function') {
+          if (_ud.isWall || _ud.wallId || _ud.isCustomObject || _ud.isFloor) {
+            showWallDimBadge(obj);
+          } else {
+            const _badge = document.getElementById('wall-3d-dim-badge');
+            if (_badge) _badge.style.display = 'none';
+          }
+        }
+        // In scale mode, DO NOT sync during drag — scale is applied once on drag end!
+        return;
+      }
 
       if (isGizmoSnapping && gizmoMode === 'translate') {
         obj.position.x = Math.round(obj.position.x / 0.05) * 0.05;
@@ -678,13 +937,28 @@
         selectionHelper.material.color.setHex(isCollision ? 0xFF3333 : 0x292925);
       }
 
+      if (selectionHelper) {
+        obj.updateMatrixWorld(true);
+        selectionHelper.box.setFromObject(obj);
+      }
+
       if (!isCollision) {
         lastValidGizmoPos.copy(obj.position);
       }
 
       // Synchronize immediately to state
       syncObjectTransformToStore(obj);
-      if (typeof showWallDimBadge === 'function') showWallDimBadge(obj);
+      // BUG B FIX: only show wall dim badge for walls/custom objects, never for furniture
+      const _ud = obj && obj.userData ? obj.userData : {};
+      if (typeof showWallDimBadge === 'function') {
+        if (_ud.isWall || _ud.wallId || _ud.isCustomObject || _ud.isFloor) {
+          showWallDimBadge(obj);
+        } else {
+          // Hide badge for furniture
+          const _badge = document.getElementById('wall-3d-dim-badge');
+          if (_badge) _badge.style.display = 'none';
+        }
+      }
     }
 
     function onGizmoDragEnd() {
@@ -702,10 +976,58 @@
         showToast('Коллизия со стеной: возвращено на свободное место');
       }
 
-      // Synchronize final transform to store
-      syncObjectTransformToStore(obj);
+      const curMode = (typeof transformControls !== 'undefined' && transformControls && transformControls.mode) || gizmoMode;
+      if (curMode === 'scale') {
+        let initW = 1.0, initH = 1.0, initD = 1.0;
+        if (gizmoDragStartState && gizmoDragStartState.dimensions) {
+          initW = gizmoDragStartState.dimensions.w;
+          initH = gizmoDragStartState.dimensions.h;
+          initD = gizmoDragStartState.dimensions.d;
+        } else {
+          const geomParams = obj.geometry && obj.geometry.parameters ? obj.geometry.parameters : {};
+          initW = geomParams.width || 1.0;
+          initH = geomParams.height || 1.0;
+          initD = geomParams.depth || 1.0;
+        }
 
-      if (typeof updateInspectorForCustomObject3D === 'function') updateInspectorForCustomObject3D(obj);
+        let finalW = Math.round(initW * Math.abs(obj.scale.x) * 1000) / 1000;
+        let finalH = Math.round(initH * Math.abs(obj.scale.y) * 1000) / 1000;
+        let finalD = Math.round(initD * Math.abs(obj.scale.z) * 1000) / 1000;
+
+        finalW = Math.max(0.010, Math.min(200.0, isFinite(finalW) ? finalW : initW));
+        finalH = Math.max(0.010, Math.min(200.0, isFinite(finalH) ? finalH : initH));
+        finalD = Math.max(0.010, Math.min(200.0, isFinite(finalD) ? finalD : initD));
+
+        applyObjectFinalScale(obj, finalW, finalH, finalD);
+        obj.scale.set(1, 1, 1);
+        gizmoDragStartState = null;
+        window.gizmoDragStartState = null;
+      } else {
+        syncObjectTransformToStore(obj);
+      }
+
+      // Keep selection helper strictly attached to moved object
+      if (selectionHelper) {
+        obj.updateMatrixWorld(true);
+        selectionHelper.box.setFromObject(obj);
+      }
+
+      // Update inspector based on whether object is furniture or custom/wall
+      const ud = obj.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      if (ud.isFurniture || ud.item || (ud.id && !ud.isCustomObject && !ud.isWall && !ud.isFloor)) {
+        const it = store.getFurnitureById(ud.id) || ud.item;
+        if (it && typeof updateInspectorForObject === 'function') {
+          updateInspectorForObject(it);
+        }
+      } else {
+        if (typeof updateInspectorForCustomObject3D === 'function') {
+          updateInspectorForCustomObject3D(obj);
+        }
+      }
+
+      if (typeof renderHierarchyPanel === 'function') renderHierarchyPanel();
+      if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
       if (typeof renderCADSheet === 'function') renderCADSheet();
       updateInspectorTransformFields(obj);
     }
@@ -739,11 +1061,36 @@
       if (inpScaleY && document.activeElement !== inpScaleY) inpScaleY.value = sY.toFixed(2);
       if (inpScaleZ && document.activeElement !== inpScaleZ) inpScaleZ.value = sZ.toFixed(2);
 
-      // Effective dimensions
+      // Effective dimensions with store fallback and geometry boundingBox
+      const ud = obj.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const st = store.getState();
+      const storeObj = (st.objects || []).find(o => o.id === objId) ||
+                       (st.walls || []).find(w => w.id === objId) ||
+                       (st.rooms || []).find(r => r.id === objId);
+
       const geomParams = obj.geometry && obj.geometry.parameters ? obj.geometry.parameters : {};
-      const baseW = geomParams.width || (obj.userData?.item?.w) || 1.0;
-      const baseH = geomParams.height || (obj.userData?.item?.h) || 1.0;
-      const baseD = geomParams.depth || (obj.userData?.item?.d) || 1.0;
+      let baseW = geomParams.width || (obj.userData?.item?.w);
+      let baseH = geomParams.height || (obj.userData?.item?.h);
+      let baseD = geomParams.depth || (obj.userData?.item?.d);
+
+      if (!baseW || !baseH || !baseD) {
+        if (storeObj) {
+          baseW = baseW || storeObj.width || storeObj['ширина'] || storeObj.length || storeObj['длина'] || 1.0;
+          baseH = baseH || storeObj.height || storeObj['высота'] || 1.0;
+          baseD = baseD || storeObj.thickness || storeObj['толщина'] || storeObj.length || storeObj['длина'] || storeObj.depth || 1.0;
+        } else if (obj.geometry) {
+          if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+          const sz = new THREE.Vector3();
+          obj.geometry.boundingBox.getSize(sz);
+          baseW = baseW || sz.x || 1.0;
+          baseH = baseH || sz.y || 1.0;
+          baseD = baseD || sz.z || 1.0;
+        } else {
+          baseW = baseW || 1.0; baseH = baseH || 1.0; baseD = baseD || 1.0;
+        }
+      }
+
       const effW = baseW * Math.abs(sX);
       const effH = baseH * Math.abs(sY);
       const effD = baseD * Math.abs(sZ);
@@ -766,16 +1113,33 @@
     function onInspectorScaleInput(axis, val) {
       if (!attachedGizmoTarget) return;
       const num = parseFloat(val);
-      if (isNaN(num) || num <= 0) return;
+      if (isNaN(num) || !isFinite(num) || num <= 0 || num > 50) return;
       recordUndoState(`Изменение масштаба ${axis}`);
       const obj = attachedGizmoTarget;
-      if (axis === 'scaleX') obj.scale.x = num;
-      if (axis === 'scaleY') obj.scale.y = num;
-      if (axis === 'scaleZ') obj.scale.z = num;
-      syncObjectTransformToStore(obj);
+      const ud = obj.userData || {};
+      const objId = ud.objectId || ud.wallId || ud.roomId;
+      const st = store.getState();
+      const targetObj = (st.objects || []).find(o => o.id === objId) ||
+                        (st.walls || []).find(w => w.id === objId) ||
+                        (st.rooms || []).find(r => r.id === objId);
+
+      const geomParams = obj.geometry && obj.geometry.parameters ? obj.geometry.parameters : {};
+      let curW = geomParams.width || (targetObj && (targetObj.width || targetObj['ширина'])) || 1.0;
+      let curH = geomParams.height || (targetObj && (targetObj.height || targetObj['высота'])) || 1.0;
+      let curD = geomParams.depth || (targetObj && (targetObj.thickness || targetObj['толщина'] || targetObj.length || targetObj['длина'])) || 1.0;
+
+      if (axis === 'scaleX') curW = Math.round(curW * num * 1000) / 1000;
+      if (axis === 'scaleY') curH = Math.round(curH * num * 1000) / 1000;
+      if (axis === 'scaleZ') curD = Math.round(curD * num * 1000) / 1000;
+
+      applyObjectFinalScale(obj, curW, curH, curD);
+      obj.scale.set(1, 1, 1);
       updateInspectorTransformFields(obj);
-      if (typeof showWallDimBadge === 'function') showWallDimBadge(obj);
+      if (typeof renderHierarchyPanel === 'function') renderHierarchyPanel();
       if (typeof renderCADSheet === 'function') renderCADSheet();
+      if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+      updateSelectionOutline(obj);
+      showWallDimBadge(obj);
     }
     window.onInspectorScaleInput = onInspectorScaleInput;
 
@@ -1455,10 +1819,29 @@
         pState.rooms.forEach(r => {
           if (isDefaultVilla && (r.id === 'rm_great_room' || r.id === 'rm_master_bed' || r.id === 'rm_hall' || r.id === 'rm_bath')) return;
           if (!r.points || r.points.length < 3) return;
+
+          // BUG FIX: Pivot centering. Compute center of points in XZ
+          let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+          r.points.forEach(pt => {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.z < minZ) minZ = pt.z;
+            if (pt.z > maxZ) maxZ = pt.z;
+          });
+          const cx = (minX + maxX) / 2;
+          const cz = (minZ + maxZ) / 2;
+          const w = maxX - minX;
+          const d = maxZ - minZ;
+
+          const posX = (r.position && r.position.x !== undefined && (r.position.x !== 0 || r.position.z !== 0)) ? r.position.x : cx;
+          const posZ = (r.position && r.position.z !== undefined && (r.position.x !== 0 || r.position.z !== 0)) ? r.position.z : cz;
+          const posY = (r.position && r.position.y !== undefined) ? r.position.y : 0.055;
+
+          // Build geometry centered around local origin (0, 0)
           const shape = new THREE.Shape();
-          shape.moveTo(r.points[0].x, r.points[0].z);
+          shape.moveTo(r.points[0].x - cx, r.points[0].z - cz);
           for (let i = 1; i < r.points.length; i++) {
-            shape.lineTo(r.points[i].x, r.points[i].z);
+            shape.lineTo(r.points[i].x - cx, r.points[i].z - cz);
           }
           shape.closePath();
           const geom = new THREE.ShapeGeometry(shape);
@@ -1480,9 +1863,33 @@
             mat.opacity = 1.0;
           }
           const rMesh = new THREE.Mesh(geom, mat);
-          rMesh.position.y = 0.055;
+          rMesh.position.set(posX, posY, posZ);
+
+          const scl = r.scale || r['масштаб'];
+          if (scl) {
+            rMesh.scale.set(scl.x ?? 1, scl.y ?? 1, scl.z ?? 1);
+          }
+
           rMesh.receiveShadow = true;
-          rMesh.userData = { isFloor: true, roomId: r.id, objectId: r.id, roomName: r.name, area: r.area, floorId: r.floorId };
+          rMesh.userData = {
+            isFloor: true,
+            isCustomObject: true,
+            objType: 'floor',
+            roomId: r.id,
+            objectId: r.id,
+            roomName: r.name,
+            area: r.area || (w * d),
+            floorId: r.floorId,
+            objData: r
+          };
+
+          // Keep store record synced with center
+          r.position = { x: posX, y: posY, z: posZ };
+          r['позиция'] = { ...r.position };
+          if (!r.width) r.width = w;
+          if (!r.length) r.length = d;
+          if (!r.thickness) r.thickness = d;
+
           floorMeshes[r.id] = rMesh;
           wallsGroup.add(rMesh);
         });
@@ -1936,8 +2343,14 @@
 
       const furnCard = document.getElementById('inspect-furniture-card');
       const doorCard = document.getElementById('inspect-door-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
+      const eCard = document.getElementById('inspect-empty-card');
       if (furnCard) furnCard.style.display = 'none';
       if (doorCard) doorCard.style.display = 'block';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
+      if (eCard) eCard.style.display = 'none';
 
       const dGrp = doorsGroup.children.find(c => c.userData && c.userData.doorId === doorId);
       if (dGrp) updateSelectionOutline(dGrp);
@@ -2078,8 +2491,14 @@
       if (!op) return;
       const furnCard = document.getElementById('inspect-furniture-card');
       const doorCard = document.getElementById('inspect-door-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
+      const eCard = document.getElementById('inspect-empty-card');
       if (furnCard) furnCard.style.display = 'none';
       if (doorCard) doorCard.style.display = 'block';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
+      if (eCard) eCard.style.display = 'none';
 
       selectedDoorId = op.id;
 
@@ -2123,9 +2542,13 @@
       const fCard = document.getElementById('inspect-furniture-card');
       const dCard = document.getElementById('inspect-door-card');
       const eCard = document.getElementById('inspect-empty-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
       if (fCard) fCard.style.display = 'block';
       if (dCard) dCard.style.display = 'none';
       if (eCard) eCard.style.display = 'none';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
 
       const lenM = w.length || (w.start && w.end ? Math.sqrt((w.end.x - w.start.x)**2 + (w.end.z - w.start.z)**2) : 1);
       const lenMm = Math.round(lenM * 1000);
@@ -4105,6 +4528,13 @@
     };
 
     function renderCADSheet() {
+      if (!window.toSvgCoords) {
+        if (typeof toSvgCoords === 'function') window.toSvgCoords = toSvgCoords;
+        else if (window.NexoraBuilder && typeof window.NexoraBuilder.toSvgCoords === 'function') window.toSvgCoords = window.NexoraBuilder.toSvgCoords;
+        else {
+          window.toSvgCoords = function(x, z) { return { x: 575 + (x || 0) * 50, y: 360 + (z || 0) * 50 }; };
+        }
+      }
       const svg = document.getElementById('cad-render-svg');
       const titleEl = document.getElementById('cad-sheet-title');
       if (window.NexoraBuilder && window.NexoraBuilder.updateAutoFit) {
@@ -5094,13 +5524,23 @@
       const iWrap = document.getElementById('inspect-interactive-wrap');
       const tvWrap = document.getElementById('inspect-tv-media-wrap');
       const badgeId = document.getElementById('inspector-badge-id');
+      const dCard = document.getElementById('inspect-door-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
 
       if (fCard) fCard.style.display = 'none';
       if (eCard) eCard.style.display = 'block';
       if (dWrap) dWrap.style.display = 'none';
       if (iWrap) iWrap.style.display = 'none';
       if (tvWrap) tvWrap.style.display = 'none';
+      if (dCard) dCard.style.display = 'none';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
       if (badgeId) badgeId.innerText = '0 объектов';
+
+      // Hide wall dim badge
+      const dimBadge = document.getElementById('wall-3d-dim-badge');
+      if (dimBadge) dimBadge.style.display = 'none';
     }
     window.resetInspectorToEmpty = resetInspectorToEmpty;
 
@@ -5202,8 +5642,12 @@
     async function resetProjectState(proj) {
       if (typeof normalizeProjectData === 'function') proj = normalizeProjectData(proj);
       // 1. Detach Transform Controls & selection
-      if (typeof transformControls !== 'undefined' && transformControls) {
+      if (typeof detachGizmo === 'function') {
+        detachGizmo();
+      } else if (typeof transformControls !== 'undefined' && transformControls) {
         transformControls.detach();
+        attachedGizmoTarget = null;
+        window.attachedGizmoTarget = null;
       }
       if (typeof selectionHelper !== 'undefined' && selectionHelper) {
         selectionHelper.visible = false;
@@ -5731,6 +6175,7 @@
       }
       const names = { wall: 'Стена', floor: 'Пол', ceiling: 'Перекрытие', cube: 'Куб', column: 'Колонна' };
       showToast(`Создан объект: ${names[type] || type} (${Math.round(def.w * 1000)}×${Math.round(def.d * 1000)}×${Math.round(def.h * 1000)} мм)`);
+      return id;
     }
     window.place3DObject = place3DObject;
 
@@ -5762,14 +6207,20 @@
       const ud = mesh.userData || {};
       const objId = ud.objectId || ud.wallId || ud.roomId;
       const st = store.getState();
-      const obj = (st.objects || []).find(o => o.id === objId);
+      const obj = (st.objects || []).find(o => o.id === objId) ||
+                  (st.walls || []).find(w => w.id === objId) ||
+                  (st.rooms || []).find(r => r.id === objId);
 
       const fCard = document.getElementById('inspect-furniture-card');
       const dCard = document.getElementById('inspect-door-card');
       const eCard = document.getElementById('inspect-empty-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
       if (fCard) fCard.style.display = 'block';
       if (dCard) dCard.style.display = 'none';
       if (eCard) eCard.style.display = 'none';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
 
       const badgeId = document.getElementById('inspector-badge-id');
       if (badgeId) badgeId.innerText = `ID: #${objId || 'custom'}`;
@@ -5807,9 +6258,22 @@
       }
 
       const geomParams = mesh.geometry && mesh.geometry.parameters ? mesh.geometry.parameters : {};
-      const curW = geomParams.width || (obj && (obj.width || obj['ширина'])) || 1.0;
-      const curH = geomParams.height || (obj && (obj.height || obj['высота'])) || 1.0;
-      const curD = geomParams.depth || (obj && (obj.thickness || obj['толщина'] || obj.length || obj['длина'])) || 1.0;
+      let curW = geomParams.width || (obj && (obj.width || obj['ширина'] || obj.length || obj['длина']));
+      let curH = geomParams.height || (obj && (obj.height || obj['высота']));
+      let curD = geomParams.depth || (obj && (obj.thickness || obj['толщина'] || obj.length || obj['длина'] || obj.depth));
+
+      if (!curW || !curH || !curD) {
+        if (mesh.geometry) {
+          if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+          const sz = new THREE.Vector3();
+          mesh.geometry.boundingBox.getSize(sz);
+          curW = curW || sz.x || 1.0;
+          curH = curH || sz.y || 1.0;
+          curD = curD || sz.z || 1.0;
+        } else {
+          curW = curW || 1.0; curH = curH || 1.0; curD = curD || 1.0;
+        }
+      }
 
       const nameEl = document.getElementById('inspect-obj-name');
       if (nameEl) nameEl.innerText = `${typeNames[type] || 'Конструкция'} ${Math.round(curW * 1000)} мм`;
@@ -5819,6 +6283,9 @@
 
       const dimsEl = document.getElementById('inspect-dims');
       if (dimsEl) dimsEl.innerHTML = `${Math.round(curW * 1000)} × ${Math.round(curD * 1000)} × ${Math.round(curH * 1000)}&nbsp;мм`;
+
+      const coordsText = document.getElementById('inspect-coords');
+      if (coordsText) coordsText.innerText = `X: ${mesh.position.x.toFixed(2)} м, Z: ${mesh.position.z.toFixed(2)} м`;
 
       const matEl = document.getElementById('inspect-material');
       const mDef = getMaterialDef(obj?.material);
@@ -6396,9 +6863,13 @@
     window.updateInspectorForCustomObject3D = updateInspectorForCustomObject3D;
 
     function onInspectorDimInput(dim, val) {
-      const num = parseFloat(val);
-      if (isNaN(num) || num <= 0) return;
       if (!attachedGizmoTarget) return;
+      const num = parseFloat(val);
+      if (isNaN(num) || !isFinite(num) || num < 0.010 || num > 200.0) {
+        showToast('Размер должен быть в диапазоне от 10 мм до 200 м');
+        updateInspectorTransformFields(attachedGizmoTarget);
+        return;
+      }
 
       recordUndoState(`Изменение размера ${dim}`);
       const mesh = attachedGizmoTarget;
@@ -6406,7 +6877,9 @@
       const objId = ud.objectId || ud.wallId || ud.roomId;
 
       const st = store.getState();
-      const targetObj = (st.objects || []).find(o => o.id === objId);
+      const targetObj = (st.objects || []).find(o => o.id === objId) ||
+                        (st.walls || []).find(w => w.id === objId) ||
+                        (st.rooms || []).find(r => r.id === objId);
       const geomParams = mesh.geometry && mesh.geometry.parameters ? mesh.geometry.parameters : {};
 
       let newW = geomParams.width || (targetObj && (targetObj.width || targetObj['ширина'])) || 1.0;
@@ -6417,42 +6890,14 @@
       if (dim === 'height') newH = num;
       if (dim === 'thickness' || dim === 'depth') newD = num;
 
-      if (mesh.geometry) mesh.geometry.dispose();
-      mesh.geometry = new THREE.BoxGeometry(newW, newH, newD);
-      mesh.geometry.setAttribute('uv2', mesh.geometry.attributes.uv.clone());
+      applyObjectFinalScale(mesh, newW, newH, newD);
       mesh.scale.set(1, 1, 1);
-      mesh.position.y = newH / 2;
-
-      if (objId) {
-        store.updateProjectObject(objId, {
-          width: newW, 'ширина': newW,
-          height: newH, 'высота': newH,
-          length: newD, 'длина': newD,
-          thickness: newD, 'толщина': newD,
-          scale: { x: 1, y: 1, z: 1 },
-          'масштаб': { x: 1, y: 1, z: 1 },
-          position: { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z },
-          'позиция': { x: mesh.position.x, y: mesh.position.y, z: mesh.position.z }
-        });
-        const st = store.getState();
-        const w = (st.walls || []).find(ww => ww.id === objId);
-        if (w) {
-          w.height = newH;
-          w.thickness = newD;
-          if (dim === 'length' && w.start && w.end) {
-            const dx = w.end.x - w.start.x;
-            const dz = w.end.z - w.start.z;
-            const angle = Math.atan2(dz, dx);
-            w.end.x = w.start.x + Math.cos(angle) * num;
-            w.end.z = w.start.z + Math.sin(angle) * num;
-          }
-          store.saveState();
-        }
-      }
-
+      updateInspectorTransformFields(mesh);
+      if (typeof renderHierarchyPanel === 'function') renderHierarchyPanel();
+      if (typeof renderCADSheet === 'function') renderCADSheet();
+      if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
       updateSelectionOutline(mesh);
       showWallDimBadge(mesh);
-      renderCADSheet();
     }
     window.onInspectorDimInput = onInspectorDimInput;
 
@@ -6489,6 +6934,12 @@
       badge.innerHTML = `<strong>${lenMm}</strong>&nbsp;мм&nbsp;<span style="opacity:0.75; font-size:10px;">(${thickMm}×${hMm})</span>`;
     }
     window.showWallDimBadge = showWallDimBadge;
+
+    function hideWallDimBadge() {
+      const badge = document.getElementById('wall-3d-dim-badge');
+      if (badge) badge.style.display = 'none';
+    }
+    window.hideWallDimBadge = hideWallDimBadge;
 
     // --- FULLSCREEN 3D MODE (Stage 1 / User Request 1) ---
     async function toggleFullscreen() {
@@ -6593,9 +7044,18 @@
       rooms.forEach(rm => {
         if (groups.floor.items.some(it => it.id === rm.id)) return;
         const mesh = typeof floorMeshes !== 'undefined' ? floorMeshes[rm.id] : null;
-        const w = (rm.w ? rm.w / 1000 : 4.0);
-        const d = (rm.d ? rm.d / 1000 : 4.0);
-        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×100 мм`;
+        let w = (rm.w ? rm.w / 1000 : (rm.width || 4.0));
+        let d = (rm.d ? rm.d / 1000 : (rm.length || rm.thickness || 4.0));
+        let h = (rm.height || 0.05);
+        if (mesh && mesh.geometry) {
+          if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+          const sz = new THREE.Vector3();
+          mesh.geometry.boundingBox.getSize(sz);
+          w = sz.x * (mesh.scale ? Math.abs(mesh.scale.x) : 1);
+          d = sz.z * (mesh.scale ? Math.abs(mesh.scale.z) : 1);
+          h = sz.y * (mesh.scale ? Math.abs(mesh.scale.y) : 1);
+        }
+        const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
         groups.floor.items.push({
           id: rm.id,
           kind: 'floor',
@@ -6633,10 +7093,22 @@
         wallsGroup.children.forEach(c => {
           if (c.userData && (c.userData.isWall || c.userData.wallId)) {
             wCount++;
-            const b = new THREE.Box3().setFromObject(c);
-            const sz = new THREE.Vector3();
-            b.getSize(sz);
-            const dimsStr = `${Math.round(sz.x * 1000)}×${Math.round(sz.z * 1000)}×${Math.round(sz.y * 1000)} мм`;
+            let w = 3.0, h = 3.0, d = 0.2;
+            if (c.geometry && c.geometry.parameters) {
+              w = c.geometry.parameters.width || 3.0;
+              h = c.geometry.parameters.height || 3.0;
+              d = c.geometry.parameters.depth || 0.2;
+            } else if (c.geometry) {
+              if (!c.geometry.boundingBox) c.geometry.computeBoundingBox();
+              const sz = new THREE.Vector3();
+              c.geometry.boundingBox.getSize(sz);
+              w = sz.x; h = sz.y; d = sz.z;
+            }
+            const sX = c.scale ? Math.abs(c.scale.x) : 1;
+            const sY = c.scale ? Math.abs(c.scale.y) : 1;
+            const sZ = c.scale ? Math.abs(c.scale.z) : 1;
+            w *= sX; h *= sY; d *= sZ;
+            const dimsStr = `${Math.round(w * 1000)}×${Math.round(d * 1000)}×${Math.round(h * 1000)} мм`;
             groups.wall.items.push({
               id: c.userData.wallId || c.userData.objectId || `wall_mesh_${wCount}`,
               kind: 'arch',
@@ -7452,6 +7924,7 @@
 
     // --- STAGE 2: CAMERA FLIGHT & GRAPHITE SELECTION ---
     let selectionHelper = null;
+    window.selectionHelper = null; // BUG B FIX: expose to window for CDP tests and gizmo sync
     let isTransitioningCamera = false;
     window.isTransitioningCamera = false;
 
@@ -7460,6 +7933,7 @@
         scene.remove(selectionHelper);
         if (selectionHelper.geometry) selectionHelper.geometry.dispose();
         selectionHelper = null;
+        window.selectionHelper = null;
       }
       if (!obj) return;
       const box = new THREE.Box3().setFromObject(obj);
@@ -7470,6 +7944,7 @@
       selectionHelper.material.opacity = 0.85;
       selectionHelper.renderOrder = 999;
       scene.add(selectionHelper);
+      window.selectionHelper = selectionHelper; // BUG B FIX: keep window in sync
     }
 
     let activeCameraTweens = [];
@@ -7553,8 +8028,12 @@
       const dimBadge = document.getElementById('wall-3d-dim-badge');
       if (dimBadge) dimBadge.style.display = 'none';
       updateSelectionOutline(null);
-      if (typeof transformControls !== 'undefined' && transformControls) {
+      if (typeof detachGizmo === 'function') {
+        detachGizmo();
+      } else if (typeof transformControls !== 'undefined' && transformControls) {
         transformControls.detach();
+        attachedGizmoTarget = null;
+        window.attachedGizmoTarget = null;
       }
       resetInspectorToEmpty();
       if (typeof highlightHierarchyRow === 'function') highlightHierarchyRow(null);
@@ -7687,6 +8166,31 @@
       activeRoomId = roomId;
       document.querySelectorAll('.room-select-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+
+      // Show/hide room inspector cards based on room selection
+      const fCard = document.getElementById('inspect-furniture-card');
+      const dCard = document.getElementById('inspect-door-card');
+      const eCard = document.getElementById('inspect-empty-card');
+      const badgeId = document.getElementById('inspector-badge-id');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
+      if (roomId && roomId !== 'all') {
+        if (fCard) fCard.style.display = 'none';
+        if (dCard) dCard.style.display = 'none';
+        if (eCard) eCard.style.display = 'none';
+        if (rlCard) rlCard.style.display = 'block';
+        if (mepCard) mepCard.style.display = 'block';
+        const roomObj = (store.getState().rooms || []).find(r => r.id === roomId);
+        if (badgeId) badgeId.innerText = roomObj ? `Комната: ${roomObj.name}` : roomId;
+        if (typeof updateRoomLightingUI === 'function') updateRoomLightingUI(roomId);
+      } else {
+        if (rlCard) rlCard.style.display = 'none';
+        if (mepCard) mepCard.style.display = 'none';
+        if (!selectedFurnitureId && !selectedCustomObjectId && !selectedDoorId) {
+          if (eCard) eCard.style.display = 'block';
+          if (badgeId) badgeId.innerText = '0 объектов';
+        }
+      }
 
       // Highlight Floor Mesh
       Object.keys(floorMeshes).forEach(id => {
@@ -8004,6 +8508,10 @@
     }
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
+      // BUG B FIX: if gizmo is already dragging, do not start long-press timer
+      if (transformControls && (transformControls.dragging || transformControls.axis)) {
+        return;
+      }
       longPressTriggered = false;
       if (longPressTimer) {
         clearTimeout(longPressTimer);
@@ -8109,7 +8617,7 @@
           const sx = Math.round(targetPoint.x / 0.05) * 0.05;
           const sz = Math.round(targetPoint.z / 0.05) * 0.05;
           place3DObject(currentCreateTool3D, sx, sz);
-          // BUG D: стена остаётся активной до Esc
+          // BUG D FIX: wall tool stays active until Escape; other tools deactivate after one use
           if (currentCreateTool3D !== 'wall') {
             set3DCreateTool(null);
           }
@@ -8143,10 +8651,18 @@
           window.selectedCustomObjectId = null;
           const dimBadge = document.getElementById('wall-3d-dim-badge');
           if (dimBadge) dimBadge.style.display = 'none';
-          if (typeof transformControls !== 'undefined' && transformControls) {
+          if (typeof detachGizmo === 'function') {
+            detachGizmo();
+          } else if (typeof transformControls !== 'undefined' && transformControls) {
             transformControls.detach();
+            attachedGizmoTarget = null;
+            window.attachedGizmoTarget = null;
           }
           updateSelectionOutline(null);
+          resetInspectorToEmpty();
+        }
+        // Even if nothing was explicitly selected, ensure clean state
+        if (!selectedFurnitureId && !selectedCustomObjectId) {
           resetInspectorToEmpty();
         }
         return;
@@ -8222,6 +8738,14 @@
           }
           return;
         }
+        // BUG D FIX: Escape deactivates active create tool (including wall tool)
+        if (currentCreateTool3D) {
+          currentCreateTool3D = null;
+          window.currentCreateTool3D = null;
+          document.querySelectorAll('.create-tool-btn').forEach(btn => btn.classList.remove('active'));
+          showToast('Инструмент создания отключён');
+          return;
+        }
         deselectFurnitureObject(true);
       }
     });
@@ -8234,8 +8758,14 @@
       }
       const fCard = document.getElementById('inspect-furniture-card');
       const eCard = document.getElementById('inspect-empty-card');
+      const dCard = document.getElementById('inspect-door-card');
+      const rlCard = document.getElementById('inspect-room-lighting-card');
+      const mepCard = document.getElementById('inspect-mep-params-card');
       if (fCard) fCard.style.display = 'block';
       if (eCard) eCard.style.display = 'none';
+      if (dCard) dCard.style.display = 'none';
+      if (rlCard) rlCard.style.display = 'none';
+      if (mepCard) mepCard.style.display = 'none';
 
       selectedFurnitureId = item.id;
       const badgeId = document.getElementById('inspector-badge-id');
@@ -8441,22 +8971,27 @@
             copy['масштаб'] = { x: 1, y: 1, z: 1 };
           }
 
-          // Offset copy position so it is immediately visible and not hidden inside original
+          // Offset copy position so it is immediately visible and not hidden inside original (SketchUp/Unity style: 500mm offset, snap to 0.05m)
           const offsetX = 0.5;
           const offsetZ = 0.5;
-          if (copy.position && !isFromWalls) {
-            copy.position.x += offsetX;
-            copy.position.z += offsetZ;
-            copy['позиция'] = { ...copy.position };
+          if (!copy.position) {
+            copy.position = { x: 0, y: 0, z: 0 };
           }
+          copy.position.x = Math.round((copy.position.x + offsetX) / 0.05) * 0.05;
+          copy.position.z = Math.round((copy.position.z + offsetZ) / 0.05) * 0.05;
+          copy['позиция'] = { ...copy.position };
+
           if (copy.start && copy.end) {
-            copy.start.x += offsetX;
-            copy.start.z += offsetZ;
-            copy.end.x += offsetX;
-            copy.end.z += offsetZ;
+            copy.start.x = Math.round((copy.start.x + offsetX) / 0.05) * 0.05;
+            copy.start.z = Math.round((copy.start.z + offsetZ) / 0.05) * 0.05;
+            copy.end.x = Math.round((copy.end.x + offsetX) / 0.05) * 0.05;
+            copy.end.z = Math.round((copy.end.z + offsetZ) / 0.05) * 0.05;
           }
           if (copy.points && Array.isArray(copy.points)) {
-            copy.points = copy.points.map(pt => ({ x: pt.x + offsetX, z: pt.z + offsetZ }));
+            copy.points = copy.points.map(pt => ({
+              x: Math.round((pt.x + offsetX) / 0.05) * 0.05,
+              z: Math.round((pt.z + offsetZ) / 0.05) * 0.05
+            }));
           }
 
           // Ensure copy start and end match its new position and angle
@@ -8468,8 +9003,14 @@
             const angle = -rotY;
             const cx = copy.position.x;
             const cz = copy.position.z;
-            copy.start = { x: cx - Math.cos(angle) * halfLen, z: cz - Math.sin(angle) * halfLen };
-            copy.end   = { x: cx + Math.cos(angle) * halfLen, z: cz + Math.sin(angle) * halfLen };
+            copy.start = {
+              x: Math.round((cx - Math.cos(angle) * halfLen) * 100) / 100,
+              z: Math.round((cz - Math.sin(angle) * halfLen) * 100) / 100
+            };
+            copy.end = {
+              x: Math.round((cx + Math.cos(angle) * halfLen) * 100) / 100,
+              z: Math.round((cz + Math.sin(angle) * halfLen) * 100) / 100
+            };
           }
 
           // Add to store
@@ -8482,6 +9023,7 @@
           if (newMesh) {
             selectCustomObject(newMesh);
           }
+          window._clipboardId = newId;
           showToast('Копия создана и выбрана (ID: #' + newId.substr(0, 14) + '...)');
           return;
         }
@@ -8496,6 +9038,7 @@
           updateInspectorForObject(copy);
           const grp = furnitureGroup.children.find(c => c.userData && c.userData.id === copy.id);
           if (grp) selectFurnitureObject(grp, false);
+          window._clipboardId = copy.id;
           showToast('Копия мебели добавлена на сцену');
         }
       }
@@ -8541,11 +9084,13 @@
       if (targetScreen) targetScreen.classList.add('active');
 
       const inspDock = document.getElementById('inspector-dock');
+      const dimBadge = document.getElementById('wall-3d-dim-badge');
       if (screenId === '3d') {
         inspDock.style.display = 'flex';
         setTimeout(() => onWindowResize(), 50);
       } else {
         inspDock.style.display = 'none';
+        if (dimBadge) dimBadge.style.display = 'none';
       }
 
       if (screenId === 'catalog') renderCatalogGrid();
@@ -8706,11 +9251,64 @@
       showToast('Архитектурный проект виллы сохранен');
     }
 
-    function showToast(msg) {
+    function showToast(msg, actionLabel, actionCallback) {
       const t = document.getElementById('toast-pill');
-      t.innerText = msg;
+      if (!t) return;
+      t.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      t.appendChild(span);
+      if (actionLabel && actionCallback) {
+        const btn = document.createElement('button');
+        btn.textContent = actionLabel;
+        btn.className = 'toast-action-btn';
+        btn.style.marginLeft = '12px';
+        btn.style.padding = '3px 10px';
+        btn.style.background = '#e07a5f';
+        btn.style.color = '#fff';
+        btn.style.border = 'none';
+        btn.style.borderRadius = '4px';
+        btn.style.cursor = 'pointer';
+        btn.style.fontSize = '12px';
+        btn.style.fontWeight = '600';
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          actionCallback();
+          t.classList.remove('show');
+        };
+        t.appendChild(btn);
+      }
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      if (window._toastTimer) clearTimeout(window._toastTimer);
+      const timeoutMs = (actionLabel && actionCallback) ? 7000 : 2200;
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), timeoutMs);
+    }
+    window.showToast = showToast;
+
+    function restorePreRepairBackup() {
+      const backup = (typeof window !== 'undefined' && window._preRepairBackup) || (typeof global !== 'undefined' && global._preRepairBackup);
+      if (!backup) {
+        showToast('Резервная копия не найдена');
+        return;
+      }
+      if (store) {
+        store.setState(JSON.parse(JSON.stringify(backup)));
+        store.saveState();
+        if (typeof renderHierarchyPanel === 'function') renderHierarchyPanel();
+        if (typeof renderCADSheet === 'function') renderCADSheet();
+        if (typeof updateAllEstimateDisplays === 'function') updateAllEstimateDisplays();
+        showToast('Исходный проект успешно восстановлен');
+      }
+    }
+    window.restorePreRepairBackup = restorePreRepairBackup;
+
+    if (window._pendingRepairToast) {
+      setTimeout(() => {
+        if (window._pendingRepairToast) {
+          window._pendingRepairToast();
+          window._pendingRepairToast = null;
+        }
+      }, 1200);
     }
 
     function onWindowResize() {
@@ -8743,10 +9341,16 @@
       if (controls && controls.enabled) {
         controls.update();
       }
-      if (attachedGizmoTarget && attachedGizmoTarget.userData && 
+      if (attachedGizmoTarget && attachedGizmoTarget.userData &&
           (attachedGizmoTarget.userData.isWall || attachedGizmoTarget.userData.isCustomObject || attachedGizmoTarget.userData.isFloor)) {
         if (typeof showWallDimBadge === 'function') showWallDimBadge(attachedGizmoTarget);
         if (selectionHelper) selectionHelper.box.setFromObject(attachedGizmoTarget);
+      } else if (attachedGizmoTarget) {
+        // BUG B FIX: also update selectionHelper box for furniture on every frame
+        if (selectionHelper) {
+          attachedGizmoTarget.updateMatrixWorld(true);
+          selectionHelper.box.setFromObject(attachedGizmoTarget);
+        }
       }
 
       // Animated shower water particles & steam (when shower is ON)
