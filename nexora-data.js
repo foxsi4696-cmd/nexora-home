@@ -1620,7 +1620,51 @@
         });
       }
 
-      this.recalculateEstimate();
+      this.migrateFloorsPivot() {
+      try {
+        if (!state) return;
+        // Safe backup copy before migration
+        if (typeof global !== 'undefined') {
+          global._preMigrationBackup = JSON.parse(JSON.stringify(state));
+        }
+        let migratedCount = 0;
+        const allItems = [...(state.rooms || []), ...(state.objects || [])];
+        allItems.forEach(item => {
+          const isFloor = item.type === 'floor' || item['тип'] === 'floor' || item['тип'] === 'пол' || (item.id && (item.id.startsWith('rm_') || item.id.startsWith('obj_floor')));
+          if (isFloor && item.points && item.points.length >= 3) {
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            item.points.forEach(pt => {
+              if (pt.x < minX) minX = pt.x;
+              if (pt.x > maxX) maxX = pt.x;
+              if (pt.z < minZ) minZ = pt.z;
+              if (pt.z > maxZ) maxZ = pt.z;
+            });
+            const cx = Math.round(((minX + maxX) / 2) * 100) / 100;
+            const cz = Math.round(((minZ + maxZ) / 2) * 100) / 100;
+            const w = Math.round((maxX - minX) * 100) / 100;
+            const d = Math.round((maxZ - minZ) * 100) / 100;
+
+            if (!item.position || (item.position.x === 0 && item.position.z === 0)) {
+              item.position = { x: cx, y: (item.position && item.position.y) || 0.055, z: cz };
+              item['позиция'] = { ...item.position };
+              migratedCount++;
+            }
+            if (!item.width) item.width = w;
+            if (!item.length) item.length = d;
+            if (!item.thickness) item.thickness = d;
+            item['ширина'] = item.width;
+            item['длина'] = item.length;
+          }
+        });
+        if (migratedCount > 0) {
+          this.saveState();
+        }
+      } catch (err) {
+        console.warn('Floor pivot migration error:', err);
+      }
+    },
+
+    recalculateEstimate();
       notify();
     },
 
@@ -1989,6 +2033,8 @@
       if (!state.objects) state.objects = [];
       this.syncCollectionsToObjects();
       this.syncObjectsToCollections();
+      // ONE-TIME MIGRATION: Floor pivot centering with backup
+      this.migrateFloorsPivot();
       this.recalculateEstimate();
       notify();
     },
