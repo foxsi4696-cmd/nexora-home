@@ -9,7 +9,7 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v9';
+const CACHE_NAME = 'nexora-shell-v10';
 
 const APP_SHELL_URLS = [
   './',
