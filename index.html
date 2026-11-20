@@ -33,6 +33,7 @@
   <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
+  <script src="js/viewer-mode.js"></script>
   <script src="js/tools/project_normalizer.js"></script>
   <script src="nexora-data.js?v=2bc66ed"></script>
   <script src="nexora-projects.js"></script>
@@ -73,6 +74,15 @@
     </div>
   </div>
 
+
+  <!-- Viewer Mode Banner for Phones -->
+  <div class="viewer-mode-banner" id="viewer-mode-banner" style="display:none;" role="status" aria-live="polite">
+    <div class="viewer-mode-banner-content">
+      <svg class="viewer-mode-banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span class="viewer-mode-banner-text">Режим просмотра. Для редактирования откройте на планшете или компьютере</span>
+    </div>
+    <button class="viewer-mode-banner-close" id="btn-close-viewer-banner" onclick="dismissViewerBanner()" title="Закрыть" aria-label="Закрыть">&times;</button>
+  </div>
 
   <!-- Studio Header -->
   <header class="studio-header">
