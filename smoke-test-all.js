@@ -21,9 +21,15 @@ let passed = true;
 
 setTimeout(async () => {
   try {
-    const listRes = await fetch('http://127.0.0.1:9222/json');
-    const tabs = await listRes.json();
-    const tab = tabs.find(t => t.url && t.url.includes('screen=3d')) || tabs[0];
+    let tabs = null;
+    for (let retry = 0; retry < 25; retry++) {
+      try {
+        const listRes = await fetch('http://127.0.0.1:9222/json');
+        tabs = await listRes.json();
+        if (tabs && tabs.length > 0) break;
+      } catch (e) { await new Promise(r => setTimeout(r, 200)); }
+    }
+    const tab = tabs ? (tabs.find(t => t.url && t.url.includes('screen=3d')) || tabs[0]) : null;
 
     if (!tab || !tab.webSocketDebuggerUrl) {
       throw new Error('Active tab not found');
@@ -253,6 +259,16 @@ setTimeout(async () => {
         console.log('✓ PASS: Favicon, document title, and non-breaking space &nbsp;мм verified');
       } else {
         console.error('✗ FAIL: Typography/Favicon details missing');
+        allPassed = false;
+      }
+
+      // 5. WCAG AA Accent Contrast Test
+      try {
+        const { execSync } = require('child_process');
+        execSync('node tools/test_accent_contrast.js', { stdio: 'inherit', cwd: __dirname });
+        console.log('✓ PASS: WCAG AA accent contrast verified');
+      } catch (e) {
+        console.error('✗ FAIL: WCAG AA accent contrast failed');
         allPassed = false;
       }
 

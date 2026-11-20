@@ -292,12 +292,15 @@ async function main() {
       }
     }
 
+    try { ws.send(JSON.stringify({ id: 999999, method: 'Browser.close' })); } catch (e) {}
     ws.close();
     if (anyFail) {
       console.log('\n❌ EXPECTED TEST FAILURE ON CURRENT UNFIXED LAYOUT (Demonstrating detection of user-reported issues)');
       process.exit(1);
     } else {
       console.log('\n✅ ALL STRICT RULES PASSED');
+      cleanup();
+      process.exit(0);
     }
   } finally {
     cleanup();

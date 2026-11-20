@@ -1,0 +1,226 @@
+[
+  {
+    "id": "house_80",
+    "category": "house",
+    "name": "Одноэтажный дом 80 м²",
+    "subtitle": "1 этаж · 2 спальни · гараж не предусмотрен",
+    "totalArea": 80,
+    "floorsCount": 1,
+    "estimateTotal": 24700000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "cottage_150",
+    "category": "house",
+    "name": "Двухэтажный коттедж 150 м²",
+    "subtitle": "2 этажа · 3 спальни · 2 санузла",
+    "totalArea": 150,
+    "floorsCount": 2,
+    "estimateTotal": 43910000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+  },
+  {
+    "id": "townhouse_3sec",
+    "category": "house",
+    "name": "Таунхаус 3 секции 180 м²",
+    "subtitle": "3 этажа · 3 секции · 60 м² каждая",
+    "totalArea": 180,
+    "floorsCount": 3,
+    "estimateTotal": 54890000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "guesthouse_40",
+    "category": "house",
+    "name": "Гостевой домик с баней",
+    "subtitle": "1 этаж · парная, комната отдыха, санузел",
+    "totalArea": 40,
+    "floorsCount": 1,
+    "estimateTotal": 10670000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "dacha_6x8",
+    "category": "house",
+    "name": "Дача 6×8 м с террасой",
+    "subtitle": "1 этаж · кухня-гостиная, спальня, открытая терраса",
+    "totalArea": 68,
+    "floorsCount": 1,
+    "estimateTotal": 9720000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "garage_2car",
+    "category": "house",
+    "name": "Гараж на 2 авто с мастерской",
+    "subtitle": "1 этаж · бокс на 2 автомобиля, мастерская, стеллажи",
+    "totalArea": 72,
+    "floorsCount": 1,
+    "estimateTotal": 6560000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "office_120",
+    "category": "public",
+    "name": "Небольшой офис",
+    "subtitle": "1 этаж · open-space, переговорная, кабинет руководителя",
+    "totalArea": 120,
+    "floorsCount": 1,
+    "estimateTotal": 26830000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "cafe_30seats",
+    "category": "public",
+    "name": "Кафе на 30 мест с кухней",
+    "subtitle": "1 этаж · обеденный зал, барная стойка, горячий цех",
+    "totalArea": 180,
+    "floorsCount": 1,
+    "estimateTotal": 45010000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "hotel_8rooms",
+    "category": "public",
+    "name": "Мини-отель на 8 номеров",
+    "subtitle": "3 этажа · 8 номеров с санузлами, лобби, зона завтраков",
+    "totalArea": 480,
+    "floorsCount": 3,
+    "estimateTotal": 101890000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "apartment_4fl",
+    "category": "house",
+    "name": "Малоэтажный жилой дом",
+    "subtitle": "4 этажа · 2 подъезда, лестничные клетки, колясочные",
+    "totalArea": 2400,
+    "floorsCount": 4,
+    "estimateTotal": 415200000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "bank_branch",
+    "category": "public",
+    "name": "Отделение банка (образец)",
+    "subtitle": "2 этажа · операционный зал, кассы, зона ожидания, хранилище",
+    "totalArea": 420,
+    "floorsCount": 2,
+    "estimateTotal": 103600000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "admin_building",
+    "category": "public",
+    "name": "Административное здание",
+    "subtitle": "4 этажа · приёмная, рабочие кабинеты, зал заседаний, архив",
+    "totalArea": 1600,
+    "floorsCount": 4,
+    "estimateTotal": 287480000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "university_block",
+    "category": "public",
+    "name": "Учебный корпус университета (образец)",
+    "subtitle": "5 этажей · аудитории, лекционный зал, лаборатории, библиотека",
+    "totalArea": 2990,
+    "floorsCount": 5,
+    "estimateTotal": 647950000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "school_3fl",
+    "category": "public",
+    "name": "Школа",
+    "subtitle": "3 этажа · классы, актовый зал, спортзал, столовая",
+    "totalArea": 1930,
+    "floorsCount": 3,
+    "estimateTotal": 497000000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "kindergarten",
+    "category": "public",
+    "name": "Детский сад",
+    "subtitle": "2 этажа · 4 групповые ячейки, спальни, пищеблок, зал музыки",
+    "totalArea": 1200,
+    "floorsCount": 2,
+    "estimateTotal": 220920000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "clinic_3fl",
+    "category": "public",
+    "name": "Поликлиника",
+    "subtitle": "3 этажа · регистратура, кабинеты врачей, процедурные, лаборатория",
+    "totalArea": 2100,
+    "floorsCount": 3,
+    "estimateTotal": 378340000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "mall_3fl",
+    "category": "public",
+    "name": "Небольшой торговый центр",
+    "subtitle": "3 этажа · торговые галереи, атриум, фудкорт, эскалаторы",
+    "totalArea": 4800,
+    "floorsCount": 3,
+    "estimateTotal": 849700000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
+  },
+  {
+    "id": "complex_zhk",
+    "category": "complex",
+    "name": "ЖК Образец",
+    "subtitle": "Жилой комплекс на 5 корпусов: двор без машин, подземный паркинг, детский сад",
+    "totalArea": 28500,
+    "floorsCount": 6,
+    "estimateTotal": 5643000000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "isComplex": true,
+    "corpuses": [
+      "zhk_corp_a",
+      "zhk_corp_b",
+      "zhk_corp_c",
+      "zhk_corp_d",
+      "zhk_corp_e"
+    ],
+    "hidden": true
+  },
+  {
+    "id": "complex_campus",
+    "category": "complex",
+    "name": "Кампус университета (образец)",
+    "subtitle": "Университетский кампус: учебный и лабораторный корпуса, библиотека, общежитие, спорткомплекс",
+    "totalArea": 14000,
+    "floorsCount": 6,
+    "estimateTotal": 2675400000,
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "isComplex": true,
+    "corpuses": [
+      "campus_main",
+      "campus_lab",
+      "campus_lib",
+      "campus_dorm",
+      "campus_sport"
+    ],
+    "hidden": true
+  }
+]

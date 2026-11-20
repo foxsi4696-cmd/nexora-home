@@ -12,9 +12,15 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
   <!-- Self-Hosted Local Fonts (SIL Open Font License 1.1) -->
+    <!-- Performance: Critical Preloads (Stage 4) -->
+  <link rel="preload" href="tokens.css" as="style">
+  <link rel="preload" href="app.min.css" as="style">
+  <link rel="preload" href="vendor/three.min.js" as="script">
+  <link rel="preload" href="app.js?v=2bc66ed" as="script">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
 
   <!-- Core Design Tokens -->
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="tokens.css">
 
   <!-- Core 3D & Animation Libraries (Local Vendor, Offline) -->
@@ -27,7 +33,8 @@
   <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
-  <script src="nexora-data.js"></script>
+  <script src="js/tools/project_normalizer.js"></script>
+  <script src="nexora-data.js?v=2bc66ed"></script>
   <script src="nexora-projects.js"></script>
   <script src="nexora-builder.js" defer></script>
 
@@ -37,7 +44,17 @@
   <script src="nexora-supabase.js" defer></script>
   <script src="nexora-floors-roof.js"></script>
 
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.min.css">
+  <!-- UI Audit override fixes (flex, overflow, touch targets, tokens) — loaded after app.min.css -->
+  <link rel="stylesheet" href="app.css?v=2bc66ed">
+  <script id="nexora_theme_init">
+    try {
+      if (localStorage.getItem('nexora_theme') === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+        document.body ? document.body.classList.add('dark-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-theme'));
+      }
+    } catch(e) {}
+  </script>
 </head>
 <body>
 
@@ -72,20 +89,28 @@
     <div class="project-meta-pill">
       <span>ПРОЕКТ: <strong>«NEXORA ONE» 108.0 м²</strong></span>
       <span>СТАТУС: <strong>СТАДИЯ АР</strong></span>
-      <span>СМЕТА: <strong id="header-total-estimate" class="mono-num">48 500 000 ₸</strong></span>
+      <span>СМЕТА: <strong id="header-total-estimate" class="mono-num">66 120 000 ₸</strong></span>
     </div>
 
     <div class="header-actions">
       <!-- UI Theme Toggle (Light / Dark) -->
-      <button class="btn-header" id="btn-theme-toggle" onclick="toggleTheme()" title="Тема интерфейса (Светлая / Тёмная)">
-        <span id="theme-toggle-icon">🌙</span>
+              <button class="btn-header" id="btn-desktop-quality-toggle" onclick="if(window.NexoraAdaptiveQuality)window.NexoraAdaptiveQuality.cycleQualityMode();" title="Качество рендеринга (Авто / Низкое / Среднее / Высокое)">
+          <span id="desktop-quality-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <span id="desktop-quality-label">Качество: Авто</span>
+        </button>
+        <button class="btn-header" id="btn-theme-toggle" onclick="toggleTheme()" title="Тема интерфейса (Светлая / Тёмная)">
+        <span id="theme-toggle-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
         <span id="theme-toggle-label">Тёмная тема</span>
       </button>
       <button class="btn-header" onclick="exportCadPDF(false)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Экспорт PDF</span>
       </button>
-      <button class="btn-header primary" onclick="saveProjectSnapshot()">
+      <button class="btn-header" id="btn-header-cloud" onclick="if(window.NexoraSupabaseUI&&window.NexoraSupabaseUI.openAuthModal)window.NexoraSupabaseUI.openAuthModal();else showToast('Облачная синхронизация активна');" title="Облачная синхронизация Supabase">
+        <span id="header-cloud-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+        <span id="header-cloud-label">Облако</span>
+      </button>
+      <button class="btn-header primary" onclick="saveProjectSnapshot()" title="Сохранить проект · feature/redesign · 2bc66ed">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span>Сохранить проект</span>
       </button>
@@ -128,11 +153,6 @@
         <button class="rail-btn" id="rail-btn-estimate" onclick="switchNavScreen('estimate')">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           <span>Смета</span>
-        </button>
-
-        <button class="rail-btn" id="rail-btn-prices" onclick="switchNavScreen('prices')">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3"/><path d="M9 15h3l8.5-8.5a1.5 1.5 0 0 0-3-3L9 12v3"/><line x1="16" x2="19" y1="5" y2="8"/></svg>
-          <span>Прайс</span>
         </button>
         <button class="rail-btn mobile-more-btn" id="rail-btn-more" onclick="toggleMobileMoreSheet(event)" title="Дополнительные разделы">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
@@ -178,11 +198,11 @@
         </div>
 
         <!-- 3D Floor Switcher Bar -->
-        <div class="viewport-floor-bar" id="viewport-floor-bar">
+        <div class="viewport-floor-bar" id="viewport-floor-bar" style="display:none !important;">
           <span class="create-bar-title" id="3d-active-floor-label">Все этажи</span>
           <div id="3d-floor-pills" style="display:inline-flex;gap:3px;align-items:center;"></div>
           <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
-          <button class="mode-pill-btn" id="btn-explode-view" onclick="toggle3DExplodedView()" title="Разнесённый вид по этажам с анимацией">💥 Разнесённый</button>
+          <button class="mode-pill-btn" id="btn-explode-view" onclick="toggle3DExplodedView()" title="Разнесённый вид по этажам с анимацией"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> <span>Разнесённый</span></button>
           <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
           <span style="font-size:10px;color:var(--text-muted);padding:2px 4px;">Актив.&nbsp;этаж:</span>
           <span id="3d-active-floor-badge" style="font-size:11px;font-weight:600;color:var(--gold,#c8a876);padding:2px 6px;background:var(--surface-2);border-radius:4px;"></span>
@@ -191,30 +211,36 @@
         <!-- 3D Creation Toolbar: Стена, Пол, Перекрытие, Куб, Колонна -->
         <div class="viewport-create-bar" id="viewport-create-bar">
           <button class="btn-toggle-create" id="btn-toggle-create-bar" onclick="toggleCreateBarDrawer()" title="Панель создания: Стена, Пол, Перекрытие, Куб, Колонна">
-            <span>🏗️</span> <span class="create-bar-title" style="margin:0 4px;">Создать</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span class="create-bar-title" style="margin:0 4px;">Создать</span>
           </button>
           <div class="create-bar-tools-wrap" id="create-bar-tools-wrap">
             <span class="create-bar-title desktop-only-title">Создать:</span>
             <button class="create-tool-btn" id="btn-create-wall" onclick="set3DCreateTool('wall')" title="Стена: кликните или протяните по сетке 50 мм">
-              <span>🧱</span> <span>Стена</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="15" y1="3" x2="15" y2="9"/><line x1="15" y1="15" x2="15" y2="21"/></svg> <span>Стена</span>
             </button>
             <button class="create-tool-btn" id="btn-create-floor" onclick="set3DCreateTool('floor')" title="Пол: кликните или протяните прямоугольник по сетке 50 мм">
-              <span>📐</span> <span>Пол</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> <span>Пол</span>
             </button>
             <button class="create-tool-btn" id="btn-create-ceiling" onclick="set3DCreateTool('ceiling')" title="Перекрытие: кликните или протяните по сетке 50 мм (отм. +3.10)">
-              <span>🏗️</span> <span>Перекрытие</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="4" rx="1"/><rect x="2" y="16" width="20" height="4" rx="1"/><line x1="6" y1="8" x2="6" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/></svg> <span>Перекрытие</span>
             </button>
             <button class="create-tool-btn" id="btn-create-cube" onclick="set3DCreateTool('cube')" title="Куб: кликните по сетке 50 мм для размещения куба">
-              <span>📦</span> <span>Куб</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> <span>Куб</span>
             </button>
             <button class="create-tool-btn" id="btn-create-column" onclick="set3DCreateTool('column')" title="Колонна: кликните по сетке 50 мм для установки колонны">
-              <span>🏛️</span> <span>Колонна</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="18" y2="3"/><line x1="8" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="6" y1="21" x2="18" y2="21"/></svg> <span>Колонна</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-rect" onclick="set3DCreateTool('rect')" title="Прямоугольник: два клика или ввод размера с клавиатуры">
+              <span>⏹️</span> <span>Прямоугольник</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-pushpull" onclick="set3DCreateTool('pushpull')" title="Тяни/толкай: кликните на плоскость и вытяните объём">
+              <span>⬆️</span> <span>Тяни/толкай</span>
             </button>
           </div>
         </div>
 
         <!-- Interior Style Presets Bar (Stage 9) -->
-        <div class="style-presets-bar" id="style-presets-bar">
+        <div class="style-presets-bar" id="style-presets-bar" style="display:none !important;">
           <span style="font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); padding:2px 4px;">Стиль:</span>
           <button class="style-pill-btn active" id="btn-style-scandi" onclick="applyStylePreset('scandi')" title="Скандинавский: светлый дуб, тёплый лён, натуральные тона">Скандинавский</button>
           <button class="style-pill-btn" id="btn-style-japandi" onclick="applyStylePreset('japandi')" title="Джапанди: тёплый орех, ваби-саби, тактильный грейж">Джапанди</button>
@@ -231,10 +257,10 @@
           <div class="ergo-modal-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
               <div>
-                <h3 style="margin:0; font-size:16px; font-weight:600; color:var(--text);">🛡️ Проверка эргономики и архитектурных норм</h3>
+                <h3 style="margin:0; font-size:16px; font-weight:600; color:var(--text);">Проверка эргономики и архитектурных норм</h3>
                 <p style="margin:4px 0 0; font-size:11.5px; color:var(--text-muted);">Контроль свободных проходов (≥&nbsp;800&nbsp;мм), зон открывания дверей и отсутствия коллизий</p>
               </div>
-              <button class="btn-inspect-act" onclick="toggleErgonomicsPanel(false)" style="padding:4px 10px; font-size:12px;">✕</button>
+              <button class="btn-inspect-act" onclick="toggleErgonomicsPanel(false)" style="padding:4px 10px; font-size:12px;" title="Закрыть"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
             </div>
             <div id="ergo-audit-list">
               <!-- Dynamically populated -->
@@ -261,7 +287,7 @@
             <span class="gizmo-key-badge" style="font-size:10px; font-weight:700;">R</span>
           </button>
           <button class="gizmo-tool-btn" id="btn-gizmo-space" onclick="toggleGizmoSpace()" title="Оси: Глобальные / Локальные [X]">
-            <span id="btn-gizmo-space-label" style="font-size:12px;">🌐</span>
+            <span id="btn-gizmo-space-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
           </button>
           <div class="gizmo-bar-divider gizmo-break-divider"></div>
           <button class="gizmo-tool-btn" id="btn-undo" onclick="undo()" title="Отмена (Ctrl+Z)">
@@ -279,7 +305,7 @@
           </button>
           <div class="gizmo-bar-divider"></div>
           <button class="gizmo-tool-btn" id="btn-gizmo-snap" onclick="toggleGizmoSnap()" title="Привязка к сетке 50 мм">
-            <span id="btn-gizmo-snap-label" style="font-size:12px;">🧲</span>
+            <span id="btn-gizmo-snap-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15v-3a6 6 0 1 1 12 0v3"/><path d="M9 18h6"/><path d="M10 21h4"/></svg></span>
           </button>
           <div class="gizmo-bar-divider"></div>
           <button class="gizmo-tool-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="На весь экран">
@@ -354,22 +380,22 @@
             </button>
             <div class="mobile-popup-menu" id="mobile-camera-menu">
               <div class="mobile-popup-header">Ракурсы камеры</div>
-              <button class="mobile-popup-item" onclick="reset3DCamera('overview'); closeMobileMenus();">👁️ Общий вид</button>
-              <button class="mobile-popup-item" onclick="reset3DCamera('iso'); closeMobileMenus();">📐 Изометрия</button>
-              <button class="mobile-popup-item" onclick="reset3DCamera('top'); closeMobileMenus();">📄 Вид сверху (План)</button>
-              <button class="mobile-popup-item" onclick="reset3DCamera('south'); closeMobileMenus();">🏛️ Южный фасад</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('overview'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Общий вид</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('iso'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Изометрия</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('top'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Вид сверху (План)</button>
+              <button class="mobile-popup-item" onclick="reset3DCamera('south'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Южный фасад</button>
             </div>
           </div>
 
-          <div class="mobile-dropdown-wrap">
+          <div class="mobile-dropdown-wrap" style="display:none !important;">
             <button class="mobile-round-fab" id="btn-mobile-palette-toggle" onclick="toggleMobilePaletteMenu(event)" title="Стили интерьера">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
             </button>
             <div class="mobile-popup-menu" id="mobile-palette-menu">
               <div class="mobile-popup-header">Стиль интерьера</div>
-              <button class="mobile-popup-item" onclick="applyStylePreset('scandi'); closeMobileMenus();">🌿 Скандинавский</button>
-              <button class="mobile-popup-item" onclick="applyStylePreset('japandi'); closeMobileMenus();">🎋 Джапанди</button>
-              <button class="mobile-popup-item" onclick="applyStylePreset('minimalism'); closeMobileMenus();">🏢 Минимализм</button>
+              <button class="mobile-popup-item" onclick="applyStylePreset('scandi'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg> Скандинавский</button>
+              <button class="mobile-popup-item" onclick="applyStylePreset('japandi'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg> Джапанди</button>
+              <button class="mobile-popup-item" onclick="applyStylePreset('minimalism'); closeMobileMenus();"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg> Минимализм</button>
             </div>
           </div>
         </div>
@@ -467,24 +493,24 @@
             <div class="cad-builder-toolbar">
               <div class="cad-builder-group">
                 <span class="cad-toolbar-label">Инструменты:</span>
-                <button class="cad-tool-btn active" id="btn-cad-tool-select" onclick="setBuilderTool('select')" title="Выбор">🎯 Выбор</button>
-                <button class="cad-tool-btn" id="btn-cad-tool-wall" onclick="setBuilderTool('wall')" title="Стена (Shift — ортогонально)">🧱 Стена</button>
-                <button class="cad-tool-btn" id="btn-cad-tool-room" onclick="setBuilderTool('room')" title="Комната (клик по углам, замкните контур)">📐 Комната</button>
-                <button class="cad-tool-btn" id="btn-cad-tool-door" onclick="setBuilderTool('door')" title="Дверь (клик на стену)">🚪 Дверь</button>
-                <button class="cad-tool-btn" id="btn-cad-tool-window" onclick="setBuilderTool('window')" title="Окно (клик на стену)">🪟 Окно</button>
+                <button class="cad-tool-btn active" id="btn-cad-tool-select" onclick="setBuilderTool('select')" title="Выбор"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 18 3-7 7-3L3 3z"/></svg> Выбор</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-wall" onclick="setBuilderTool('wall')" title="Стена (Shift — ортогонально)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg> Стена</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-room" onclick="setBuilderTool('room')" title="Комната (клик по углам, замкните контур)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Комната</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-door" onclick="setBuilderTool('door')" title="Дверь (клик на стену)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><circle cx="15" cy="12" r="1"/></svg> Дверь</button>
+                <button class="cad-tool-btn" id="btn-cad-tool-window" onclick="setBuilderTool('window')" title="Окно (клик на стену)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg> Окно</button>
               </div>
 
               <div class="cad-builder-group">
                 <span class="cad-toolbar-label">Подложка плана:</span>
                 <input type="file" id="underlay-file-input" accept="image/*,.pdf" style="display:none;" onchange="handleUnderlayFileUpload(event)">
-                <button class="cad-tool-btn" onclick="document.getElementById('underlay-file-input').click()">📁 Загрузить план</button>
-                <button class="cad-tool-btn active" id="btn-toggle-underlay" onclick="toggleUnderlayVisibility()" title="Скрыть/Показать">👁</button>
+                <button class="cad-tool-btn" onclick="document.getElementById('underlay-file-input').click()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Загрузить план</button>
+                <button class="cad-tool-btn active" id="btn-toggle-underlay" onclick="toggleUnderlayVisibility()" title="Скрыть/Показать"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 <label class="cad-opacity-wrap" title="Прозрачность">
                   <span id="underlay-opacity-label">50%</span>
                   <input type="range" id="underlay-opacity-slider" min="0" max="100" value="50" oninput="setUnderlayOpacity(this.value)">
                 </label>
-                <button class="cad-tool-btn" id="btn-calibrate-underlay" onclick="startUnderlayCalibration()" title="Калибровка масштаба по 2 точкам">📏 Калибровка (2 клика)</button>
-                <button class="cad-tool-btn" onclick="startUnderlayAlignment()" title="Выравнивание плана по линии">🔄 Выровнять</button>
+                <button class="cad-tool-btn" id="btn-calibrate-underlay" onclick="startUnderlayCalibration()" title="Калибровка масштаба по 2 точкам"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0l-11 11a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11-11a1 1 0 0 0 0-1.4z"/></svg> Калибровка (2 клика)</button>
+                <button class="cad-tool-btn" onclick="startUnderlayAlignment()" title="Выравнивание плана по линии"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg> Выровнять</button>
               </div>
 
               <div class="cad-builder-group">
@@ -514,7 +540,7 @@
               <div style="display:flex; gap:6px;">
                 <button class="btn-header" onclick="exportCadSVG()">Экспорт SVG</button>
                 <button class="btn-header" onclick="exportCadPDF(false)">Лист PDF</button>
-                <button class="btn-header" onclick="exportCadPDFAlbum()" title="Все листы АР в один PDF-альбом">📋 Альбом</button>
+                <button class="btn-header" onclick="exportCadPDFAlbum()" title="Все листы АР в один PDF-альбом"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Альбом</button>
               </div>
             </div>
           </div>
@@ -570,22 +596,24 @@
             </div>
 
             <div id="est-savings-banner" class="est-savings-banner" style="display:none;">
-              <span>💡</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-7 7c0 2.5 1.5 4.5 3 6h8c1.5-1.5 3-3.5 3-6a7 7 0 0 0-7-7z"/></svg></span>
               <span><strong>Оптимизация спецификации:</strong> экономия <strong>13 580 000 ₸ (-28%)</strong> без изменения архитектурной планировки (европейские аналоги отделки и мебели)</span>
             </div>
 
-            <table class="clean-table">
-              <thead>
-                <tr id="est-table-header-row">
-                  <th id="est-col-title">Раздел строительной сметы</th>
-                  <th style="width: 220px; text-align: right;">Сумма (₸)</th>
-                  <th style="width: 80px; text-align: right;">Доля</th>
-                </tr>
-              </thead>
-              <tbody id="estimate-table-rows">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
+            <div class="clean-table-wrap" style="width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:12px;">
+              <table class="clean-table">
+                <thead>
+                  <tr id="est-table-header-row">
+                    <th id="est-col-title">Раздел строительной сметы</th>
+                    <th style="width: 220px; text-align: right;">Сумма (₸)</th>
+                    <th style="width: 80px; text-align: right;">Доля</th>
+                  </tr>
+                </thead>
+                <tbody id="estimate-table-rows">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
               <div style="font-size:11.5px; color:var(--text-muted); font-style:italic;" id="est-table-disclaimer">
@@ -610,12 +638,31 @@
                 <p id="project-view-subheading">Создание проектов с нуля, выбор шаблонов, сохранение в IndexedDB, экспорт и импорт .nexora.json</p>
               </div>
               <div style="display:flex; gap:8px;">
-                <button class="project-tab-btn active" id="tab-btn-projects" onclick="switchProjectSubTab('projects')">📁 Мои проекты</button>
-                <button class="project-tab-btn" id="tab-btn-passport" onclick="switchProjectSubTab('passport')">📋 Паспорт проекта</button>
+                <button class="project-tab-btn active" id="tab-btn-projects" onclick="switchProjectSubTab('projects')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Мои проекты</button>
+                <button class="project-tab-btn" id="tab-btn-samples" onclick="switchProjectSubTab('samples')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> Примеры</button>
+                <button class="project-tab-btn" id="tab-btn-passport" onclick="switchProjectSubTab('passport')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Паспорт проекта</button>
               </div>
             </div>
 
             <!-- SUB-TAB 1: PROJECTS GALLERY -->
+            <!-- SUB-TAB: SAMPLES GALLERY -->
+            <div id="subtab-view-samples" style="display:none;">
+              <!-- Filter Bar -->
+              <div class="samples-filter-bar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; align-items:center;">
+                <span style="font-size:12px; color:var(--text-muted); margin-right:4px;">Фильтр:</span>
+                <button class="samples-filter-btn active" id="sfilter-all" onclick="filterSamples('all', this)">Все</button>
+                <button class="samples-filter-btn" id="sfilter-house" onclick="filterSamples('house', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Дома</button>
+                <button class="samples-filter-btn" id="sfilter-public" onclick="filterSamples('public', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="18" y2="3"/><line x1="8" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="6" y1="21" x2="18" y2="21"/></svg> Общественные</button>
+                <button class="samples-filter-btn" id="sfilter-complex" onclick="filterSamples('complex', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/></svg> Комплексы</button>
+              </div>
+              <!-- Loading indicator -->
+              <div id="samples-loading" style="text-align:center; padding:40px; color:var(--text-muted); font-size:13px;">
+                <div class="loading-spinner-sm"></div>
+                Загрузка образцов...
+              </div>
+              <!-- Cards grid -->
+              <div class="samples-cards-grid" id="samples-cards-grid" style="display:none;"></div>
+            </div>
             <div id="subtab-view-projects">
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
                 <button class="btn-header primary" onclick="createNewProject('empty')">
@@ -623,10 +670,10 @@
                 </button>
                 <input type="file" id="project-import-input" accept=".json" style="display:none;" onchange="handleProjectFileImport(event)">
                 <button class="btn-header" onclick="document.getElementById('project-import-input').click()">
-                  📥 Импорт .nexora.json
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Импорт .nexora.json
                 </button>
                 <button class="btn-header" onclick="exportCurrentProjectJSON()">
-                  📤 Экспорт .nexora.json
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Экспорт .nexora.json
                 </button>
               </div>
 
@@ -638,6 +685,10 @@
             <!-- SUB-TAB 2: PROJECT PASSPORT -->
             <div id="subtab-view-passport" style="display:none;">
               <table class="dims-table" style="font-size:13px; line-height:2.2;" id="project-passport-table">
+                <tr id="pass-disclaimer-row" style="display:none; background:rgba(217,119,6,0.08);">
+                  <td style="color:#f59e0b; font-weight:600;">Примечание</td>
+                  <td class="val-sans" id="pass-disclaimer" style="color:#f59e0b; font-size:12px;">Учебный образец. Не является проектом реального объекта.</td>
+                </tr>
                 <tr>
                   <td>Наименование объекта</td>
                   <td class="val-sans" id="pass-name">Одноэтажная резиденция «Nexora One»</td>
@@ -691,7 +742,7 @@
                   <td class="val-mono" id="pass-doors-windows">—</td>
                 </tr>
                 <tr>
-                  <td>Итоговый бюджет проекта</td>
+                  <td id="pass-budget-label">Итоговый бюджет проекта</td>
                   <td class="val-mono" id="pass-budget" style="font-weight:700;">48 500 000 ₸</td>
                 </tr>
                 <tr>
@@ -700,6 +751,9 @@
                 </tr>
               </table>
 
+              <div style="text-align:center; padding:8px; font-size:10px; opacity:0.4; color:var(--text-secondary);">
+                Nexora Home v1.1.0 · сборка 2bc66ed
+              </div>
               <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026 · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a> · <a href="licenses.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Лицензии</a></span>
                 <button class="btn-header primary" onclick="switchNavScreen('3d')">
@@ -784,7 +838,7 @@
             </div>
 
             <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); flex-wrap:wrap; gap:8px;">
-              <span>✏️ Отмечены позиции с пользовательскими изменениями цен · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a></span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Отмечены позиции с пользовательскими изменениями цен · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a></span>
               <span>Импорт/экспорт CSV в кодировке UTF-8 с BOM, разделитель точка с запятой (;)</span>
             </div>
           </div>
@@ -800,12 +854,12 @@
           <h4>Инспектор объекта</h4>
           <span class="badge-dim" id="inspector-badge-id" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">ID: #OBJ-101</span>
         </div>
-        <button class="btn-close-drawer" id="btn-close-inspector" onclick="toggleInspectorDrawer(false)" title="Закрыть инспектор">✕</button>
+        <button class="btn-close-drawer" id="btn-close-inspector" onclick="toggleInspectorDrawer(false)" title="Закрыть инспектор"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
       <div class="inspector-body">
         <div id="inspect-empty-card" style="display:none; padding:32px 16px; text-align:center; color:var(--text-muted);">
-          <div style="font-size:32px; margin-bottom:12px; opacity:0.6;">📐</div>
+          <div style="margin-bottom:12px; opacity:0.6;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
           <div style="font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px;">Объект не выбран</div>
           <div style="font-size:11.5px; line-height:1.5;">В проекте нет объектов или ничего не выбрано.<br>Выберите объект в 3D или нарисуйте стены на вкладке Чертежи.</div>
         </div>
@@ -1033,6 +1087,10 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span>Копия</span>
             </button>
+            <button class="btn-inspect-act" id="btn-reset-size" onclick="resetSelectedObjectDimensions()" title="Сбросить размеры к стандартным">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Сброс</span>
+            </button>
             <button class="btn-inspect-act danger" onclick="deleteSelectedObject()" title="Удалить из проекта">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               <span>Удалить</span>
@@ -1133,7 +1191,7 @@
           </div>
         </div>
 
-        <div class="inspect-card" id="inspect-room-lighting-card">
+        <div class="inspect-card" id="inspect-room-lighting-card" style="display:none;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
             <div style="font-size:11.5px; font-weight:600;">Освещение комнаты</div>
             <button class="btn-state-toggle" id="btn-room-light-toggle" onclick="toggleCurrentRoomLighting()">
@@ -1148,7 +1206,7 @@
           </div>
         </div>
 
-        <div class="inspect-card">
+        <div class="inspect-card" id="inspect-mep-params-card" style="display:none;">
           <div style="font-size:11.5px; font-weight:600; margin-bottom:8px;">Инженерные параметры зоны</div>
           <div style="font-size:11px; color:var(--text-muted); line-height:1.6;">
             Приточная вентиляция: 120 м³/ч<br>
@@ -1172,27 +1230,31 @@
           </div>
           <div class="mobile-more-links-grid">
             <button class="mobile-more-item" id="btn-more-cloud" onclick="if(window.NexoraSupabase&&window.NexoraSupabase.openModal)window.NexoraSupabase.openModal();toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">☁️</span>
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
               <span class="more-item-title">Облако и вход</span>
             </button>
             <button class="mobile-more-item" id="btn-more-projects" onclick="switchNavScreen('project');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">📁</span>
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
               <span class="more-item-title">Мои проекты</span>
             </button>
             <button class="mobile-more-item" onclick="switchNavScreen('materials');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🎨</span>
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg></span>
               <span class="more-item-title">Материалы</span>
             </button>
-            <button class="mobile-more-item" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🏷️</span>
-              <span class="more-item-title">Прайс-лист</span>
+            <button class="mobile-more-item" id="rail-btn-prices" onclick="switchNavScreen('prices');toggleMobileMoreSheet(false);">
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+              <span class="more-item-title">Цены и поставщики</span>
+            </button>
+                        <button class="mobile-more-item" id="btn-quality-toggle" onclick="if(window.NexoraAdaptiveQuality)window.NexoraAdaptiveQuality.cycleQualityMode();">
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+              <span class="more-item-title" id="quality-toggle-label">Качество: Авто</span>
             </button>
             <button class="mobile-more-item" onclick="toggleTheme();toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">🌓</span>
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20v-20z"/></svg></span>
               <span class="more-item-title">Сменить тему</span>
             </button>
             <button class="mobile-more-item" onclick="toggleInspectorDrawer(true);toggleMobileMoreSheet(false);">
-              <span class="more-item-icon">⚙️</span>
+              <span class="more-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
               <span class="more-item-title">Свойства</span>
             </button>
           </div>
@@ -1214,28 +1276,36 @@
           </div>
           <div class="mobile-create-grid">
             <button class="mobile-create-item" id="btn-mob-create-wall" onclick="handleMobileCreateItem('wall');">
-              <span class="create-item-icon">🧱</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="15" y1="3" x2="15" y2="9"/><line x1="15" y1="15" x2="15" y2="21"/></svg></span>
               <span class="create-item-title">Стена</span>
             </button>
             <button class="mobile-create-item" id="btn-mob-create-floor" onclick="handleMobileCreateItem('floor');">
-              <span class="create-item-icon">🟫</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
               <span class="create-item-title">Пол</span>
             </button>
             <button class="mobile-create-item" id="btn-mob-create-ceiling" onclick="handleMobileCreateItem('ceiling');">
-              <span class="create-item-icon">🪜</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="4" rx="1"/><rect x="2" y="16" width="20" height="4" rx="1"/><line x1="6" y1="8" x2="6" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/></svg></span>
               <span class="create-item-title">Перекрытие</span>
             </button>
             <button class="mobile-create-item" id="btn-mob-create-cube" onclick="handleMobileCreateItem('cube');">
-              <span class="create-item-icon">🧊</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
               <span class="create-item-title">Куб</span>
             </button>
             <button class="mobile-create-item" id="btn-mob-create-column" onclick="handleMobileCreateItem('column');">
-              <span class="create-item-icon">🏛️</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="18" y2="3"/><line x1="8" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="16" y2="21"/><line x1="6" y1="21" x2="18" y2="21"/></svg></span>
               <span class="create-item-title">Колонна</span>
             </button>
             <button class="mobile-create-item" id="btn-mob-create-furniture" onclick="handleMobileCreateItem('furniture');">
-              <span class="create-item-icon">🛋️</span>
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M5 17v3M19 17v3"/></svg></span>
               <span class="create-item-title">Мебель</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-rect" onclick="handleMobileCreateItem('rect');">
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></span>
+              <span class="create-item-title">Прямоугольник</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-pushpull" onclick="handleMobileCreateItem('pushpull');">
+              <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="18" x2="12" y2="6"/></svg></span>
+              <span class="create-item-title">Тяни/толкай</span>
             </button>
           </div>
         </div>
@@ -1245,19 +1315,39 @@
   <div class="toast-pill" id="toast-pill"></div>
 
   <!-- JavaScript Application Core -->
-  <script src="app.js"></script>
+  <script src="js/camera/sketch_camera.js"></script>
+  <script src="js/camera/room_focus.js"></script>
+  <script src="js/perf/adaptive_quality.js"></script>
+  <script src="js/blueprint/blueprint_generator.js"></script>
+  <script src="js/tools/snap.js"></script>
+  <script src="js/tools/input.js"></script>
+  <script src="js/tools/draw.js"></script>
+  <script src="js/tools/pushpull.js"></script>
+  <script src="app.js?v=2bc66ed"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=5').then(reg => { reg.update(); }).catch(err => {
+        navigator.serviceWorker.register('sw.js?v=2bc66ed').then(reg => {
+          reg.update();
+          const triggerPrecache = () => {
+            if (navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE_SHELL' });
+            }
+          };
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(triggerPrecache, { timeout: 4000 });
+          } else {
+            setTimeout(triggerPrecache, 3000);
+          }
+        }).catch(err => {
           console.warn('ServiceWorker registration failed:', err);
         });
       });
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) { refreshing = true; window.location.reload(); }
+        console.log('[SW] Controller changed to new version');
       });
     }
   </script>

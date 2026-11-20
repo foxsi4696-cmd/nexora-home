@@ -1,0 +1,145 @@
+/**
+ * NEXORA HOME — Core Design Tokens (Redesign v2)
+ * Clean modern architectural engineering palette.
+ * Dark-Green Accent Palette with Warm Gold Accent-2.
+ * Replaced stark cold white with refined architectural alabaster/linen (#FAFBF9 / #F8FAF8).
+ * WCAG AA compliant contrast in both light and dark themes.
+ */
+
+:root {
+  /* Default: Light Theme (Architectural Natural Plaster / Linen) */
+  --bg: #F4F6F4;
+  --surface: #FAFBF9;
+  --surface-2: #EDF2EE;
+  --border: #DFE5DF;
+  --text: #0F172A;
+  --text-muted: #526071;
+  
+  /* Primary Dark-Green Accent */
+  --accent: #166B45;
+  --accent-hover: #1C7F54;
+  --accent-text: #166B45;
+  --accent-soft: rgba(22, 107, 69, 0.10);
+  --focus-ring: #1C7F54;
+  
+  /* Warm Gold Secondary Accent — #9C7832 at 3.93:1 on #FAFBF9 (WCAG AA UI ≥3.0) */
+  --accent-2: #9C7832;
+  --danger: #F2646B;
+  --warning: #F5B544;
+  --success: #4ADE80;
+
+  /* Backward Compatibility Aliases & Architectural Whites */
+  --line: var(--border);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --chrome: var(--surface);
+  --chrome-ink: var(--text);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-hover: var(--surface-2);
+  --bg-active: var(--surface-2);
+  --border-strong: #CBD5E1;
+  --border-subtle: var(--border);
+  --text-light: var(--text-muted);
+  --text-inverse: #F8FAF8;
+  --text-on-accent: #F8FAF8;
+
+  /* 3D Scene Palette Tokens */
+  --col-3d-bg: #EAEFF5;
+  --col-3d-grid: #CBD5E1;
+  --col-3d-grid-sub: #E2E8F0;
+  --col-highlight: var(--accent);
+
+  /* Material Swatch Fallbacks */
+  --col-oak: #C4A47C;
+  --col-oak-dark: #6E492D;
+  --col-ivory: #F8FAFC;
+  --col-graphite: #1E293B;
+  --col-travertine: #D8D2C4;
+  --col-walnut: #533E30;
+  --col-marble: #E2E8F0;
+  --col-concrete: #94A3B8;
+  --col-plaster: #E8ECEF;
+  --col-glass: #CBD5E1;
+  --col-steel: #94A3B8;
+  --col-brass: #D97706;
+  --col-leather: #92400E;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Soft Shadows */
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow: var(--shadow-sm);
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+body.dark-theme {
+  /* Studio Dark Theme (High-End Architectural Atelier) */
+  --bg: #0F1419;
+  --surface: #171E26;
+  --surface-2: #1E2733;
+  --border: #263140;
+  --text: #E8EDF2;
+  --text-muted: #93A1B3;
+  
+  /* Primary Dark-Green Accent in Dark Theme */
+  --accent: #1E7F55;
+  --accent-hover: #25946A;
+  --accent-text: #4CC38A;
+  --accent-soft: rgba(76, 195, 138, 0.14);
+  --focus-ring: #4CC38A;
+  
+  /* Neutral Warm Gold Secondary Accent (No Blue) — #C9A24B at 7.0:1 on dark bg */
+  --accent-2: #C9A24B;
+  --warning: #F5B544;
+  --success: #4ADE80;
+
+  /* Backward Compatibility Aliases & Architectural Whites */
+  --line: var(--border);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --chrome: var(--surface);
+  --chrome-ink: var(--text);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-hover: var(--surface-2);
+  --bg-active: var(--surface-2);
+  --border-strong: #3A4759;
+  --border-subtle: var(--border);
+  --text-light: var(--text-muted);
+  --text-inverse: #0F1419;
+  --text-on-accent: #F8FAF8;
+
+  /* 3D Scene Palette Tokens */
+  --col-3d-bg: #0F1419;
+  --col-3d-grid: #263140;
+  --col-3d-grid-sub: #171E26;
+  --col-highlight: var(--accent);
+
+  /* Soft Shadows (Dark) */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 20px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow: var(--shadow-sm);
+}

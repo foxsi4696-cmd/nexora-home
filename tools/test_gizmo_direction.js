@@ -48,6 +48,8 @@ async function main() {
       } catch (e) {}
     }
 
+    if (!wsUrl) throw new Error('Could not find active DevTools tab on port ' + PORT);
+
     const ws = new WebSocket(wsUrl);
     await new Promise(r => ws.on('open', r));
 
@@ -138,7 +140,10 @@ async function main() {
     }
 
     console.log('✅ ALL GIZMO ANGLE AND SPACE TESTS PASSED SUCCESSFULLY (0°, 90°, 180°, 270°)!');
+    try { ws.send(JSON.stringify({ id: 999999, method: 'Browser.close' })); } catch (e) {}
     ws.close();
+    cleanup();
+    process.exit(0);
   } finally {
     cleanup();
   }

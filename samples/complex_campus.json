@@ -1,0 +1,345 @@
+{
+  "id": "sample_complex_campus",
+  "isSample": true,
+  "isComplex": true,
+  "createdAt": "2026-11-09T00:00:00.000Z",
+  "updatedAt": "2026-11-09T00:00:00.000Z",
+  "name": "Кампус университета (образец)",
+  "subtitle": "Университетский кампус: учебный и лабораторный корпуса, библиотека, общежитие, спорткомплекс",
+  "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+  "projectMeta": {
+    "name": "Кампус университета (образец)",
+    "type": "Университетский кампус",
+    "totalArea": 14000,
+    "livingArea": 4000,
+    "floorsCount": 6,
+    "ceilingHeight": 3.3,
+    "bedroomsCount": 200,
+    "bathroomsCount": 80,
+    "currency": "₸",
+    "version": "7.0"
+  },
+  "complexPassport": {
+    "totalArea": 14000,
+    "floorsCountMax": 6,
+    "corpusesCount": 5,
+    "studentsCapacity": 2500,
+    "dormitoryBeds": 400,
+    "campusTerritoryArea": 52000,
+    "sportsFacilitiesArea": 2000,
+    "libraryBookCapacity": 150000
+  },
+  "corpuses": [
+    "campus_main",
+    "campus_lab",
+    "campus_lib",
+    "campus_dorm",
+    "campus_sport"
+  ],
+  "estimateByCorpus": {
+    "campus_main": 735000000,
+    "campus_lab": 420000000,
+    "campus_lib": 315000000,
+    "campus_dorm": 840000000,
+    "campus_sport": 420000000
+  },
+  "floors": [
+    {
+      "id": "floor_1",
+      "index": 1,
+      "name": "1-й этаж",
+      "elevation": 0,
+      "height": 3.3,
+      "visible": true,
+      "active": true
+    },
+    {
+      "id": "floor_2",
+      "index": 2,
+      "name": "2-й этаж",
+      "elevation": 3.3,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_3",
+      "index": 3,
+      "name": "3-й этаж",
+      "elevation": 6.6,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_4",
+      "index": 4,
+      "name": "4-й этаж",
+      "elevation": 9.899999999999999,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_5",
+      "index": 5,
+      "name": "5-й этаж",
+      "elevation": 13.2,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_6",
+      "index": 6,
+      "name": "6-й этаж",
+      "elevation": 16.5,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    }
+  ],
+  "objects": [
+    {
+      "id": "campus_ground",
+      "type": "floor",
+      "floor": 1,
+      "position": {
+        "x": 120,
+        "y": 0,
+        "z": 90
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 350,
+      "width": 300,
+      "height": 0.1,
+      "thickness": 0.1,
+      "material": "mat_concrete",
+      "points": [
+        {
+          "x": -50,
+          "z": -50
+        },
+        {
+          "x": 300,
+          "z": -50
+        },
+        {
+          "x": 300,
+          "z": 250
+        },
+        {
+          "x": -50,
+          "z": 250
+        }
+      ],
+      "area": 105000,
+      "name": "Пользовательский пол",
+      "floorMatId": "oak",
+      "pricePerM2": 22000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_main",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 60,
+        "y": 8.25,
+        "z": 50
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 50,
+      "width": 25,
+      "height": 16.5,
+      "thickness": 25,
+      "material": "plaster",
+      "label": "Главный учебный корпус (5 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_lab",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 140,
+        "y": 6.6,
+        "z": 50
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 40,
+      "width": 22,
+      "height": 13.2,
+      "thickness": 22,
+      "material": "plaster",
+      "label": "Лабораторный корпус (4 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_lib",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 60,
+        "y": 5,
+        "z": 120
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 35,
+      "width": 20,
+      "height": 10,
+      "thickness": 20,
+      "material": "plaster",
+      "label": "Научная библиотека (3 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_dorm",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 140,
+        "y": 9.9,
+        "z": 125
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 45,
+      "width": 22,
+      "height": 19.8,
+      "thickness": 22,
+      "material": "plaster",
+      "label": "Общежитие (6 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    },
+    {
+      "id": "box_sport",
+      "type": "column",
+      "floor": 1,
+      "position": {
+        "x": 210,
+        "y": 4.5,
+        "z": 85
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "length": 45,
+      "width": 28,
+      "height": 9,
+      "thickness": 28,
+      "material": "plaster",
+      "label": "Спорткомплекс (2 эт)",
+      "pricePerM2": 12000,
+      "priceStatus": "ориентировочно",
+      "priceMissing": false
+    }
+  ],
+  "rooms": [],
+  "openings": [],
+  "furnitureItems": [],
+  "estimate": {
+    "breakdown": [
+      {
+        "category": "Строительные и кладочные материалы",
+        "sum": 1638000000,
+        "percent": 61,
+        "desc": "Фундамент, монолитный каркас, перекрытия"
+      },
+      {
+        "category": "Чистовая отделка и напольные покрытия",
+        "sum": 409500000,
+        "percent": 15,
+        "desc": "Фасадные системы, штукатурка, керамогранит"
+      },
+      {
+        "category": "Мебель и сантехническое оборудование",
+        "sum": 0,
+        "percent": 0,
+        "desc": "Меблировка МОП, сантехнические приборы"
+      },
+      {
+        "category": "Инженерные системы и коммуникации",
+        "sum": 409500000,
+        "percent": 15,
+        "desc": "ИТП, лифты, электроснабжение, вентиляция"
+      },
+      {
+        "category": "Дизайнерское освещение и декор",
+        "sum": 218400000,
+        "percent": 8,
+        "desc": "Освещение фасадов, МОП и придомовой территории"
+      }
+    ],
+    "summary": {
+      "constructionMaterials": 1638000000,
+      "interiorFinishing": 409500000,
+      "furnitureAppliances": 0,
+      "engineeringInstall": 409500000,
+      "lightingDecor": 218400000,
+      "totalFurnitureAndEquipment": 627900000,
+      "grandTotal": 2675400000
+    }
+  },
+  "walls": []
+}

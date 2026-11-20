@@ -1,6 +1,6 @@
 /**
  * NEXORA HOME — Service Worker
- * Version: 1.0.0
+ * Version: 1.1.0
  * Features:
  * - App shell caching for offline launch & rapid booting
  * - Immediate activation on updates (skipWaiting + clients.claim, no version locking)
@@ -9,7 +9,7 @@
  * - Cache-first for immutable vendor libraries and local fonts
  */
 
-const CACHE_NAME = 'nexora-shell-v7';
+const CACHE_NAME = 'nexora-shell-v10';
 
 const APP_SHELL_URLS = [
   './',
@@ -31,18 +31,22 @@ const APP_SHELL_URLS = [
   './nexora-data.js',
   './nexora-projects.js',
   './nexora-builder.js',
-  './nexora-floors-roof.js'
+  './nexora-floors-roof.js',
+  './samples/index.json'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'PRECACHE_SHELL') {
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL_URLS).catch((err) => {
-        console.warn('[SW] Non-critical error precaching app shell:', err);
+      cache.addAll(APP_SHELL_URLS).catch((err) => {
+        console.warn('[SW] Idle precaching notice:', err);
       });
-    })
-  );
+    });
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -79,8 +83,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML and prices.json: Network-first to always pick up fresh updates, falling back to cache offline
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '' || url.pathname.endsWith('.html') || url.pathname.endsWith('prices.json')) {
+  // HTML and prices.json and samples/: Network-first to always pick up fresh updates, falling back to cache offline
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '' || url.pathname.endsWith('.html') || url.pathname.endsWith('prices.json') || url.pathname.startsWith('/samples/') || url.pathname.endsWith('samples/index.json')) {
     event.respondWith(
       fetch(req)
         .then((networkRes) => {

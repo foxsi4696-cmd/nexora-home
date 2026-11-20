@@ -1,0 +1,1331 @@
+{
+  "id": "sample_townhouse_3sec",
+  "isSample": true,
+  "createdAt": "2026-11-09T00:00:00.000Z",
+  "updatedAt": "2026-11-10T00:00:00.000Z",
+  "name": "Таунхаус 3 секции 180 м²",
+  "projectMeta": {
+    "name": "Таунхаус 3 секции 180 м²",
+    "totalArea": 180,
+    "floorsCount": 3,
+    "ceilingHeight": 3,
+    "version": "7.0",
+    "estimateTotal": 54890000
+  },
+  "floors": [
+    {
+      "id": "floor_1",
+      "index": 1,
+      "name": "1-й этаж",
+      "elevation": 0,
+      "height": 3,
+      "visible": true,
+      "active": true
+    },
+    {
+      "id": "floor_2",
+      "index": 2,
+      "name": "2-й этаж",
+      "elevation": 3,
+      "height": 3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_3",
+      "index": 3,
+      "name": "3-й этаж",
+      "elevation": 6,
+      "height": 3,
+      "visible": true,
+      "active": false
+    }
+  ],
+  "walls": [
+    {
+      "id": "w_f1_n",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 0
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f1_s",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 6
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f1_w",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f1_e",
+      "floor": 1,
+      "start": {
+        "x": 18,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f1_sec1",
+      "floor": 1,
+      "start": {
+        "x": 6,
+        "z": 0
+      },
+      "end": {
+        "x": 6,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    },
+    {
+      "id": "w_f1_sec2",
+      "floor": 1,
+      "start": {
+        "x": 12,
+        "z": 0
+      },
+      "end": {
+        "x": 12,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    },
+    {
+      "id": "w_f2_n",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 0
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f2_s",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 6
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f2_w",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f2_e",
+      "floor": 2,
+      "start": {
+        "x": 18,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f2_sec1",
+      "floor": 2,
+      "start": {
+        "x": 6,
+        "z": 0
+      },
+      "end": {
+        "x": 6,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    },
+    {
+      "id": "w_f2_sec2",
+      "floor": 2,
+      "start": {
+        "x": 12,
+        "z": 0
+      },
+      "end": {
+        "x": 12,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    },
+    {
+      "id": "w_f3_n",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 0
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f3_s",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 6
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f3_w",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f3_e",
+      "floor": 3,
+      "start": {
+        "x": 18,
+        "z": 0
+      },
+      "end": {
+        "x": 18,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.3
+    },
+    {
+      "id": "w_f3_sec1",
+      "floor": 3,
+      "start": {
+        "x": 6,
+        "z": 0
+      },
+      "end": {
+        "x": 6,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    },
+    {
+      "id": "w_f3_sec2",
+      "floor": 3,
+      "start": {
+        "x": 12,
+        "z": 0
+      },
+      "end": {
+        "x": 12,
+        "z": 6
+      },
+      "height": 3,
+      "thickness": 0.25
+    }
+  ],
+  "rooms": [
+    {
+      "id": "rm_f1_s1",
+      "floor": 1,
+      "name": "Гостиная с кухней (Секция 1)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 6
+        },
+        {
+          "x": 0,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f1_s2",
+      "floor": 1,
+      "name": "Гостиная с кухней (Секция 2)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 6
+        },
+        {
+          "x": 6,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f1_s3",
+      "floor": 1,
+      "name": "Гостиная с кухней (Секция 3)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 6
+        },
+        {
+          "x": 12,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f2_s1",
+      "floor": 2,
+      "name": "Спальня (Секция 1)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 6
+        },
+        {
+          "x": 0,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f2_s2",
+      "floor": 2,
+      "name": "Спальня (Секция 2)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 6
+        },
+        {
+          "x": 6,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f2_s3",
+      "floor": 2,
+      "name": "Спальня (Секция 3)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 6
+        },
+        {
+          "x": 12,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f3_s1",
+      "floor": 3,
+      "name": "Мансардный кабинет (Секция 1)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 6,
+          "z": 6
+        },
+        {
+          "x": 0,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f3_s2",
+      "floor": 3,
+      "name": "Мансардный кабинет (Секция 2)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 6,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 12,
+          "z": 6
+        },
+        {
+          "x": 6,
+          "z": 6
+        }
+      ]
+    },
+    {
+      "id": "rm_f3_s3",
+      "floor": 3,
+      "name": "Мансардный кабинет (Секция 3)",
+      "w": 6000,
+      "d": 6000,
+      "h": 3000,
+      "area": 20,
+      "points": [
+        {
+          "x": 12,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 0
+        },
+        {
+          "x": 18,
+          "z": 6
+        },
+        {
+          "x": 12,
+          "z": 6
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "fl_f1",
+      "type": "floor",
+      "floor": 1,
+      "length": 18,
+      "width": 6,
+      "height": 0.2,
+      "position": {
+        "x": 9,
+        "y": 0.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "dr_f1_s1",
+      "type": "door",
+      "floor": 1,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 3,
+        "y": 1.05,
+        "z": 6
+      }
+    },
+    {
+      "id": "win_f1_s1_n",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 2,
+        "y": 1.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f1_s1_s",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 4.5,
+        "y": 1.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f1_s1_sofa",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.9,
+      "height": 0.8,
+      "position": {
+        "x": 3,
+        "y": 0.4,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f1_s1_kitch",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.6,
+      "width": 0.6,
+      "height": 2.1,
+      "position": {
+        "x": 1.5,
+        "y": 1.05,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_f1_s1_table",
+      "type": "cube",
+      "floor": 1,
+      "length": 1.4,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 4.2,
+        "y": 0.375,
+        "z": 2.5
+      }
+    },
+    {
+      "id": "dr_f1_s2",
+      "type": "door",
+      "floor": 1,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 9,
+        "y": 1.05,
+        "z": 6
+      }
+    },
+    {
+      "id": "win_f1_s2_n",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 8,
+        "y": 1.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f1_s2_s",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 10.5,
+        "y": 1.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f1_s2_sofa",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.9,
+      "height": 0.8,
+      "position": {
+        "x": 9,
+        "y": 0.4,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f1_s2_kitch",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.6,
+      "width": 0.6,
+      "height": 2.1,
+      "position": {
+        "x": 7.5,
+        "y": 1.05,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_f1_s2_table",
+      "type": "cube",
+      "floor": 1,
+      "length": 1.4,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 10.2,
+        "y": 0.375,
+        "z": 2.5
+      }
+    },
+    {
+      "id": "dr_f1_s3",
+      "type": "door",
+      "floor": 1,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 15,
+        "y": 1.05,
+        "z": 6
+      }
+    },
+    {
+      "id": "win_f1_s3_n",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 14,
+        "y": 1.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f1_s3_s",
+      "type": "window",
+      "floor": 1,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 16.5,
+        "y": 1.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f1_s3_sofa",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.9,
+      "height": 0.8,
+      "position": {
+        "x": 15,
+        "y": 0.4,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f1_s3_kitch",
+      "type": "cube",
+      "floor": 1,
+      "length": 2.6,
+      "width": 0.6,
+      "height": 2.1,
+      "position": {
+        "x": 13.5,
+        "y": 1.05,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_f1_s3_table",
+      "type": "cube",
+      "floor": 1,
+      "length": 1.4,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 16.2,
+        "y": 0.375,
+        "z": 2.5
+      }
+    },
+    {
+      "id": "fl_f2",
+      "type": "floor",
+      "floor": 2,
+      "length": 18,
+      "width": 6,
+      "height": 0.2,
+      "position": {
+        "x": 9,
+        "y": 3.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "dr_f2_s1",
+      "type": "door",
+      "floor": 2,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 3,
+        "y": 4.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f2_s1_n",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 2,
+        "y": 4.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f2_s1_s",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 4.5,
+        "y": 4.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f2_s1_bed",
+      "type": "cube",
+      "floor": 2,
+      "length": 2,
+      "width": 1.6,
+      "height": 0.85,
+      "position": {
+        "x": 3,
+        "y": 3.425,
+        "z": 2.2
+      }
+    },
+    {
+      "id": "furn_f2_s1_ward",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 1,
+        "y": 4.1,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f2_s1_desk",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.6,
+      "height": 0.75,
+      "position": {
+        "x": 4.5,
+        "y": 3.375,
+        "z": 4.5
+      }
+    },
+    {
+      "id": "dr_f2_s2",
+      "type": "door",
+      "floor": 2,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 9,
+        "y": 4.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f2_s2_n",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 8,
+        "y": 4.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f2_s2_s",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 10.5,
+        "y": 4.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f2_s2_bed",
+      "type": "cube",
+      "floor": 2,
+      "length": 2,
+      "width": 1.6,
+      "height": 0.85,
+      "position": {
+        "x": 9,
+        "y": 3.425,
+        "z": 2.2
+      }
+    },
+    {
+      "id": "furn_f2_s2_ward",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 7,
+        "y": 4.1,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f2_s2_desk",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.6,
+      "height": 0.75,
+      "position": {
+        "x": 10.5,
+        "y": 3.375,
+        "z": 4.5
+      }
+    },
+    {
+      "id": "dr_f2_s3",
+      "type": "door",
+      "floor": 2,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 15,
+        "y": 4.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f2_s3_n",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 14,
+        "y": 4.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f2_s3_s",
+      "type": "window",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 16.5,
+        "y": 4.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f2_s3_bed",
+      "type": "cube",
+      "floor": 2,
+      "length": 2,
+      "width": 1.6,
+      "height": 0.85,
+      "position": {
+        "x": 15,
+        "y": 3.425,
+        "z": 2.2
+      }
+    },
+    {
+      "id": "furn_f2_s3_ward",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.8,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 13,
+        "y": 4.1,
+        "z": 4
+      }
+    },
+    {
+      "id": "furn_f2_s3_desk",
+      "type": "cube",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.6,
+      "height": 0.75,
+      "position": {
+        "x": 16.5,
+        "y": 3.375,
+        "z": 4.5
+      }
+    },
+    {
+      "id": "fl_f3",
+      "type": "floor",
+      "floor": 3,
+      "length": 18,
+      "width": 6,
+      "height": 0.2,
+      "position": {
+        "x": 9,
+        "y": 6.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "dr_f3_s1",
+      "type": "door",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 3,
+        "y": 7.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f3_s1_n",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 2,
+        "y": 7.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f3_s1_s",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 4.5,
+        "y": 7.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f3_s1_work",
+      "type": "cube",
+      "floor": 3,
+      "length": 1.6,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 3,
+        "y": 6.375,
+        "z": 3
+      }
+    },
+    {
+      "id": "furn_f3_s1_book",
+      "type": "cube",
+      "floor": 3,
+      "length": 2,
+      "width": 0.4,
+      "height": 2,
+      "position": {
+        "x": 1.2,
+        "y": 7,
+        "z": 2
+      }
+    },
+    {
+      "id": "furn_f3_s1_armchair",
+      "type": "cube",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.9,
+      "height": 0.85,
+      "position": {
+        "x": 4.5,
+        "y": 6.425,
+        "z": 4
+      }
+    },
+    {
+      "id": "dr_f3_s2",
+      "type": "door",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 9,
+        "y": 7.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f3_s2_n",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 8,
+        "y": 7.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f3_s2_s",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 10.5,
+        "y": 7.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f3_s2_work",
+      "type": "cube",
+      "floor": 3,
+      "length": 1.6,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 9,
+        "y": 6.375,
+        "z": 3
+      }
+    },
+    {
+      "id": "furn_f3_s2_book",
+      "type": "cube",
+      "floor": 3,
+      "length": 2,
+      "width": 0.4,
+      "height": 2,
+      "position": {
+        "x": 7.2,
+        "y": 7,
+        "z": 2
+      }
+    },
+    {
+      "id": "furn_f3_s2_armchair",
+      "type": "cube",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.9,
+      "height": 0.85,
+      "position": {
+        "x": 10.5,
+        "y": 6.425,
+        "z": 4
+      }
+    },
+    {
+      "id": "dr_f3_s3",
+      "type": "door",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.2,
+      "height": 2.1,
+      "position": {
+        "x": 15,
+        "y": 7.05,
+        "z": 3
+      }
+    },
+    {
+      "id": "win_f3_s3_n",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 14,
+        "y": 7.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_f3_s3_s",
+      "type": "window",
+      "floor": 3,
+      "length": 1.8,
+      "width": 0.25,
+      "height": 1.5,
+      "position": {
+        "x": 16.5,
+        "y": 7.5,
+        "z": 6
+      }
+    },
+    {
+      "id": "furn_f3_s3_work",
+      "type": "cube",
+      "floor": 3,
+      "length": 1.6,
+      "width": 0.8,
+      "height": 0.75,
+      "position": {
+        "x": 15,
+        "y": 6.375,
+        "z": 3
+      }
+    },
+    {
+      "id": "furn_f3_s3_book",
+      "type": "cube",
+      "floor": 3,
+      "length": 2,
+      "width": 0.4,
+      "height": 2,
+      "position": {
+        "x": 13.2,
+        "y": 7,
+        "z": 2
+      }
+    },
+    {
+      "id": "furn_f3_s3_armchair",
+      "type": "cube",
+      "floor": 3,
+      "length": 0.9,
+      "width": 0.9,
+      "height": 0.85,
+      "position": {
+        "x": 16.5,
+        "y": 6.425,
+        "z": 4
+      }
+    }
+  ],
+  "furnitureItems": [],
+  "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+  "estimate": {
+    "breakdown": [
+      {
+        "category": "Строительные и кладочные материалы",
+        "sum": 32000000,
+        "percent": 58,
+        "desc": "Фундамент, стены, перекрытия, кровля, лестницы"
+      },
+      {
+        "category": "Чистовая отделка и напольные покрытия",
+        "sum": 7200000,
+        "percent": 13,
+        "desc": "Штукатурка, покраска, паркет, плитка"
+      },
+      {
+        "category": "Мебель и сантехническое оборудование",
+        "sum": 11940000,
+        "percent": 22,
+        "desc": "Мебель, сантехника, бытовая техника на 3 секции"
+      },
+      {
+        "category": "Инженерные системы и коммуникации",
+        "sum": 2800000,
+        "percent": 5,
+        "desc": "Электрика, отопление, водоснабжение, вентиляция"
+      },
+      {
+        "category": "Дизайнерское освещение и декор",
+        "sum": 950000,
+        "percent": 2,
+        "desc": "Светильники, декоративные элементы"
+      }
+    ],
+    "summary": {
+      "constructionMaterials": 32000000,
+      "interiorFinishing": 7200000,
+      "furnitureAppliances": 11940000,
+      "engineeringInstall": 2800000,
+      "lightingDecor": 950000,
+      "totalFurnitureAndEquipment": 15690000,
+      "grandTotal": 54890000
+    }
+  }
+}

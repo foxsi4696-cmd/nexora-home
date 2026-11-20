@@ -70,6 +70,25 @@
     }
     render3DFloorPills();
     sync3DFloorVisibility();
+    // Stage 3: smooth camera fly to selected floor
+    if (floorIdOrAll !== 'all' && typeof global.flyCameraToSmooth === 'function') {
+      const floors = global.NexoraBuilder.getFloors();
+      const fl = floors.find(f => f.id === floorIdOrAll);
+      if (fl) {
+        const floorY = (fl.index - 1) * (fl.height || 3.0);
+        const targetY = floorY + (fl.height || 3.0) * 0.5;
+        const curPos = (global.camera) ? global.camera.position : null;
+        const curTgt = (global.orbitControls) ? global.orbitControls.target : null;
+        if (curPos && curTgt) {
+          const dist = Math.max(8, curPos.distanceTo(curTgt));
+          global.flyCameraToSmooth(
+            new THREE.Vector3(curPos.x, targetY + dist * 0.6, curPos.z),
+            new THREE.Vector3(curTgt.x, targetY, curTgt.z),
+            700
+          );
+        }
+      }
+    }
   }
   global.set3DFloorView = set3DFloorView;
 
@@ -78,6 +97,25 @@
   // Filters wallsGroup / doorsGroup / furnitureGroup meshes by floorId.
 
   function sync3DFloorVisibility() {
+    // Stage A: Entire building is always visible in 3D (activeFloor = 'all' in 3D)
+    // Floor filtering is reserved strictly for 'blueprints' CAD sheets
+    const isBlueprints = typeof currentCadSheetKey !== 'undefined' && currentCadSheetKey !== 'all';
+    const is3D = typeof currentNavScreen === 'undefined' || currentNavScreen === '3d';
+    if (is3D && !isBlueprints) {
+      const wg = global._nexora3D_wallsGroup;
+      const rg = global._nexora3D_roofGroup;
+      const dg = global._nexora3D_doorsGroup;
+      const fg = global._nexora3D_furnitureGroup;
+      [wg, rg, dg, fg].forEach(group => {
+        if (!group) return;
+        group.traverse(mesh => {
+          if (mesh.isMesh || mesh.isGroup) {
+            mesh.visible = true;
+          }
+        });
+      });
+      return;
+    }
     const builder = global.NexoraBuilder;
     if (!builder) return;
 

@@ -104,14 +104,15 @@
     header.studio-header {
       height: 48px;
       min-height: 48px;
-      background: var(--chrome);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 16px;
       z-index: 100;
-      color: var(--chrome-ink);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
 
     .brand-wrap {
@@ -121,50 +122,58 @@
     }
 
     .logo-mark {
-      width: 22px;
-      height: 22px;
-      border: 1.5px solid var(--chrome-ink);
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: center;
+      color: var(--accent);
     }
     .logo-mark svg {
-      width: 14px;
-      height: 14px;
-      stroke: var(--col-ivory);
+      width: 15px;
+      height: 15px;
+      stroke: var(--accent);
     }
 
     .brand-title {
-      font-family: var(--font-display);
-      font-size: 19px;
+      font-family: var(--font-sans);
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 2.2px;
-      color: var(--chrome-ink);
+      letter-spacing: 0.5px;
+      color: var(--text);
     }
     .brand-sub {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 600;
-      letter-spacing: 1.6px;
-      color: #A69E90;
+      letter-spacing: 1px;
+      color: var(--accent);
       text-transform: uppercase;
-      margin-left: 2px;
+      margin-left: 4px;
     }
 
     .project-meta-pill {
       display: flex;
       align-items: center;
-      gap: 16px;
-      font-size: 11.5px;
-      color: #A69E90;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0 16px;
-      height: 26px;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 14px;
+      height: 28px;
     }
     .project-meta-pill strong {
-      color: var(--chrome-ink);
+      color: var(--text);
       font-weight: 600;
       margin-left: 4px;
+    }
+    #header-total-estimate {
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .header-actions {
@@ -174,10 +183,10 @@
     }
 
     .btn-header {
-      background: #36312C;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius);
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
       font-family: var(--font-sans);
       font-size: 11.5px;
       font-weight: 500;
@@ -187,16 +196,17 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: all 0.15s ease;
     }
     .btn-header:hover {
-      background: #423C36;
-      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--border);
+      color: var(--text);
     }
     .btn-header.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: var(--chrome-ink);
+      color: var(--text-on-accent);
+      font-weight: 600;
     }
     .btn-header.primary:hover {
       background: var(--accent-hover);
@@ -214,25 +224,26 @@
     aside.nav-rail {
       width: 72px;
       min-width: 72px;
-      background: var(--chrome);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 12px 0;
       z-index: 50;
+      box-shadow: var(--shadow-sm);
     }
 
     .rail-items {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       width: 100%;
       align-items: center;
     }
 
     .rail-btn {
-      width: 58px;
+      width: 60px;
       height: 52px;
       display: flex;
       flex-direction: column;
@@ -241,34 +252,38 @@
       gap: 4px;
       background: transparent;
       border: none;
-      border-radius: var(--radius);
-      color: #A69E90;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: all 0.15s ease;
       font-family: var(--font-sans);
     }
     .rail-btn svg {
       width: 18px;
       height: 18px;
-      stroke: var(--col-ivory);
+      stroke: var(--text-muted);
+      transition: stroke 0.15s ease;
     }
     .rail-btn span {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 500;
       letter-spacing: 0.1px;
     }
     .rail-btn:hover {
-      background: #36312C;
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .rail-btn:hover svg {
+      stroke: var(--text);
     }
     .rail-btn.active {
-      background: #3B352F;
-      color: var(--chrome-ink);
+      background: var(--surface-2);
+      color: var(--accent);
       font-weight: 600;
-      border-left: 2px solid var(--accent);
+      border-left: 3px solid var(--accent);
     }
     .rail-btn.active svg {
-      stroke: var(--chrome-ink);
+      stroke: var(--accent);
     }
 
     /* Main Content Screen Panels */
@@ -2733,9 +2748,9 @@
         padding: 0 4px env(safe-area-inset-bottom, 0px) 4px !important;
         z-index: 120 !important;
         border-right: none !important;
-        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-        background: var(--chrome) !important;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35) !important;
+        border-top: 1px solid var(--border) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--shadow-md) !important;
       }
       .rail-items {
         display: flex !important;
@@ -3012,3 +3027,466 @@
     body.is-3d-fullscreen .inspector-toggle-fab {
       display: none !important;
     }
+/* ==========================================================================
+   SAMPLES GALLERY & CARDS
+   ========================================================================== */
+.samples-filter-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.samples-filter-btn {
+  padding: 8px 16px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.samples-filter-btn:hover {
+  color: var(--text);
+  border-color: var(--border-hover, #52525b);
+}
+.samples-filter-btn.active {
+  background: var(--surface-2, #27272a);
+  color: var(--gold, #c8a876);
+  border-color: var(--gold, #c8a876);
+  font-weight: 600;
+}
+.samples-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.sample-card {
+  background: var(--surface-1, #18181b);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 10px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.sample-card:hover {
+  border-color: var(--gold, #c8a876);
+  transform: translateY(-2px);
+}
+.sample-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sample-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 4px 0;
+}
+.sample-card-badge {
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface-2, #27272a);
+  color: var(--gold, #c8a876);
+  white-space: nowrap;
+}
+.sample-card-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.sample-card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--bg-subtle);
+  padding: 10px;
+  border-radius: var(--radius);
+}
+.sample-card-estimate {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold, #c8a876);
+  font-family: var(--font-mono, monospace);
+}
+.sample-card-disclaimer {
+  font-size: 11px;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+  border-left: 2px solid #f59e0b;
+  padding: 6px 8px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  line-height: 1.35;
+}
+.sample-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sample-card-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+@media (max-width: 768px) {
+  .samples-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .sample-card-actions {
+    flex-direction: column;
+  }
+  .sample-card-actions button {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================================================
+   STAGE 3: UNIFIED DESIGN SYSTEM — SCREENS, CARDS, INPUTS, TABLES, STATES
+   ========================================================================== */
+
+/* Universal Inputs & Selects */
+input[type="text"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  padding: 8px 12px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  outline: none !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+body:not(.dark-theme) input:focus,
+body:not(.dark-theme) select:focus,
+body:not(.dark-theme) textarea:focus {
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+input:disabled,
+select:disabled,
+button:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+
+/* Button Component Styles */
+.btn-header,
+.project-tab-btn,
+.mode-pill-btn,
+.catalog-filter-pill,
+.subtab-btn {
+  border-radius: var(--radius-sm, 8px) !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-header:hover,
+.project-tab-btn:hover {
+  border-color: var(--accent) !important;
+  color: var(--text) !important;
+}
+
+.btn-header.primary {
+  background: var(--accent) !important;
+  color: var(--text-on-accent) !important;
+  border: 1px solid var(--accent) !important;
+  font-weight: 600 !important;
+}
+
+.btn-header.primary:hover {
+  filter: brightness(1.1);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Card Styling: unified radius-md (12px), soft border and shadow */
+.project-card,
+.material-card,
+.sample-card,
+.catalog-item-card,
+.catalog-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md, 12px) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+}
+
+.project-card:hover,
+.material-card:hover,
+.sample-card:hover,
+.catalog-item-card:hover,
+.catalog-card:hover {
+  border-color: var(--accent) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.project-card.active-project {
+  border-color: var(--accent) !important;
+  background: var(--surface-2) !important;
+  box-shadow: 0 0 0 1px var(--accent) !important;
+}
+
+.project-card-badge,
+.sample-card-badge {
+  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  font-weight: 600 !important;
+}
+
+.sample-card-estimate {
+  color: var(--accent) !important;
+  font-family: var(--font-mono, monospace) !important;
+  font-weight: 700 !important;
+}
+
+.sample-card-stats {
+  background: var(--surface-2) !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* Screen Panels & Containers */
+.screen-panel {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* Tables in Estimate, Prices, Passport */
+table.estimate-table,
+table.price-table,
+table.passport-table,
+.screen-panel table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md, 12px) !important;
+  overflow: hidden !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+table.estimate-table th,
+table.price-table th,
+.screen-panel table th {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+  text-align: left !important;
+  font-size: 12.5px !important;
+}
+
+table.estimate-table td,
+table.price-table td,
+.screen-panel table td {
+  padding: 10px 14px !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  font-size: 13px !important;
+  transition: background 0.12s ease !important;
+}
+
+table.estimate-table tr:last-child td,
+table.price-table tr:last-child td,
+.screen-panel table tr:last-child td {
+  border-bottom: none !important;
+}
+
+table.estimate-table tr:hover td,
+table.price-table tr:hover td,
+.screen-panel table tr:hover td {
+  background: var(--surface-2) !important;
+}
+
+/* Active tabs & pills */
+.project-tab-btn.active,
+.subtab-btn.active,
+.catalog-filter-pill.active {
+  background: var(--surface-2) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+}
+
+/* 3D Viewport Toolbars & Panels */
+.viewport-mode-bar,
+.viewport-gizmo-bar,
+.tool-palette,
+.rooms-panel,
+.inspector-panel {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md, 12px) !important;
+  box-shadow: var(--shadow-md) !important;
+  color: var(--text) !important;
+}
+
+.rooms-panel-header,
+.inspector-panel-header {
+  border-bottom: 1px solid var(--border) !important;
+  background: var(--surface-2) !important;
+  border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0 !important;
+}
+
+/* Empty States */
+.empty-state,
+.inspector-empty-state,
+.catalog-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 32px 20px !important;
+  color: var(--text-muted) !important;
+}
+
+.empty-state svg,
+.inspector-empty-state svg {
+  margin-bottom: 12px !important;
+  stroke: var(--text-muted) !important;
+}
+
+
+/* === UI AUDIT FIXES v1 === */
+
+/* Global horizontal scroll prevention */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+}
+
+/* Off-canvas inspector must not cause horizontal scroll when closed */
+@media (max-width: 1180px) {
+  aside.inspector-dock:not(.drawer-open) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Header layout & responsiveness */
+header.studio-header {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  height: 48px !important;
+  min-height: 48px !important;
+}
+.header-actions {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.btn-header {
+  flex-shrink: 0 !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.btn-header svg {
+  flex-shrink: 0 !important;
+}
+
+/* On screens <= 920px: hide button text labels, leaving 44x44 icon buttons */
+@media (max-width: 920px) {
+  .btn-header span:not(:has(svg)):not([id*="icon"]) {
+    display: none !important;
+  }
+  .btn-header {
+    padding: 0 10px !important;
+  }
+  .project-meta-pill {
+    display: none !important;
+  }
+}
+
+/* А. Смета: перенос длинных сумм и таблица скролла */
+.est-total-num, .est-grand-total { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.est-summary-row { flex-wrap: wrap; gap: 8px; }
+.clean-table-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Б. Паспорт & Dims Table */
+table.dims-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+}
+table.dims-table td, table.dims-table th {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.val-mono {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* В. 3D Toolbar overlap & Touch targets (≤ 1024px & landscape) */
+@media (max-width: 1024px), (max-height: 550px) {
+  .mode-pill-btn {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .viewport-gizmo-bar {
+    top: 56px !important;
+    right: 8px !important;
+  }
+  .viewport-floor-bar {
+    top: 112px !important;
+    right: 8px !important;
+  }
+}
+
+/* Г. Общие overflow-фиксы */
+.screen-panel { overflow-x: hidden; }
+.card, .est-row, .cat-product-card, .mat-swatch-card { min-width: 0; overflow: hidden; }
+.obj-title-text, .product-name-heading, .mat-title, .room-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.inspector-panel .obj-title-text { white-space: normal; overflow-wrap: anywhere; }
+
+/* Е. Текстовые overflow */
+.rail-btn span, .mode-pill-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-filter-pill { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+/* === END UI AUDIT FIXES v1 === */

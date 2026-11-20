@@ -867,6 +867,7 @@
         matOuter: 'facade'
       };
 
+      if (state && state.isSample) state.isSample = false;
       state.walls.push(newWall);
       // Also register in unified objects list
       if (global.NexoraStore && global.NexoraStore.addProjectObject) {

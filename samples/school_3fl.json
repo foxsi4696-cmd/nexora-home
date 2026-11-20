@@ -1,0 +1,1294 @@
+{
+  "id": "sample_school_3fl",
+  "isSample": true,
+  "createdAt": "2026-11-09T00:00:00.000Z",
+  "updatedAt": "2026-11-10T00:00:00.000Z",
+  "name": "Школа (образец)",
+  "projectMeta": {
+    "name": "Школа (образец)",
+    "totalArea": 1930,
+    "floorsCount": 3,
+    "ceilingHeight": 3,
+    "version": "7.0",
+    "estimateTotal": 497000000
+  },
+  "floors": [
+    {
+      "id": "floor_1",
+      "index": 1,
+      "name": "1-й этаж (Вестибюль и столовая)",
+      "elevation": 0,
+      "height": 3.3,
+      "visible": true,
+      "active": true
+    },
+    {
+      "id": "floor_2",
+      "index": 2,
+      "name": "2-й этаж (Учебные классы)",
+      "elevation": 3.3,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    },
+    {
+      "id": "floor_3",
+      "index": 3,
+      "name": "3-й этаж (Учебные классы)",
+      "elevation": 6.6,
+      "height": 3.3,
+      "visible": true,
+      "active": false
+    }
+  ],
+  "walls": [
+    {
+      "id": "w_sch_f1_n",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 0
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f1_s",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 20
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f1_w",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f1_e",
+      "floor": 1,
+      "start": {
+        "x": 32,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f1_c1",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 8.5
+      },
+      "end": {
+        "x": 32,
+        "z": 8.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    },
+    {
+      "id": "w_sch_f1_c2",
+      "floor": 1,
+      "start": {
+        "x": 0,
+        "z": 11.5
+      },
+      "end": {
+        "x": 32,
+        "z": 11.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    },
+    {
+      "id": "w_sch_f2_n",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 0
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f2_s",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 20
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f2_w",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f2_e",
+      "floor": 2,
+      "start": {
+        "x": 32,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f2_c1",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 8.5
+      },
+      "end": {
+        "x": 32,
+        "z": 8.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    },
+    {
+      "id": "w_sch_f2_c2",
+      "floor": 2,
+      "start": {
+        "x": 0,
+        "z": 11.5
+      },
+      "end": {
+        "x": 32,
+        "z": 11.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    },
+    {
+      "id": "w_sch_f3_n",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 0
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f3_s",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 20
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f3_w",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 0
+      },
+      "end": {
+        "x": 0,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f3_e",
+      "floor": 3,
+      "start": {
+        "x": 32,
+        "z": 0
+      },
+      "end": {
+        "x": 32,
+        "z": 20
+      },
+      "height": 3.3,
+      "thickness": 0.35
+    },
+    {
+      "id": "w_sch_f3_c1",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 8.5
+      },
+      "end": {
+        "x": 32,
+        "z": 8.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    },
+    {
+      "id": "w_sch_f3_c2",
+      "floor": 3,
+      "start": {
+        "x": 0,
+        "z": 11.5
+      },
+      "end": {
+        "x": 32,
+        "z": 11.5
+      },
+      "height": 3.3,
+      "thickness": 0.2
+    }
+  ],
+  "rooms": [
+    {
+      "id": "rm_sch_f1_dining",
+      "floor": 1,
+      "name": "Столовая с пищеблоком",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 260,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        },
+        {
+          "x": 0,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f1_sport",
+      "floor": 1,
+      "name": "Спортивный зал",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 240,
+      "points": [
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 8.5
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f1_vest",
+      "floor": 1,
+      "name": "Вестибюль с гардеробом учащихся",
+      "w": 32000,
+      "d": 8500,
+      "h": 3300,
+      "area": 140,
+      "points": [
+        {
+          "x": 0,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 20
+        },
+        {
+          "x": 0,
+          "z": 20
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f2_c1",
+      "floor": 2,
+      "name": "Кабинет математики 201",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 220,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        },
+        {
+          "x": 0,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f2_c2",
+      "floor": 2,
+      "name": "Кабинет физики и химии 202",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 220,
+      "points": [
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 8.5
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f2_rec",
+      "floor": 2,
+      "name": "Рекреация и зона отдыха 2 этажа",
+      "w": 32000,
+      "d": 8500,
+      "h": 3300,
+      "area": 200,
+      "points": [
+        {
+          "x": 0,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 20
+        },
+        {
+          "x": 0,
+          "z": 20
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f3_c1",
+      "floor": 3,
+      "name": "Кабинет математики 301",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 220,
+      "points": [
+        {
+          "x": 0,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        },
+        {
+          "x": 0,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f3_c2",
+      "floor": 3,
+      "name": "Кабинет физики и химии 302",
+      "w": 16000,
+      "d": 8500,
+      "h": 3300,
+      "area": 220,
+      "points": [
+        {
+          "x": 16,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 0
+        },
+        {
+          "x": 32,
+          "z": 8.5
+        },
+        {
+          "x": 16,
+          "z": 8.5
+        }
+      ]
+    },
+    {
+      "id": "rm_sch_f3_rec",
+      "floor": 3,
+      "name": "Рекреация и зона отдыха 3 этажа",
+      "w": 32000,
+      "d": 8500,
+      "h": 3300,
+      "area": 200,
+      "points": [
+        {
+          "x": 0,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 11.5
+        },
+        {
+          "x": 32,
+          "z": 20
+        },
+        {
+          "x": 0,
+          "z": 20
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "fl_sch_f1",
+      "type": "floor",
+      "floor": 1,
+      "length": 32,
+      "width": 20,
+      "height": 0.25,
+      "position": {
+        "x": 16,
+        "y": 0.05,
+        "z": 10
+      }
+    },
+    {
+      "id": "dr_sch_f1_1",
+      "type": "door",
+      "floor": 1,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 8,
+        "y": 1.1,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f1_2",
+      "type": "door",
+      "floor": 1,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 24,
+        "y": 1.1,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f1_3",
+      "type": "door",
+      "floor": 1,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 16,
+        "y": 1.1,
+        "z": 11.5
+      }
+    },
+    {
+      "id": "dr_sch_f1_ent",
+      "type": "door",
+      "floor": 1,
+      "length": 2,
+      "width": 0.3,
+      "height": 2.4,
+      "position": {
+        "x": 16,
+        "y": 1.2,
+        "z": 20
+      }
+    },
+    {
+      "id": "win_sch_f1_1",
+      "type": "window",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 8,
+        "y": 1.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f1_2",
+      "type": "window",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 24,
+        "y": 1.5,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f1_3",
+      "type": "window",
+      "floor": 1,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 12,
+        "y": 1.5,
+        "z": 20
+      }
+    },
+    {
+      "id": "furn_sch_f1_1",
+      "type": "cube",
+      "floor": 1,
+      "name": "Парты ученические ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 0.375,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f1_2",
+      "type": "cube",
+      "floor": 1,
+      "name": "Парты ученические ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 0.375,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f1_3",
+      "type": "cube",
+      "floor": 1,
+      "name": "Доска и стол учителя",
+      "length": 2.4,
+      "width": 0.8,
+      "height": 1,
+      "position": {
+        "x": 8,
+        "y": 0.5,
+        "z": 1.2
+      }
+    },
+    {
+      "id": "furn_sch_f1_4",
+      "type": "cube",
+      "floor": 1,
+      "name": "Столы лабораторные ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 0.375,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f1_5",
+      "type": "cube",
+      "floor": 1,
+      "name": "Столы лабораторные ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 0.375,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f1_6",
+      "type": "cube",
+      "floor": 1,
+      "name": "Шкафы учебных пособий",
+      "length": 3,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 20,
+        "y": 1.1,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_sch_f1_7",
+      "type": "cube",
+      "floor": 1,
+      "name": "Гардеробные вешалки / скамейки",
+      "length": 8,
+      "width": 0.5,
+      "height": 1.8,
+      "position": {
+        "x": 10,
+        "y": 0.9,
+        "z": 16
+      }
+    },
+    {
+      "id": "furn_sch_f1_8",
+      "type": "cube",
+      "floor": 1,
+      "name": "Информационные стенды",
+      "length": 4,
+      "width": 0.1,
+      "height": 1.5,
+      "position": {
+        "x": 20,
+        "y": 1.2,
+        "z": 12
+      }
+    },
+    {
+      "id": "furn_sch_f1_9",
+      "type": "cube",
+      "floor": 1,
+      "name": "Места отдыха рекреации",
+      "length": 3,
+      "width": 0.8,
+      "height": 0.5,
+      "position": {
+        "x": 26,
+        "y": 0.25,
+        "z": 16
+      }
+    },
+    {
+      "id": "fl_sch_f2",
+      "type": "floor",
+      "floor": 2,
+      "length": 32,
+      "width": 20,
+      "height": 0.25,
+      "position": {
+        "x": 16,
+        "y": 3.3499999999999996,
+        "z": 10
+      }
+    },
+    {
+      "id": "dr_sch_f2_1",
+      "type": "door",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 8,
+        "y": 4.4,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f2_2",
+      "type": "door",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 24,
+        "y": 4.4,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f2_3",
+      "type": "door",
+      "floor": 2,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 16,
+        "y": 4.4,
+        "z": 11.5
+      }
+    },
+    {
+      "id": "dr_sch_f2_ent",
+      "type": "door",
+      "floor": 2,
+      "length": 2,
+      "width": 0.3,
+      "height": 2.4,
+      "position": {
+        "x": 16,
+        "y": 4.5,
+        "z": 10
+      }
+    },
+    {
+      "id": "win_sch_f2_1",
+      "type": "window",
+      "floor": 2,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 8,
+        "y": 4.8,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f2_2",
+      "type": "window",
+      "floor": 2,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 24,
+        "y": 4.8,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f2_3",
+      "type": "window",
+      "floor": 2,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 12,
+        "y": 4.8,
+        "z": 20
+      }
+    },
+    {
+      "id": "furn_sch_f2_1",
+      "type": "cube",
+      "floor": 2,
+      "name": "Парты ученические ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 3.675,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f2_2",
+      "type": "cube",
+      "floor": 2,
+      "name": "Парты ученические ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 3.675,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f2_3",
+      "type": "cube",
+      "floor": 2,
+      "name": "Доска и стол учителя",
+      "length": 2.4,
+      "width": 0.8,
+      "height": 1,
+      "position": {
+        "x": 8,
+        "y": 3.8,
+        "z": 1.2
+      }
+    },
+    {
+      "id": "furn_sch_f2_4",
+      "type": "cube",
+      "floor": 2,
+      "name": "Столы лабораторные ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 3.675,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f2_5",
+      "type": "cube",
+      "floor": 2,
+      "name": "Столы лабораторные ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 3.675,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f2_6",
+      "type": "cube",
+      "floor": 2,
+      "name": "Шкафы учебных пособий",
+      "length": 3,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 20,
+        "y": 4.4,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_sch_f2_7",
+      "type": "cube",
+      "floor": 2,
+      "name": "Гардеробные вешалки / скамейки",
+      "length": 8,
+      "width": 0.5,
+      "height": 1.8,
+      "position": {
+        "x": 10,
+        "y": 4.2,
+        "z": 16
+      }
+    },
+    {
+      "id": "furn_sch_f2_8",
+      "type": "cube",
+      "floor": 2,
+      "name": "Информационные стенды",
+      "length": 4,
+      "width": 0.1,
+      "height": 1.5,
+      "position": {
+        "x": 20,
+        "y": 4.5,
+        "z": 12
+      }
+    },
+    {
+      "id": "furn_sch_f2_9",
+      "type": "cube",
+      "floor": 2,
+      "name": "Места отдыха рекреации",
+      "length": 3,
+      "width": 0.8,
+      "height": 0.5,
+      "position": {
+        "x": 26,
+        "y": 3.55,
+        "z": 16
+      }
+    },
+    {
+      "id": "fl_sch_f3",
+      "type": "floor",
+      "floor": 3,
+      "length": 32,
+      "width": 20,
+      "height": 0.25,
+      "position": {
+        "x": 16,
+        "y": 6.6499999999999995,
+        "z": 10
+      }
+    },
+    {
+      "id": "dr_sch_f3_1",
+      "type": "door",
+      "floor": 3,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 8,
+        "y": 7.699999999999999,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f3_2",
+      "type": "door",
+      "floor": 3,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 24,
+        "y": 7.699999999999999,
+        "z": 8.5
+      }
+    },
+    {
+      "id": "dr_sch_f3_3",
+      "type": "door",
+      "floor": 3,
+      "length": 1.2,
+      "width": 0.2,
+      "height": 2.2,
+      "position": {
+        "x": 16,
+        "y": 7.699999999999999,
+        "z": 11.5
+      }
+    },
+    {
+      "id": "dr_sch_f3_ent",
+      "type": "door",
+      "floor": 3,
+      "length": 2,
+      "width": 0.3,
+      "height": 2.4,
+      "position": {
+        "x": 16,
+        "y": 7.8,
+        "z": 10
+      }
+    },
+    {
+      "id": "win_sch_f3_1",
+      "type": "window",
+      "floor": 3,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 8,
+        "y": 8.1,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f3_2",
+      "type": "window",
+      "floor": 3,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 24,
+        "y": 8.1,
+        "z": 0
+      }
+    },
+    {
+      "id": "win_sch_f3_3",
+      "type": "window",
+      "floor": 3,
+      "length": 2.4,
+      "width": 0.3,
+      "height": 1.8,
+      "position": {
+        "x": 12,
+        "y": 8.1,
+        "z": 20
+      }
+    },
+    {
+      "id": "furn_sch_f3_1",
+      "type": "cube",
+      "floor": 3,
+      "name": "Парты ученические ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 6.975,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f3_2",
+      "type": "cube",
+      "floor": 3,
+      "name": "Парты ученические ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 8,
+        "y": 6.975,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f3_3",
+      "type": "cube",
+      "floor": 3,
+      "name": "Доска и стол учителя",
+      "length": 2.4,
+      "width": 0.8,
+      "height": 1,
+      "position": {
+        "x": 8,
+        "y": 7.1,
+        "z": 1.2
+      }
+    },
+    {
+      "id": "furn_sch_f3_4",
+      "type": "cube",
+      "floor": 3,
+      "name": "Столы лабораторные ряд 1",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 6.975,
+        "z": 3.5
+      }
+    },
+    {
+      "id": "furn_sch_f3_5",
+      "type": "cube",
+      "floor": 3,
+      "name": "Столы лабораторные ряд 2",
+      "length": 6,
+      "width": 0.7,
+      "height": 0.75,
+      "position": {
+        "x": 24,
+        "y": 6.975,
+        "z": 5.5
+      }
+    },
+    {
+      "id": "furn_sch_f3_6",
+      "type": "cube",
+      "floor": 3,
+      "name": "Шкафы учебных пособий",
+      "length": 3,
+      "width": 0.6,
+      "height": 2.2,
+      "position": {
+        "x": 20,
+        "y": 7.699999999999999,
+        "z": 1
+      }
+    },
+    {
+      "id": "furn_sch_f3_7",
+      "type": "cube",
+      "floor": 3,
+      "name": "Гардеробные вешалки / скамейки",
+      "length": 8,
+      "width": 0.5,
+      "height": 1.8,
+      "position": {
+        "x": 10,
+        "y": 7.5,
+        "z": 16
+      }
+    },
+    {
+      "id": "furn_sch_f3_8",
+      "type": "cube",
+      "floor": 3,
+      "name": "Информационные стенды",
+      "length": 4,
+      "width": 0.1,
+      "height": 1.5,
+      "position": {
+        "x": 20,
+        "y": 7.8,
+        "z": 12
+      }
+    },
+    {
+      "id": "furn_sch_f3_9",
+      "type": "cube",
+      "floor": 3,
+      "name": "Места отдыха рекреации",
+      "length": 3,
+      "width": 0.8,
+      "height": 0.5,
+      "position": {
+        "x": 26,
+        "y": 6.85,
+        "z": 16
+      }
+    },
+    {
+      "id": "stair_sch",
+      "type": "column",
+      "floor": 1,
+      "name": "Центральная лестничная клетка",
+      "length": 4,
+      "width": 2.5,
+      "height": 3.3,
+      "position": {
+        "x": 2.5,
+        "y": 1.65,
+        "z": 10
+      }
+    }
+  ],
+  "furnitureItems": [],
+  "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+  "estimate": {
+    "breakdown": [
+      {
+        "category": "Строительные и кладочные материалы",
+        "sum": 336000000,
+        "percent": 68,
+        "desc": "Фундамент, несущие конструкции, перекрытия"
+      },
+      {
+        "category": "Чистовая отделка и напольные покрытия",
+        "sum": 84000000,
+        "percent": 17,
+        "desc": "Штукатурка, керамогранит, покраска"
+      },
+      {
+        "category": "Мебель и сантехническое оборудование",
+        "sum": 18200000,
+        "percent": 4,
+        "desc": "Мебель, сантехника, оборудование"
+      },
+      {
+        "category": "Инженерные системы и коммуникации",
+        "sum": 42000000,
+        "percent": 8,
+        "desc": "Электрика, отопление, водоснабжение, вентиляция"
+      },
+      {
+        "category": "Дизайнерское освещение и декор",
+        "sum": 16800000,
+        "percent": 3,
+        "desc": "Светильники, треки, архитектурная подсветка"
+      }
+    ],
+    "summary": {
+      "constructionMaterials": 336000000,
+      "interiorFinishing": 84000000,
+      "furnitureAppliances": 18200000,
+      "engineeringInstall": 42000000,
+      "lightingDecor": 16800000,
+      "totalFurnitureAndEquipment": 77000000,
+      "grandTotal": 497000000
+    }
+  }
+}
