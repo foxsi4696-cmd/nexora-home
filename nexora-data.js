@@ -1620,51 +1620,7 @@
         });
       }
 
-      this.migrateFloorsPivot() {
-      try {
-        if (!state) return;
-        // Safe backup copy before migration
-        if (typeof global !== 'undefined') {
-          global._preMigrationBackup = JSON.parse(JSON.stringify(state));
-        }
-        let migratedCount = 0;
-        const allItems = [...(state.rooms || []), ...(state.objects || [])];
-        allItems.forEach(item => {
-          const isFloor = item.type === 'floor' || item['тип'] === 'floor' || item['тип'] === 'пол' || (item.id && (item.id.startsWith('rm_') || item.id.startsWith('obj_floor')));
-          if (isFloor && item.points && item.points.length >= 3) {
-            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-            item.points.forEach(pt => {
-              if (pt.x < minX) minX = pt.x;
-              if (pt.x > maxX) maxX = pt.x;
-              if (pt.z < minZ) minZ = pt.z;
-              if (pt.z > maxZ) maxZ = pt.z;
-            });
-            const cx = Math.round(((minX + maxX) / 2) * 100) / 100;
-            const cz = Math.round(((minZ + maxZ) / 2) * 100) / 100;
-            const w = Math.round((maxX - minX) * 100) / 100;
-            const d = Math.round((maxZ - minZ) * 100) / 100;
-
-            if (!item.position || (item.position.x === 0 && item.position.z === 0)) {
-              item.position = { x: cx, y: (item.position && item.position.y) || 0.055, z: cz };
-              item['позиция'] = { ...item.position };
-              migratedCount++;
-            }
-            if (!item.width) item.width = w;
-            if (!item.length) item.length = d;
-            if (!item.thickness) item.thickness = d;
-            item['ширина'] = item.width;
-            item['длина'] = item.length;
-          }
-        });
-        if (migratedCount > 0) {
-          this.saveState();
-        }
-      } catch (err) {
-        console.warn('Floor pivot migration error:', err);
-      }
-    },
-
-    recalculateEstimate();
+      this.recalculateEstimate();
       notify();
     },
 
@@ -2035,8 +1991,217 @@
       this.syncObjectsToCollections();
       // ONE-TIME MIGRATION: Floor pivot centering with backup
       this.migrateFloorsPivot();
+      // ONE-TIME REPAIR: Sanitize and repair corrupted/exploding dimensions (e.g. > 500m or < 1mm or NaN)
+      this.repairCorruptedDimensions();
       this.recalculateEstimate();
       notify();
+    },
+
+    migrateFloorsPivot() {
+      try {
+        if (!state) return;
+        // Safe backup copy before migration
+        if (typeof global !== 'undefined') {
+          global._preMigrationBackup = JSON.parse(JSON.stringify(state));
+        }
+        let migratedCount = 0;
+        const allItems = [...(state.rooms || []), ...(state.objects || [])];
+        allItems.forEach(item => {
+          const isFloor = item.type === 'floor' || item['тип'] === 'floor' || item['тип'] === 'пол' || (item.id && (item.id.startsWith('rm_') || item.id.startsWith('obj_floor')));
+          if (isFloor && item.points && item.points.length >= 3) {
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            item.points.forEach(pt => {
+              if (pt.x < minX) minX = pt.x;
+              if (pt.x > maxX) maxX = pt.x;
+              if (pt.z < minZ) minZ = pt.z;
+              if (pt.z > maxZ) maxZ = pt.z;
+            });
+            const cx = Math.round(((minX + maxX) / 2) * 100) / 100;
+            const cz = Math.round(((minZ + maxZ) / 2) * 100) / 100;
+            const w = Math.round((maxX - minX) * 100) / 100;
+            const d = Math.round((maxZ - minZ) * 100) / 100;
+
+            if (!item.position || (item.position.x === 0 && item.position.z === 0)) {
+              item.position = { x: cx, y: (item.position && item.position.y) || 0.055, z: cz };
+              item['позиция'] = { ...item.position };
+              migratedCount++;
+            }
+            if (!item.width) item.width = w;
+            if (!item.length) item.length = d;
+            if (!item.thickness) item.thickness = d;
+            item['ширина'] = item.width;
+            item['длина'] = item.length;
+          }
+        });
+        if (migratedCount > 0) {
+          this.saveState();
+        }
+      } catch (err) {
+        console.warn('Floor pivot migration error:', err);
+      }
+    },
+
+    repairCorruptedDimensions() {
+      try {
+        if (!state) return 0;
+        // Safe backup copy before repair
+        if (typeof window !== 'undefined' && !window._preRepairBackup) {
+          window._preRepairBackup = JSON.parse(JSON.stringify(state));
+        }
+        if (typeof global !== 'undefined' && !global._preRepairBackup) {
+          global._preRepairBackup = JSON.parse(JSON.stringify(state));
+        }
+        let repairedCount = 0;
+
+        // Valid architectural limits: 10 mm (0.010 m) to 200 m (200.0 m)
+        const MIN_DIM = 0.010;
+        const MAX_DIM = 200.0;
+
+        function isBadDim(val) {
+          return val === undefined || val === null || isNaN(val) || !isFinite(val) || val < MIN_DIM || val > MAX_DIM;
+        }
+
+        function hasBadScale(sc) {
+          if (!sc) return false;
+          return Math.abs((sc.x || 1) - 1) > 0.001 || Math.abs((sc.y || 1) - 1) > 0.001 || Math.abs((sc.z || 1) - 1) > 0.001;
+        }
+
+        // 1. Repair Walls (only repair if outside 10mm..200m, NaN, Infinity or accumulated scale)
+        // Normal thin walls (100-150 mm) and low walls (1.0-1.4 m) are PRESERVED!
+        if (state.walls && Array.isArray(state.walls)) {
+          state.walls.forEach(w => {
+            let changed = false;
+
+            const wallLen = w.length || w['длина'] || w.width || w['ширина'];
+            if (isBadDim(wallLen)) {
+              let realLen = (w.start && w.end) ? Math.hypot(w.end.x - w.start.x, w.end.z - w.start.z) : null;
+              if (realLen !== null && isFinite(realLen) && realLen >= MIN_DIM && realLen <= MAX_DIM) {
+                realLen = Math.round(realLen * 1000) / 1000;
+                w.length = realLen; w.width = realLen;
+                w['длина'] = realLen; w['ширина'] = realLen;
+              } else {
+                w.length = 3.0; w.width = 3.0;
+                w['длина'] = 3.0; w['ширина'] = 3.0;
+              }
+              changed = true;
+            }
+
+            const wallThick = w.thickness || w['толщина'] || w.depth;
+            if (isBadDim(wallThick)) {
+              w.thickness = 0.20; w.depth = 0.20; w['толщина'] = 0.20;
+              changed = true;
+            }
+
+            const wallH = w.height || w['высота'];
+            if (isBadDim(wallH)) {
+              w.height = 3.0; w['высота'] = 3.0;
+              changed = true;
+            }
+
+            // Reset wall scale to (1, 1, 1) if accumulated
+            if (hasBadScale(w.scale) || hasBadScale(w['масштаб'])) {
+              w.scale = { x: 1, y: 1, z: 1 };
+              w['масштаб'] = { x: 1, y: 1, z: 1 };
+              changed = true;
+            }
+
+            if (changed) repairedCount++;
+          });
+        }
+
+        // 2. Repair Rooms / Floors
+        if (state.rooms && Array.isArray(state.rooms)) {
+          state.rooms.forEach(r => {
+            let changed = false;
+            const roomW = r.width || r['ширина'];
+            if (isBadDim(roomW)) {
+              r.width = 4.0; r['ширина'] = 4.0;
+              changed = true;
+            }
+            const roomL = r.length || r['длина'];
+            if (isBadDim(roomL)) {
+              r.length = 4.0; r['длина'] = 4.0;
+              changed = true;
+            }
+            const roomT = r.thickness || r['толщина'] || r.depth || r.height;
+            if (isBadDim(roomT)) {
+              r.thickness = 0.05; r['толщина'] = 0.05;
+              changed = true;
+            }
+            if (r.area && (isNaN(r.area) || !isFinite(r.area) || r.area <= 0 || r.area > (MAX_DIM * MAX_DIM))) {
+              r.area = Math.round(r.width * r.length * 100) / 100;
+              changed = true;
+            }
+            if (hasBadScale(r.scale) || hasBadScale(r['масштаб'])) {
+              r.scale = { x: 1, y: 1, z: 1 };
+              r['масштаб'] = { x: 1, y: 1, z: 1 };
+              changed = true;
+            }
+            if (changed) repairedCount++;
+          });
+        }
+
+        // 3. Repair Custom Objects in state.objects
+        if (state.objects && Array.isArray(state.objects)) {
+          state.objects.forEach(o => {
+            let changed = false;
+            const defs = {
+              wall:    { w: 3.0, h: 3.0, d: 0.20 },
+              floor:   { w: 4.0, h: 0.05, d: 4.0 },
+              ceiling: { w: 4.0, h: 0.20, d: 4.0 },
+              slab:    { w: 4.0, h: 0.20, d: 4.0 },
+              cube:    { w: 1.0, h: 1.0, d: 1.0 },
+              column:  { w: 0.40, h: 3.0, d: 0.40 }
+            };
+            const type = (o.type || o['тип'] || '').toLowerCase();
+            const d = defs[type] || { w: 1.0, h: 1.0, d: 1.0 };
+
+            const objW = o.width || o['ширина'];
+            if (isBadDim(objW)) {
+              o.width = d.w; o['ширина'] = d.w; changed = true;
+            }
+            const objH = o.height || o['высота'];
+            if (isBadDim(objH)) {
+              o.height = d.h; o['высота'] = d.h; changed = true;
+            }
+            const objT = o.thickness || o.depth || o.length || o['толщина'];
+            if (isBadDim(objT)) {
+              o.thickness = d.d; o.depth = d.d; o.length = d.d; o['толщина'] = d.d; changed = true;
+            }
+            if (hasBadScale(o.scale) || hasBadScale(o['масштаб'])) {
+              o.scale = { x: 1, y: 1, z: 1 };
+              o['масштаб'] = { x: 1, y: 1, z: 1 };
+              changed = true;
+            }
+            if (changed) repairedCount++;
+          });
+        }
+
+        if (repairedCount > 0) {
+          this.saveState();
+          if (typeof window !== 'undefined') {
+            window._repairedDimensionsCount = repairedCount;
+            const triggerNotification = () => {
+              if (typeof window.showToast === 'function') {
+                window.showToast(`Исправлено ${repairedCount} объектов`, 'Восстановить исходник', () => {
+                  if (typeof window.restorePreRepairBackup === 'function') {
+                    window.restorePreRepairBackup();
+                  }
+                });
+              }
+            };
+            if (typeof window.showToast === 'function') {
+              triggerNotification();
+            } else {
+              window._pendingRepairToast = triggerNotification;
+            }
+          }
+        }
+        return repairedCount;
+      } catch (err) {
+        console.warn('repairCorruptedDimensions error:', err);
+        return 0;
+      }
     },
 
     saveState() {
