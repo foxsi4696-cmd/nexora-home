@@ -8109,7 +8109,10 @@
           const sx = Math.round(targetPoint.x / 0.05) * 0.05;
           const sz = Math.round(targetPoint.z / 0.05) * 0.05;
           place3DObject(currentCreateTool3D, sx, sz);
-          set3DCreateTool(null);
+          // BUG D: стена остаётся активной до Esc
+          if (currentCreateTool3D !== 'wall') {
+            set3DCreateTool(null);
+          }
         }
         return;
       }
