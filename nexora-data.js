@@ -2316,8 +2316,8 @@
       copy.id = `furn_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
       copy.name = `${it.name} (Копия)`;
       if (it.scale) copy.scale = { ...it.scale };
-      copy.posX += 0.5;
-      copy.posZ += 0.5;
+      copy.posX = Math.round((copy.posX + 0.5) / 0.05) * 0.05;
+      copy.posZ = Math.round((copy.posZ + 0.5) / 0.05) * 0.05;
       if (state.isSample) state.isSample = false; // User customized sample -> unlock recalculation
       state.furnitureItems.push(copy);
       this.recalculateEstimate();
