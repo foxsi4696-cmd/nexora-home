@@ -2497,6 +2497,14 @@
         background: rgba(30, 27, 24, 0.88) !important;
         backdrop-filter: blur(8px) !important;
         border-radius: 12px !important;
+        max-width: calc(100vw - 72px) !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+      }
+      #btn-mode-ruler span,
+      #btn-mode-ergo span,
+      #btn-snapshot-4k span {
+        display: none !important;
       }
       .mode-pill-btn {
         padding: 4px 6px !important;
@@ -2916,6 +2924,12 @@
            (max-height: 540px) and (min-width: 480px) {
       .studio-header {
         display: none !important;
+      }
+      .viewer-mode-banner {
+        margin-left: 54px !important;
+        width: calc(100% - 54px) !important;
+        padding: 4px 10px !important;
+        font-size: 10.5px !important;
       }
       aside.nav-rail {
         position: fixed !important;
@@ -3490,3 +3504,232 @@ table.dims-table td, table.dims-table th {
 .catalog-filter-pill { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
 
 /* === END UI AUDIT FIXES v1 === */
+
+/* ============================================================
+   VIEWER MODE & TABLET CONTROLS (v11)
+   ============================================================ */
+
+/* 1. Viewer Mode Banner (Top sticky notice for phones) */
+.viewer-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface-2, #1f242d);
+  border-bottom: 1px solid var(--border, #2e3440);
+  font-size: 11.5px;
+  color: var(--text, #e2e8f0);
+  z-index: 1000;
+  width: 100%;
+  box-sizing: border-box;
+  animation: viewerBannerSlide 0.25s ease-out;
+}
+.viewer-mode-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.viewer-mode-banner-icon {
+  flex-shrink: 0;
+  color: var(--gold, #c8a876);
+}
+.viewer-mode-banner-text {
+  line-height: 1.35;
+  font-weight: 500;
+}
+.viewer-mode-banner-close {
+  background: none;
+  border: none;
+  color: var(--text-muted, #94a3b8);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+  min-width: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+.viewer-mode-banner-close:hover {
+  color: var(--text, #e2e8f0);
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+}
+@keyframes viewerBannerSlide {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. Viewer Mode Strict UI Element Suppression */
+body.viewer-mode .viewport-create-bar,
+body.viewer-mode #viewport-create-bar,
+body.viewer-mode .mobile-create-fab,
+body.viewer-mode #btn-mobile-create-fab,
+body.viewer-mode #mobile-create-sheet,
+body.viewer-mode .create-fab,
+body.viewer-mode #rail-btn-catalog,
+body.viewer-mode #rail-btn-materials,
+body.viewer-mode .header-actions button.primary,
+body.viewer-mode #btn-save-project,
+body.viewer-mode #btn-reset-size,
+body.viewer-mode .btn-inspect-act,
+body.viewer-mode .inspect-actions-row,
+body.viewer-mode #inspect-transform-box,
+body.viewer-mode .inspect-material-section,
+body.viewer-mode #inspect-material-section,
+body.viewer-mode .color-swatches-grid,
+body.viewer-mode .inspect-tv-media-row,
+body.viewer-mode #inspect-tv-media-wrap,
+body.viewer-mode #inspect-interactive-wrap,
+body.viewer-mode #btn-inspect-toggle,
+body.viewer-mode #wall-3d-dim-badge,
+body.viewer-mode #btn-mode-ruler,
+body.viewer-mode #btn-mode-ergo,
+body.viewer-mode #btn-snapshot-4k,
+body.viewer-mode .prices-actions-bar,
+body.viewer-mode #btn-prices-reset-all,
+body.viewer-mode #prices-import-btn-wrap,
+body.viewer-mode .tablet-quick-actions,
+body.viewer-mode .tablet-context-menu {
+  display: none !important;
+}
+
+/* 3. Tablet Quick Actions Toolbar (Undo, Redo, Duplicate, Delete) - Only on tablet touch devices */
+.tablet-quick-actions {
+  display: none !important;
+}
+body.tablet-device:not(.viewer-mode) .tablet-quick-actions {
+  position: absolute;
+  top: 68px;
+  left: 14px;
+  z-index: 90;
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--surface, #181b20);
+  border: 1px solid var(--border, #2e3440);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.tablet-action-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2, #1f242d);
+  color: var(--text, #e2e8f0);
+  border: 1px solid var(--border, #2e3440);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tablet-action-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.1));
+  border-color: var(--gold, #c8a876);
+}
+.tablet-action-btn.danger {
+  color: #f87171;
+}
+.tablet-action-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #f87171;
+}
+.tablet-action-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border, #2e3440);
+  margin: 0 2px;
+}
+
+/* 4. Tablet Long-Press Context Menu */
+.tablet-context-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 199;
+  background: transparent;
+}
+.tablet-context-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 160px;
+  background: var(--surface, #181b20);
+  border: 1px solid var(--border, #2e3440);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: ctxMenuFadeIn 0.15s ease-out;
+}
+.context-menu-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold, #c8a876);
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--border, #2e3440);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--text, #e2e8f0);
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+.context-menu-item:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+}
+.context-menu-item.danger {
+  color: #f87171;
+}
+.context-menu-item.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+@keyframes ctxMenuFadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 5. Virtual Keyboard Safety & 100dvh Dynamic Layout */
+.app-workspace,
+.viewport-canvas-panel,
+.screen-panel {
+  height: 100dvh;
+}
+.object-inspector-panel.keyboard-focused {
+  padding-bottom: 45vh !important;
+}
+
+/* 6. Tablet Touch Target Guarantees (≥ 44px) */
+body.tablet-device .rail-btn,
+body.tablet-device .create-tool-btn,
+body.tablet-device .btn-inspect-act,
+body.tablet-device .mode-pill-btn,
+body.tablet-device .view-control-btn {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}

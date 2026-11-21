@@ -1657,6 +1657,7 @@
     },
 
     setUserPriceOverrides(overrides) {
+      if (state && state.readOnly) return;
       userPriceOverrides.clear();
       if (overrides && typeof overrides === 'object') {
         for (const [k, v] of Object.entries(overrides)) {
@@ -1669,6 +1670,7 @@
     },
 
     updateUserPrice(id, data, saveToRemote = true) {
+      if (state && state.readOnly) return;
       if (!id || !data) return;
       let base = pricesStore.get(id);
       if (!base && id.startsWith('mat_')) base = pricesStore.get(id.replace('mat_', ''));
@@ -1882,6 +1884,7 @@
     },
 
     importPricesCSV(csvText) {
+      if (state && state.readOnly) return { updatedCount: 0, notFoundIds: [] };
       if (!csvText || typeof csvText !== 'string') {
         return { updatedCount: 0, notFoundIds: [] };
       }
@@ -1987,6 +1990,11 @@
         console.warn('Storage read fallback:', e);
       }
       if (!state.objects) state.objects = [];
+      if (typeof window !== 'undefined' && window.NexoraViewerMode && typeof window.NexoraViewerMode.isViewerMode === 'function') {
+        state.readOnly = window.NexoraViewerMode.isViewerMode();
+      } else if (state.readOnly === undefined) {
+        state.readOnly = false;
+      }
       this.syncCollectionsToObjects();
       this.syncObjectsToCollections();
       // ONE-TIME MIGRATION: Floor pivot centering with backup
@@ -1999,7 +2007,7 @@
 
     migrateFloorsPivot() {
       try {
-        if (!state) return;
+        if (!state || state.readOnly) return 0;
         // Safe backup copy before migration
         if (typeof global !== 'undefined') {
           global._preMigrationBackup = JSON.parse(JSON.stringify(state));
@@ -2043,7 +2051,7 @@
 
     repairCorruptedDimensions() {
       try {
-        if (!state) return 0;
+        if (!state || state.readOnly) return 0;
         // Safe backup copy before repair
         if (typeof window !== 'undefined' && !window._preRepairBackup) {
           window._preRepairBackup = JSON.parse(JSON.stringify(state));
@@ -2205,6 +2213,7 @@
     },
 
     saveState() {
+      if (state && state.readOnly) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
@@ -2251,6 +2260,7 @@
     },
 
     addProjectObject(item) {
+      if (state && state.readOnly) return item;
       const obj = normalizeProjectObject(item);
       if (!state.objects) state.objects = [];
       const existingIdx = state.objects.findIndex(o => o.id === obj.id);
@@ -2267,6 +2277,7 @@
     },
 
     updateProjectObject(id, patch) {
+      if (state && state.readOnly) return null;
       if (!state.objects) state.objects = [];
       let obj = state.objects.find(o => o.id === id);
       if (!obj && state.walls) {
@@ -2339,6 +2350,7 @@
     },
 
     deleteProjectObject(id) {
+      if (state && state.readOnly) return false;
       if (!state.objects) return false;
       const idx = state.objects.findIndex(o => o.id === id);
       if (idx !== -1) {
@@ -2707,7 +2719,8 @@
       const isDefaultVilla = !isSampleProject && state.projectMeta && state.projectMeta.totalArea === 108.0 && state.rooms && state.rooms.some(r => r.id === 'rm_great_room');
       const isEmptyProject = !isDefaultVilla && (!state.objects || state.objects.length === 0) && (!state.furnitureItems || state.furnitureItems.length === 0) && (!state.walls || state.walls.length === 0);
       
-      const constr = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.constructionMaterials || 0) : (isEmptyProject ? 0 : objectsConstructionSum);
+      const baseConstr = isDefaultVilla ? 28500000 : (isSampleProject ? (state.estimate.summary.constructionMaterials || 0) : 0);
+      const constr = (isDefaultVilla || isSampleProject) ? (baseConstr + objectsConstructionSum) : (isEmptyProject ? 0 : objectsConstructionSum);
       const finish = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.interiorFinishing || 0) : (isEmptyProject ? 0 : objectsFinishingSum);
       const eng = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.engineeringInstall || 0) : 0;
       const light = (isDefaultVilla || isSampleProject) ? (state.estimate.summary.lightingDecor || 0) : 0;

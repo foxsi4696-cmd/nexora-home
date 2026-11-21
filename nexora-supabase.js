@@ -484,6 +484,14 @@
   function patchSaveProjectSnapshot() {
     const origSnapshot = global.saveProjectSnapshot;
     global.saveProjectSnapshot = async function() {
+      const isReadOnly = (global.NexoraViewerMode && typeof global.NexoraViewerMode.isViewerMode === 'function' && global.NexoraViewerMode.isViewerMode()) ||
+                         (global.store && global.store.getState() && global.store.getState().readOnly);
+      if (isReadOnly) {
+        if (typeof showToast === 'function') {
+          showToast('Проект открыт в режиме просмотра (только чтение)');
+        }
+        return;
+      }
       if (typeof origSnapshot === 'function') {
         origSnapshot(); // updates store.saveState() (localStorage)
       } else if (global.store) {

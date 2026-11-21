@@ -16,7 +16,7 @@
   <link rel="preload" href="tokens.css" as="style">
   <link rel="preload" href="app.min.css" as="style">
   <link rel="preload" href="vendor/three.min.js" as="script">
-  <link rel="preload" href="app.js?v=2bc66ed" as="script">
+  <link rel="preload" href="app.js?v=01c4379" as="script">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
 
   <!-- Core Design Tokens -->
@@ -33,8 +33,9 @@
   <script src="vendor/TransformControls.js"></script>
 
   <!-- Architectural Data Engine -->
+  <script src="js/viewer-mode.js"></script>
   <script src="js/tools/project_normalizer.js"></script>
-  <script src="nexora-data.js?v=2bc66ed"></script>
+  <script src="nexora-data.js?v=01c4379"></script>
   <script src="nexora-projects.js"></script>
   <script src="nexora-builder.js" defer></script>
 
@@ -46,7 +47,7 @@
 
   <link rel="stylesheet" href="app.min.css">
   <!-- UI Audit override fixes (flex, overflow, touch targets, tokens) — loaded after app.min.css -->
-  <link rel="stylesheet" href="app.css?v=2bc66ed">
+  <link rel="stylesheet" href="app.css?v=01c4379">
   <script id="nexora_theme_init">
     try {
       if (localStorage.getItem('nexora_theme') === 'dark') {
@@ -73,6 +74,15 @@
     </div>
   </div>
 
+
+  <!-- Viewer Mode Banner for Phones -->
+  <div class="viewer-mode-banner" id="viewer-mode-banner" style="display:none;" role="status" aria-live="polite">
+    <div class="viewer-mode-banner-content">
+      <svg class="viewer-mode-banner-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span class="viewer-mode-banner-text">Режим просмотра. Для редактирования откройте на планшете или компьютере</span>
+    </div>
+    <button class="viewer-mode-banner-close" id="btn-close-viewer-banner" onclick="dismissViewerBanner()" title="Закрыть" aria-label="Закрыть">&times;</button>
+  </div>
 
   <!-- Studio Header -->
   <header class="studio-header">
@@ -110,7 +120,7 @@
         <span id="header-cloud-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
         <span id="header-cloud-label">Облако</span>
       </button>
-      <button class="btn-header primary" onclick="saveProjectSnapshot()" title="Сохранить проект · feature/redesign · 2bc66ed">
+      <button class="btn-header primary" onclick="saveProjectSnapshot()" title="Сохранить проект · feature/viewer-mode · 01c4379">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         <span>Сохранить проект</span>
       </button>
@@ -418,6 +428,43 @@
         <button class="inspector-toggle-fab" id="btn-toggle-inspector" onclick="toggleInspectorDrawer()" title="Инспектор объекта">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </button>
+
+        <!-- Tablet Quick Actions Toolbar (Undo, Redo, Duplicate, Delete) -->
+        <div class="tablet-quick-actions" id="tablet-quick-actions" style="display:none;">
+          <button class="tablet-action-btn" id="btn-tablet-undo" onclick="undo()" title="Отменить действие" aria-label="Отменить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <button class="tablet-action-btn" id="btn-tablet-redo" onclick="redo()" title="Повторить действие" aria-label="Повторить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <div class="tablet-action-divider"></div>
+          <button class="tablet-action-btn" id="btn-tablet-duplicate" onclick="duplicateSelectedObject()" title="Дублировать выбранное" aria-label="Дублировать">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button class="tablet-action-btn danger" id="btn-tablet-delete" onclick="deleteSelectedObject()" title="Удалить выбранное" aria-label="Удалить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+
+        <!-- Tablet / Touch Context Menu Backdrop -->
+        <div class="tablet-context-backdrop" id="tablet-context-backdrop" style="display:none;" onclick="closeTabletContextMenu()"></div>
+
+        <!-- Tablet / Touch Context Menu (Long-press) -->
+        <div class="tablet-context-menu" id="tablet-context-menu" style="display:none;">
+          <div class="context-menu-header" id="tablet-context-header">Объект</div>
+          <button class="context-menu-item" id="btn-ctx-duplicate" onclick="handleContextAction('duplicate')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Дублировать</span>
+          </button>
+          <button class="context-menu-item" id="btn-ctx-properties" onclick="handleContextAction('properties')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Свойства</span>
+          </button>
+          <button class="context-menu-item danger" id="btn-ctx-delete" onclick="handleContextAction('delete')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Удалить</span>
+          </button>
+        </div>
       </section>
 
       <!-- SCREEN 4: DESIGNER FURNITURE CATALOG -->
@@ -752,7 +799,7 @@
               </table>
 
               <div style="text-align:center; padding:8px; font-size:10px; opacity:0.4; color:var(--text-secondary);">
-                Nexora Home v1.1.0 · сборка 2bc66ed
+                Nexora Home v1.1.0 · сборка 01c4379
               </div>
               <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026 · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a> · <a href="licenses.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Лицензии</a></span>
@@ -1003,7 +1050,7 @@
           </div>
 
           <!-- Numeric Transform Coordinates (Unity-Style 2-Way Binding) -->
-          <div style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
+          <div id="inspect-transform-box" style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span style="font-size:11px; font-weight:600; color:var(--text);">Трансформация (Gizmo)</span>
               <div style="display:flex; gap:3px;">
@@ -1323,13 +1370,13 @@
   <script src="js/tools/input.js"></script>
   <script src="js/tools/draw.js"></script>
   <script src="js/tools/pushpull.js"></script>
-  <script src="app.js?v=2bc66ed"></script>
+  <script src="app.js?v=01c4379"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=2bc66ed').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=01c4379').then(reg => {
           reg.update();
           const triggerPrecache = () => {
             if (navigator.serviceWorker.controller) {
