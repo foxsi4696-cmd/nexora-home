@@ -2497,6 +2497,14 @@
         background: rgba(30, 27, 24, 0.88) !important;
         backdrop-filter: blur(8px) !important;
         border-radius: 12px !important;
+        max-width: calc(100vw - 72px) !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+      }
+      #btn-mode-ruler span,
+      #btn-mode-ergo span,
+      #btn-snapshot-4k span {
+        display: none !important;
       }
       .mode-pill-btn {
         padding: 4px 6px !important;
@@ -2916,6 +2924,12 @@
            (max-height: 540px) and (min-width: 480px) {
       .studio-header {
         display: none !important;
+      }
+      .viewer-mode-banner {
+        margin-left: 54px !important;
+        width: calc(100% - 54px) !important;
+        padding: 4px 10px !important;
+        font-size: 10.5px !important;
       }
       aside.nav-rail {
         position: fixed !important;
@@ -3574,6 +3588,9 @@ body.viewer-mode #inspect-tv-media-wrap,
 body.viewer-mode #inspect-interactive-wrap,
 body.viewer-mode #btn-inspect-toggle,
 body.viewer-mode #wall-3d-dim-badge,
+body.viewer-mode #btn-mode-ruler,
+body.viewer-mode #btn-mode-ergo,
+body.viewer-mode #btn-snapshot-4k,
 body.viewer-mode .prices-actions-bar,
 body.viewer-mode #btn-prices-reset-all,
 body.viewer-mode #prices-import-btn-wrap,
@@ -3582,13 +3599,16 @@ body.viewer-mode .tablet-context-menu {
   display: none !important;
 }
 
-/* 3. Tablet Quick Actions Toolbar (Undo, Redo, Duplicate, Delete) */
+/* 3. Tablet Quick Actions Toolbar (Undo, Redo, Duplicate, Delete) - Only on tablet touch devices */
 .tablet-quick-actions {
+  display: none !important;
+}
+body.tablet-device:not(.viewer-mode) .tablet-quick-actions {
   position: absolute;
-  top: 14px;
+  top: 68px;
   left: 14px;
   z-index: 90;
-  display: flex;
+  display: flex !important;
   align-items: center;
   gap: 4px;
   padding: 4px 6px;
