@@ -55,13 +55,13 @@ try {
   process.exit(1);
 }
 
-// 4. Обновление sw.js (nexora-shell-v10)
+// 4. Обновление sw.js (nexora-shell-v11)
 console.log('Обновление sw.js...');
 const swPath = path.join(rootDir, 'sw.js');
 let swContent = fs.readFileSync(swPath, 'utf8');
-swContent = swContent.replace(/const CACHE_NAME = 'nexora-shell-v\d+';/, "const CACHE_NAME = 'nexora-shell-v10';");
+swContent = swContent.replace(/const CACHE_NAME = 'nexora-shell-v\d+';/, "const CACHE_NAME = 'nexora-shell-v11';");
 fs.writeFileSync(swPath, swContent, 'utf8');
-console.log('sw.js обновлён на nexora-shell-v10');
+console.log('sw.js обновлён на nexora-shell-v11');
 
 // 5. Обновление index.html (?v= и номер сборки в «Ещё»)
 console.log('Обновление index.html...');
@@ -72,7 +72,7 @@ let indexHtml = fs.readFileSync(indexPath, 'utf8');
 indexHtml = indexHtml.replace(/\?v=[a-zA-Z0-9_\-]+/g, `?v=${commitHash}`);
 
 // Обновление номера сборки в заголовке кнопки Сохранить
-indexHtml = indexHtml.replace(/title="Сохранить проект · feature\/redesign · [^"]+"/, `title="Сохранить проект · feature/redesign · ${commitHash}"`);
+indexHtml = indexHtml.replace(/title="Сохранить проект · [^"]+"/, `title="Сохранить проект · feature/viewer-mode · ${commitHash}"`);
 
 // Обновление номера сборки в блоке «Ещё»
 indexHtml = indexHtml.replace(/Nexora Home v1\.1\.0 · сборка [a-zA-Z0-9_\-]+/, `Nexora Home v1.1.0 · сборка ${commitHash}`);
