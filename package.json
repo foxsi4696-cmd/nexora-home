@@ -3,7 +3,12 @@
     "test": "node tools/test_accent_contrast.js",
     "test:contrast": "node tools/test_accent_contrast.js",
     "test:crawl": "node tools/test_ui_overflow_crawl.js",
-    "test:smoke": "node smoke-test-all.js"
+    "test:smoke": "node smoke-test-all.js",
+    "test:viewer": "node tools/test_viewer_mode_cdp.js",
+    "test:mobile": "node tools/test_mobile_rects_and_overlaps.js",
+    "test:prices": "node test_prices_engine.js",
+    "test:estimate": "node tools/test_stage5_estimate.js",
+    "test:all": "node test_prices_engine.js && node tools/test_stage5_estimate.js && node tools/test_accent_contrast.js && node tools/test_viewer_mode_cdp.js && node tools/test_mobile_rects_and_overlaps.js"
   },
   "devDependencies": {
     "ws": "^8.22.1"
