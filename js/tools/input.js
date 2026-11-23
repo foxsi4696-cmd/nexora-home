@@ -1,7 +1,8 @@
 /**
- * Nexora Measurement & Numeric Input (Stage 8)
- * Parses SketchUp-style numeric inputs (e.g. "3500", "3.5", "3500; 4000", "3.5, 4.0")
- * Supports metric millimeters (default for integer >= 100) or meters (decimals or < 100).
+ * Nexora Measurement & Numeric Input Engine (SketchUp-Style VCB / Measurement Box)
+ * Parses metric inputs in millimeters and meters.
+ * Dual dimensions: "3500; 4000", "10x8", "10, 8", "3.5, 4.0" -> { width, length }
+ * Single dimensions: "3500" -> 3.5m, "2.8" -> 2.8m, "3000" -> 3.0m
  */
 (function(window) {
   'use strict';
@@ -9,28 +10,31 @@
   class NexoraInputEngine {
     constructor() {
       this.buffer = '';
+      this.active = false;
+      this.onInputChange = null;
+      this.onCommit = null;
+      this.onCancel = null;
     }
 
     /**
      * Parses a dimension string into metric meters
-     * e.g.:
-     *   "3500" -> 3.5
-     *   "3.5" -> 3.5
-     *   "3500; 4000" -> { width: 3.5, length: 4.0 }
-     *   "3.5, 4" -> { width: 3.5, length: 4.0 }
+     * @param {string|number} input
+     * @returns {number|Object|null} number in meters or { width: number, length: number }
      */
     static parseDimension(input) {
       if (typeof input === 'number') return input;
       if (!input || typeof input !== 'string') return null;
 
       const trimmed = input.trim();
-      // Dual dimension (width x length separated by comma, semicolon or x)
-      if (/[;,x×]/.test(trimmed)) {
-        const parts = trimmed.split(/[;,x×]/).map(p => p.trim()).filter(Boolean);
+      if (!trimmed) return null;
+
+      // Dual dimension (width x length separated by comma, semicolon or x/×)
+      if (/[;,x×*]/.test(trimmed)) {
+        const parts = trimmed.split(/[;,x×*]/).map(p => p.trim()).filter(Boolean);
         if (parts.length >= 2) {
           const w = NexoraInputEngine.parseSingleValue(parts[0]);
           const l = NexoraInputEngine.parseSingleValue(parts[1]);
-          if (w !== null && l !== null) {
+          if (w !== null && l !== null && w > 0 && l > 0) {
             return { width: w, length: l };
           }
         }
@@ -43,17 +47,17 @@
       if (!valStr) return null;
       const clean = valStr.replace(/[^\d.-]/g, '');
       const num = parseFloat(clean);
-      if (isNaN(num)) return null;
+      if (isNaN(num) || num <= 0) return null;
 
-      // If user typed 500 or 3500 without decimals, it's millimeters -> convert to meters
+      // If user typed without decimals and value >= 50, it is millimeters (e.g. 500, 3500, 10000)
       if (!clean.includes('.') && num >= 50) {
-        return num / 1000;
+        return Math.round((num / 1000) * 1000) / 1000;
       }
-      return num;
+      return Math.round(num * 1000) / 1000;
     }
 
     /**
-     * Format meters into human-readable SketchUp display string (mm or m)
+     * Formats dimension into human-readable string (mm and meters)
      */
     static formatDimension(meters, showMm = true) {
       if (typeof meters !== 'number' || isNaN(meters)) return '0 мм';
@@ -61,6 +65,61 @@
         return Math.round(meters * 1000) + ' мм';
       }
       return meters.toFixed(2) + ' м';
+    }
+
+    /**
+     * Formats dual dimensions into e.g. "10000 × 8000 мм (80.0 м²)"
+     */
+    static formatDual(wMeters, lMeters) {
+      const wMm = Math.round(wMeters * 1000);
+      const lMm = Math.round(lMeters * 1000);
+      const area = (wMeters * lMeters).toFixed(1);
+      return `${wMm} × ${lMm} мм (${area} м²)`;
+    }
+
+    // Key handling for inline typing
+    handleKeyDown(event) {
+      if (!this.active) return false;
+
+      const key = event.key;
+
+      if (key === 'Enter') {
+        event.preventDefault();
+        const parsed = NexoraInputEngine.parseDimension(this.buffer);
+        const committedBuffer = this.buffer;
+        this.buffer = '';
+        if (this.onCommit) this.onCommit(parsed, committedBuffer);
+        return true;
+      }
+
+      if (key === 'Escape') {
+        event.preventDefault();
+        this.buffer = '';
+        if (this.onCancel) this.onCancel();
+        return true;
+      }
+
+      if (key === 'Backspace') {
+        event.preventDefault();
+        this.buffer = this.buffer.slice(0, -1);
+        if (this.onInputChange) this.onInputChange(this.buffer);
+        return true;
+      }
+
+      // Allowed characters for dimension input: digits, dot, comma, semicolon, x, space, minus
+      if (/^[0-9.,;x×*\s-]$/i.test(key)) {
+        event.preventDefault();
+        this.buffer += key;
+        if (this.onInputChange) this.onInputChange(this.buffer);
+        return true;
+      }
+
+      return false;
+    }
+
+    clear() {
+      this.buffer = '';
+      if (this.onInputChange) this.onInputChange(this.buffer);
     }
   }
 

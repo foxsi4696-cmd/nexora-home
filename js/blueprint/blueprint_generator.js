@@ -94,17 +94,42 @@
     (pState.openings || []).forEach((op, idx) => {
       const oFid = op.floorId || 'floor_1';
       if (oFid !== floorId && floors.length > 1) return;
+
+      let ox = op.x;
+      let oz = op.z;
+      let rotY = op.rotY || op.angle || 0;
+
+      // If position not set directly but wallId is known, calculate from host wall
+      if ((ox === undefined || oz === undefined) && op.wallId && pState.walls) {
+        const hw = pState.walls.find(w => w.id === op.wallId);
+        if (hw) {
+          const x1 = (typeof hw.x1 === 'number') ? hw.x1 : (hw.start ? hw.start.x : 0);
+          const z1 = (typeof hw.y1 === 'number') ? hw.y1 : (hw.start ? (hw.start.z ?? hw.start.y) : 0);
+          const x2 = (typeof hw.x2 === 'number') ? hw.x2 : (hw.end ? hw.end.x : 0);
+          const z2 = (typeof hw.y2 === 'number') ? hw.y2 : (hw.end ? (hw.end.z ?? hw.end.y) : 0);
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          const ratio = (op.offsetRatio !== undefined) ? op.offsetRatio : 0.5;
+          ox = x1 + (dx / (len || 1)) * (ratio * len);
+          oz = z1 + (dz / (len || 1)) * (ratio * len);
+          rotY = -Math.atan2(dz, dx);
+        }
+      }
+
       const entry = {
         id: op.id || `op_${idx}`,
-        x: op.x || 0,
-        z: op.z || 0,
+        x: ox || 0,
+        z: oz || 0,
         w: op.w || 0.90,
         h: op.h || 2.10,
-        rotY: op.rotY || op.angle || 0,
+        rotY: rotY,
+        openingType: op.openingType || op.type,
+        isGlass: !!op.isGlass,
         isMainEntrance: !!op.isMainEntrance,
         floorId: oFid
       };
-      if (op.type === 'door' || op.type === 'дверь') allDoors.push(entry);
+      if (op.type === 'door' || op.type === 'дверь' || op.openingType === 'glass_door') allDoors.push(entry);
       else allWindows.push(entry);
     });
 
@@ -424,18 +449,35 @@
       `;
     });
 
-    // Windows
+    // Windows & Vitrages
     allWindows.forEach((win, idx) => {
       const sp = toSvg(win.x, win.z);
       const wPx = win.w * scale;
       const rotDeg = (win.rotY * 180) / Math.PI;
+      const wMm = Math.round(win.w * 1000);
+      const isVitrage = (win.openingType === 'vitrage' || win.openingType === 'glass_wall');
+      const tag = isVitrage ? `ВИТРАЖ ${wMm} мм` : `ОК-${idx+1} (${wMm} мм)`;
+
       markup += `
         <g class="cad-window-symbol" transform="rotate(${rotDeg} ${sp.x} ${sp.y})">
           <rect x="${sp.x - wPx/2}" y="${sp.y - 4}" width="${wPx}" height="8" fill="var(--bg-surface)" stroke="none"/>
           <line x1="${sp.x - wPx/2}" y1="${sp.y - 3}" x2="${sp.x + wPx/2}" y2="${sp.y - 3}" stroke="var(--border-strong)" stroke-width="1"/>
           <line x1="${sp.x - wPx/2}" y1="${sp.y}" x2="${sp.x + wPx/2}" y2="${sp.y}" stroke="var(--accent)" stroke-width="1.8"/>
           <line x1="${sp.x - wPx/2}" y1="${sp.y + 3}" x2="${sp.x + wPx/2}" y2="${sp.y + 3}" stroke="var(--border-strong)" stroke-width="1"/>
-          <text x="${sp.x}" y="${sp.y - 8}" font-family="var(--font-mono)" font-size="8" font-weight="600" fill="var(--text-muted)" text-anchor="middle">ОК-${idx+1}</text>
+      `;
+
+      // Profile grid tick marks for vitrages
+      if (isVitrage && wPx > 40) {
+        const cols = Math.max(2, Math.round(win.w / 1.5));
+        const stepPx = wPx / cols;
+        for (let c = 1; c < cols; c++) {
+          const cx = sp.x - wPx/2 + c * stepPx;
+          markup += `<line x1="${cx}" y1="${sp.y - 4}" x2="${cx}" y2="${sp.y + 4}" stroke="var(--border-strong)" stroke-width="1"/>`;
+        }
+      }
+
+      markup += `
+          <text x="${sp.x}" y="${sp.y - 8}" font-family="var(--font-mono)" font-size="8" font-weight="600" fill="var(--text-muted)" text-anchor="middle">${tag}</text>
         </g>
       `;
     });
@@ -446,6 +488,9 @@
       const rPx = door.w * scale;
       const rotDeg = (door.rotY * 180) / Math.PI;
       const isMain = door.isMainEntrance;
+      const dMm = Math.round(door.w * 1000);
+      const isGlassDoor = (door.openingType === 'glass_door');
+      const tag = isMain ? `⭐ ВХОД Д-${idx+1} (${dMm} мм)` : (isGlassDoor ? `Д-СТЕКЛО (${dMm} мм)` : `Д-${idx+1} (${dMm} мм)`);
 
       markup += `
         <g class="cad-door-symbol" transform="rotate(${rotDeg} ${sp.x} ${sp.y})">
@@ -454,7 +499,7 @@
           <path d="M ${sp.x} ${sp.y - rPx} A ${rPx} ${rPx} 0 0 1 ${sp.x + rPx} ${sp.y}" fill="none" stroke="${isMain ? 'var(--accent)' : 'var(--text-muted)'}" stroke-width="1.2" stroke-dasharray="3,3"/>
           <line x1="${sp.x}" y1="${sp.y}" x2="${sp.x + rPx}" y2="${sp.y}" stroke="var(--border-strong)" stroke-width="1"/>
           <text x="${sp.x + rPx/2}" y="${sp.y + 12}" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="${isMain ? 'var(--accent)' : 'var(--text)'}" text-anchor="middle">
-            ${isMain ? '⭐ ВХОД ' : ''}Д-${idx+1}
+            ${tag}
           </text>
         </g>
       `;
