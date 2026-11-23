@@ -110,7 +110,8 @@
       align-items: center;
       justify-content: space-between;
       padding: env(safe-area-inset-top, 0px) 16px 0 16px;
-      z-index: 100;
+      z-index: 200;
+      position: relative;
       color: var(--text);
       box-shadow: var(--shadow-sm);
       box-sizing: border-box;
@@ -2902,6 +2903,8 @@
         min-height: calc(46px + env(safe-area-inset-top, 0px)) !important;
         padding: env(safe-area-inset-top, 0px) 10px 0 10px !important;
         box-sizing: border-box !important;
+        position: relative !important;
+        z-index: 200 !important;
       }
       .logo-brand {
         font-size: 12px !important;
@@ -3544,6 +3547,8 @@ header.studio-header {
   overflow: hidden !important;
   height: 48px !important;
   min-height: 48px !important;
+  position: relative !important;
+  z-index: 200 !important;
 }
 .header-actions {
   flex-wrap: nowrap !important;
