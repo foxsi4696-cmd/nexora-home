@@ -258,9 +258,6 @@
             <button class="create-tool-btn" id="btn-create-glass" onclick="set3DCreateTool('glass')" title="Стекло / Витраж: кликните по стене для установки витража">
               <span>✨</span> <span>Стекло</span>
             </button>
-            <button class="create-tool-btn" id="btn-add-floor-up" onclick="copyFloorUp()" title="+ Этаж: копирует контур и стены на следующий этаж">
-              <span>➕</span> <span>+ Этаж</span>
-            </button>
           </div>
         </div>
 
@@ -433,11 +430,23 @@
   
         <div class="canvas-viewport" id="canvas-viewport"></div>
 
-        <div class="viewport-bottom-bar">
-          <button class="view-control-btn" onclick="reset3DCamera('overview')">Общий вид</button>
-          <button class="view-control-btn" onclick="reset3DCamera('iso')">Изометрия</button>
-          <button class="view-control-btn" onclick="reset3DCamera('top')">Вид сверху (План)</button>
-          <button class="view-control-btn" onclick="reset3DCamera('south')">Южный фасад</button>
+        <div class="viewport-bottom-bar" id="viewport-bottom-bar">
+          <button class="view-control-btn" id="btn-cam-overview" onclick="reset3DCamera('overview')" title="Общий вид (Перспектива)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Общий вид</span>
+          </button>
+          <button class="view-control-btn" id="btn-cam-iso" onclick="reset3DCamera('iso')" title="Изометрия (Аксонометрия)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Изометрия</span>
+          </button>
+          <button class="view-control-btn" id="btn-cam-top" onclick="reset3DCamera('top')" title="Вид сверху (План этажа)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Вид сверху</span>
+          </button>
+          <button class="view-control-btn" id="btn-cam-south" onclick="reset3DCamera('south')" title="Южный фасад (Фронтальный вид)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Юж. фасад</span>
+          </button>
         </div>
         <!-- Tablet / Mobile Inspector Toggle Floating Action Button -->
         <button class="inspector-toggle-fab" id="btn-toggle-inspector" onclick="toggleInspectorDrawer()" title="Инспектор объекта">
@@ -1436,10 +1445,6 @@
             <button class="mobile-create-item" id="btn-mob-create-glass" onclick="handleMobileCreateItem('glass');">
               <span class="create-item-icon">✨</span>
               <span class="create-item-title">Стекло</span>
-            </button>
-            <button class="mobile-create-item" id="btn-mob-add-floor-up" onclick="copyFloorUp(); toggleMobileCreateSheet(false);">
-              <span class="create-item-icon">➕</span>
-              <span class="create-item-title">+ Этаж</span>
             </button>
           </div>
         </div>
