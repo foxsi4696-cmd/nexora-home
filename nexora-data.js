@@ -2697,21 +2697,42 @@
         });
       }
 
-      // Openings (doors and windows)
+      // Openings (doors, windows, vitrages, glass)
+      const defaultVillaOpeningIds = new Set([
+        'op_door_main', 'op_door_bed', 'op_door_bath', 'op_arch_hall',
+        'op_win_south_1', 'op_win_south_2', 'op_win_south_3',
+        'op_win_bed', 'op_win_bath'
+      ]);
+      let userOpeningsSum = 0;
       if (state.openings && state.openings.length > 0) {
         state.openings.forEach(op => {
-          const pOp = this.getPriceItem(op.id) || this.getPriceItem(op.type === 'door' ? 'door_generic' : 'window_generic');
+          const area = (op.w || 1.0) * (op.h || 1.0);
+          const pOp = this.getPriceItem(op.id) ||
+                      (op.openingType ? this.getPriceItem(op.openingType) : null) ||
+                      this.getPriceItem(op.type === 'door' ? 'door_generic' : 'window_generic');
           if (pOp && !pOp.missing) {
-            op.price = pOp.priceKzt;
+            op.price = (pOp.unit === 'м²' || pOp.unit === 'м2') ? Math.round(area * pOp.priceKzt) : pOp.priceKzt;
             op.priceStatus = pOp.status;
             op.priceMissing = false;
           } else {
-            op.price = (typeof op.price === 'number') ? op.price : ((legacyFallbackPrices && legacyFallbackPrices[op.id]) || (op.type === 'door' ? 180000 : 120000));
+            // Fallback for custom glazing positions: status strictly 'ориентировочно'
+            let fallbackP = 0;
+            if (op.openingType === 'vitrage' || op.openingType === 'glass_wall') fallbackP = Math.round(area * 75000);
+            else if (op.openingType === 'panoramic_window') fallbackP = Math.round(area * 65000);
+            else if (op.openingType === 'glass_door') fallbackP = 95000;
+            else fallbackP = (typeof op.price === 'number') ? op.price : ((legacyFallbackPrices && legacyFallbackPrices[op.id]) || (op.type === 'door' ? 180000 : 120000));
+
+            op.price = fallbackP;
             op.priceMissing = true;
-            op.priceStatus = 'цена не найдена';
+            op.priceStatus = 'ориентировочно';
+          }
+
+          if (!defaultVillaOpeningIds.has(op.id)) {
+            userOpeningsSum += (op.price || 0);
           }
         });
       }
+      objectsConstructionSum += userOpeningsSum;
 
       // If empty custom project, use exact dynamic objects sum
       // Stage 5a: Only recognize sample by explicit isSample === true (not by id substring)

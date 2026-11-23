@@ -246,6 +246,21 @@
             <button class="create-tool-btn" id="btn-create-pushpull" onclick="set3DCreateTool('pushpull')" title="Тяни/толкай: кликните на плоскость и вытяните объём">
               <span>⬆️</span> <span>Тяни/толкай</span>
             </button>
+            <button class="create-tool-btn" id="btn-pushpull-mode-toggle" onclick="togglePushPullMode()" title="Режим вытягивания: Стены (дом) или Сплошной блок" style="font-size:10px; padding:3px 6px;">
+              <span id="pushpull-mode-text">Стены</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-window" onclick="set3DCreateTool('window')" title="Окно: кликните по стене для установки окна">
+              <span>🪟</span> <span>Окно</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-door" onclick="set3DCreateTool('door')" title="Дверь: кликните по стене для установки двери">
+              <span>🚪</span> <span>Дверь</span>
+            </button>
+            <button class="create-tool-btn" id="btn-create-glass" onclick="set3DCreateTool('glass')" title="Стекло / Витраж: кликните по стене для установки витража">
+              <span>✨</span> <span>Стекло</span>
+            </button>
+            <button class="create-tool-btn" id="btn-add-floor-up" onclick="copyFloorUp()" title="+ Этаж: копирует контур и стены на следующий этаж">
+              <span>➕</span> <span>+ Этаж</span>
+            </button>
           </div>
         </div>
 
@@ -1230,6 +1245,62 @@
             <div id="inspect-door-obstacle-msg" style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); margin-top:6px; text-align:center;"></div>
           </div>
 
+          <!-- Glass & Stained Glass Customization Section (Stage 2) -->
+          <div id="wrap-glass-controls" style="display:none; margin-top:10px; padding:10px; background:var(--bg-subtle); border-radius:var(--radius); border:1px solid var(--border);">
+            <div style="font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;">Остекление и профили</div>
+            
+            <div style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                <span style="font-size:11px; color:var(--text-muted);">Прозрачность:</span>
+                <span style="font-size:11px; font-family:var(--font-mono);" id="val-glass-opacity">35%</span>
+              </div>
+              <input type="range" id="inp-glass-opacity" min="5" max="95" value="35" style="width:100%; accent-color:var(--accent);" oninput="onGlassOpacityChange(this.value)">
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:3px;">Тонировка стекла:</div>
+              <select id="sel-glass-tint" style="width:100%; padding:4px 6px; font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" onchange="onGlassTintChange(this.value)">
+                <option value="clear">Прозрачное (нейтральное)</option>
+                <option value="green">Зелёное (архитектурное)</option>
+                <option value="smoky">Дымчатое (бронза/графит)</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <div style="font-size:11px; color:var(--text-muted); margin-bottom:3px;">Цвет рамы:</div>
+              <select id="sel-glass-frame-color" style="width:100%; padding:4px 6px; font-size:11px; background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" onchange="onGlassFrameColorChange(this.value)">
+                <option value="anthracite">Антрацит (RAL 7016)</option>
+                <option value="black">Черный муар</option>
+                <option value="white">Белый</option>
+                <option value="bronze">Тёплая бронза</option>
+                <option value="chrome">Хром сатин</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <div style="flex:1;">
+                <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">Толщина рамы (мм):</div>
+                <input type="number" id="inp-glass-frame-thick" min="30" max="80" step="5" value="50" style="width:100%; padding:3px 5px; font-size:11px; font-family:var(--font-mono); background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" onchange="onGlassFrameThickChange(this.value)">
+              </div>
+              <div style="flex:1;" id="wrap-glass-sashes">
+                <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">Створки (1–4):</div>
+                <input type="number" id="inp-glass-sashes" min="1" max="4" step="1" value="2" style="width:100%; padding:3px 5px; font-size:11px; font-family:var(--font-mono); background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" onchange="onGlassSashesChange(this.value)">
+              </div>
+            </div>
+
+            <div id="wrap-glass-mullion" style="margin-top:6px;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:11px; cursor:pointer;">
+                <input type="checkbox" id="chk-glass-mullion" checked onchange="onGlassMullionChange(this.checked)" style="accent-color:var(--accent);">
+                <span>Импост (центральный профиль)</span>
+              </label>
+            </div>
+
+            <div id="wrap-glass-hstep" style="display:none; margin-top:8px;">
+              <div style="font-size:10px; color:var(--text-muted); margin-bottom:3px;">Шаг витражной сетки (м):</div>
+              <input type="number" id="inp-glass-hstep" min="0.8" max="3.0" step="0.1" value="1.5" style="width:100%; padding:3px 5px; font-size:11px; font-family:var(--font-mono); background:var(--bg-surface); border:1px solid var(--border); border-radius:3px; color:var(--text);" onchange="onGlassStepChange(this.value)">
+            </div>
+          </div>
+
           <div id="wrap-opening-delete" style="display:none; margin-top:12px;">
             <button class="btn-inspect-act danger" id="btn-opening-delete" style="width:100%; justify-content:center; padding:6px;" onclick="deleteCurrentOpening()">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -1354,6 +1425,22 @@
               <span class="create-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="18" x2="12" y2="6"/></svg></span>
               <span class="create-item-title">Тяни/толкай</span>
             </button>
+            <button class="mobile-create-item" id="btn-mob-create-window" onclick="handleMobileCreateItem('window');">
+              <span class="create-item-icon">🪟</span>
+              <span class="create-item-title">Окно</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-door" onclick="handleMobileCreateItem('door');">
+              <span class="create-item-icon">🚪</span>
+              <span class="create-item-title">Дверь</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-create-glass" onclick="handleMobileCreateItem('glass');">
+              <span class="create-item-icon">✨</span>
+              <span class="create-item-title">Стекло</span>
+            </button>
+            <button class="mobile-create-item" id="btn-mob-add-floor-up" onclick="copyFloorUp(); toggleMobileCreateSheet(false);">
+              <span class="create-item-icon">➕</span>
+              <span class="create-item-title">+ Этаж</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1370,6 +1457,8 @@
   <script src="js/tools/input.js"></script>
   <script src="js/tools/draw.js"></script>
   <script src="js/tools/pushpull.js"></script>
+  <script src="js/tools/multistory.js"></script>
+  <script src="js/glass/glass_manager.js"></script>
   <script src="app.js?v=01c4379"></script>
 
   <!-- PWA Service Worker Registration -->

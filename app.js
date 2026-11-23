@@ -1331,19 +1331,79 @@
       }
       if (window.currentCreateTool3D === 'rect' || window.currentCreateTool3D === 'pushpull') {
         if (isReadOnly()) return;
-        if (e.key === 'Enter') {
-          const inputVal = window.prompt('Введите размеры (напр. 3500; 4000 или 2800):');
-          if (inputVal) {
-            if (window.currentCreateTool3D === 'rect' && sketchRectTool) {
-              const created = sketchRectTool.applyInput(inputVal);
-              if (created) {
-                place3DObject('floor', created.position.x, created.position.z);
-                showToast(`Прямоугольник создан: ${created.length.toFixed(2)}×${created.width.toFixed(2)} м`);
-              }
-            } else if (window.currentCreateTool3D === 'pushpull' && sketchPushPullTool) {
-              sketchPushPullTool.applyInput(inputVal);
-              showToast(`Вытянуто на ${inputVal} мм`);
+        if (!['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+          if (/^[0-9.,;x×*\s-]$/.test(e.key)) {
+            window._sketchInputBuffer = (window._sketchInputBuffer || '') + e.key;
+            const dimBadge = document.getElementById('wall-3d-dim-badge');
+            if (dimBadge) {
+              dimBadge.style.display = 'block';
+              dimBadge.innerHTML = `<span style="color:var(--accent); font-weight:700;">Ввод:</span> ${window._sketchInputBuffer}`;
             }
+            return;
+          }
+          if (e.key === 'Backspace' && window._sketchInputBuffer) {
+            window._sketchInputBuffer = window._sketchInputBuffer.slice(0, -1);
+            const dimBadge = document.getElementById('wall-3d-dim-badge');
+            if (dimBadge) {
+              dimBadge.innerHTML = `<span style="color:var(--accent); font-weight:700;">Ввод:</span> ${window._sketchInputBuffer}`;
+              if (!window._sketchInputBuffer) dimBadge.style.display = 'none';
+            }
+            return;
+          }
+          if (e.key === 'Enter') {
+            let inputVal = window._sketchInputBuffer;
+            window._sketchInputBuffer = '';
+            const dimBadge = document.getElementById('wall-3d-dim-badge');
+            if (dimBadge) dimBadge.style.display = 'none';
+
+            if (!inputVal && typeof window.prompt === 'function') {
+              inputVal = window.prompt('Введите размеры (напр. 3500; 4000 или 3000):');
+            }
+            if (inputVal) {
+              if (window.currentCreateTool3D === 'rect') {
+                if (!window.sketchRectTool && window.NexoraRectangleTool) {
+                  window.sketchRectTool = new window.NexoraRectangleTool();
+                }
+                if (window.sketchRectTool) {
+                  const created = window.sketchRectTool.applyInput(inputVal);
+                  if (created) {
+                    store.addProjectObject(created);
+                    rebuild3DArchitecture();
+                    renderCADSheet();
+                    showToast(`Прямоугольник создан: ${created.length.toFixed(2)}×${created.width.toFixed(2)} м`);
+                    const mesh = wallsGroup.children.find(c => c.userData && (c.userData.objectId === created.id || c.userData.wallId === created.id));
+                    if (mesh) selectCustomObject(mesh);
+                    set3DCreateTool(null);
+                  }
+                }
+              } else if (window.currentCreateTool3D === 'pushpull') {
+                if (!window.sketchPushPullTool && window.NexoraPushPullTool) {
+                  window.sketchPushPullTool = new window.NexoraPushPullTool();
+                }
+                if (window.sketchPushPullTool) {
+                  if (!window.sketchPushPullTool.active) {
+                    const st = store.getState();
+                    const target = (st.objects && st.objects.find(o => o.id === selectedCustomObjectId)) ||
+                                   (st.walls && st.walls.find(w => w.id === selectedCustomObjectId)) ||
+                                   (st.objects && st.objects[st.objects.length - 1]);
+                    if (target) {
+                      window.sketchPushPullTool.start(target, 0);
+                    }
+                  }
+                  const res = window.sketchPushPullTool.applyInput(inputVal);
+                  if (res) {
+                    showToast(`Вытянуто на ${inputVal} мм`);
+                    set3DCreateTool(null);
+                  }
+                }
+              }
+            }
+            return;
+          }
+          if (e.key === 'Escape') {
+            window._sketchInputBuffer = '';
+            const dimBadge = document.getElementById('wall-3d-dim-badge');
+            if (dimBadge) dimBadge.style.display = 'none';
           }
         }
       }
@@ -1440,6 +1500,9 @@
     }
 
     function createBox(w, h, d, x, y, z, mat) {
+      if (w < 0.02 || h < 0.02 || d < 0.005) {
+        return new THREE.Group();
+      }
       const geom = new THREE.BoxGeometry(w, h, d);
       if (geom.attributes.uv) {
         geom.setAttribute('uv2', geom.attributes.uv.clone());
@@ -1736,7 +1799,7 @@
               // 2. Lintel / Header above opening
               const headerBottom = sill + opH;
               const headerH = h - headerBottom;
-              if (headerH > 0.03) {
+              if (actualW > 0.03 && headerH > 0.03) {
                 const headGeom = new THREE.BoxGeometry(actualW, headerH, t);
                 headGeom.setAttribute('uv2', headGeom.attributes.uv.clone());
                 const headMesh = new THREE.Mesh(headGeom, sharedMats.plaster);
@@ -1749,7 +1812,7 @@
               }
 
               // 3. Wall segment below window sill
-              if (op.type === 'window' && sill > 0.03) {
+              if (actualW > 0.03 && op.type === 'window' && sill > 0.03) {
                 const sillGeom = new THREE.BoxGeometry(actualW, sill, t);
                 sillGeom.setAttribute('uv2', sillGeom.attributes.uv.clone());
                 const sillMesh = new THREE.Mesh(sillGeom, sharedMats.plaster);
@@ -1762,7 +1825,15 @@
               }
 
               // 4. 3D Door or Window object inside opening
-              if (op.type === 'door') {
+              if (window.nexoraGlassManager && (op.isGlass || op.openingType === 'vitrage' || op.openingType === 'panoramic_window' || op.openingType === 'glass_door' || op.openingType === 'glass_wall')) {
+                const glassGrp = window.nexoraGlassManager.buildGlass3DGroup(op, t);
+                if (glassGrp) {
+                  glassGrp.position.set(openX, sill, openZ);
+                  glassGrp.rotation.y = -angle;
+                  glassGrp.userData = { isOpening: true, openingId: op.id, type: op.type, openingType: op.openingType, isGlass: true };
+                  wallsGroup.add(glassGrp);
+                }
+              } else if (op.type === 'door') {
                 const doorGroup = new THREE.Group();
                 doorGroup.position.set(openX, 0, openZ);
                 doorGroup.rotation.y = -angle;
@@ -2530,6 +2601,7 @@
 
     function updateInspectorForOpening(op) {
       if (!op) return;
+      selectedDoorId = op.id;
       const furnCard = document.getElementById('inspect-furniture-card');
       const doorCard = document.getElementById('inspect-door-card');
       const rlCard = document.getElementById('inspect-room-lighting-card');
@@ -2574,6 +2646,40 @@
       }
       if (labelToggle) {
         labelToggle.innerText = op.isOpen ? 'Закрыть дверь' : 'Открыть дверь';
+      }
+
+      // Glass Inspector Section
+      const wrapGlass = document.getElementById('wrap-glass-controls');
+      if (wrapGlass) {
+        const isGlass = !!(op.isGlass || op.openingType === 'panoramic_window' || op.openingType === 'vitrage' || op.openingType === 'glass_door' || op.openingType === 'glass_wall');
+        wrapGlass.style.display = isGlass ? 'block' : 'none';
+        if (isGlass) {
+          const inpOpac = document.getElementById('inp-glass-opacity');
+          const valOpac = document.getElementById('val-glass-opacity');
+          const selTint = document.getElementById('sel-glass-tint');
+          const selColor = document.getElementById('sel-glass-frame-color');
+          const inpThick = document.getElementById('inp-glass-frame-thick');
+          const inpSash = document.getElementById('inp-glass-sashes');
+          const chkMul = document.getElementById('chk-glass-mullion');
+          const inpHstep = document.getElementById('inp-glass-hstep');
+          const wrapSash = document.getElementById('wrap-glass-sashes');
+          const wrapMul = document.getElementById('wrap-glass-mullion');
+          const wrapHstep = document.getElementById('wrap-glass-hstep');
+
+          const opVal = Math.round((op.glassOpacity || 0.35) * 100);
+          if (inpOpac) inpOpac.value = opVal;
+          if (valOpac) valOpac.innerText = `${opVal}%`;
+          if (selTint) selTint.value = op.glassTint || 'clear';
+          if (selColor) selColor.value = op.frameColor || 'anthracite';
+          if (inpThick) inpThick.value = Math.round((op.frameThickness || 0.05) * 1000);
+          if (inpSash) inpSash.value = op.sashesCount || 2;
+          if (chkMul) chkMul.checked = (op.hasMullion !== false);
+          if (inpHstep) inpHstep.value = (op.hStep || 1.5).toFixed(1);
+
+          if (wrapSash) wrapSash.style.display = (op.openingType === 'panoramic_window' || op.type === 'window') ? 'block' : 'none';
+          if (wrapMul) wrapMul.style.display = (op.openingType === 'panoramic_window' || op.type === 'window') ? 'block' : 'none';
+          if (wrapHstep) wrapHstep.style.display = (op.openingType === 'vitrage' || op.openingType === 'glass_wall') ? 'block' : 'none';
+        }
       }
     }
     window.updateInspectorForOpening = updateInspectorForOpening;
@@ -2666,6 +2772,103 @@
       }
     }
     window.deleteCurrentOpening = deleteCurrentOpening;
+
+    function onGlassOpacityChange(val) {
+      if (isReadOnly()) return;
+      const num = parseInt(val, 10) / 100.0;
+      const valEl = document.getElementById('val-glass-opacity');
+      if (valEl) valEl.innerText = `${val}%`;
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { glassOpacity: num });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassOpacityChange = onGlassOpacityChange;
+
+    function onGlassTintChange(tint) {
+      if (isReadOnly()) return;
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { glassTint: tint });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassTintChange = onGlassTintChange;
+
+    function onGlassFrameColorChange(color) {
+      if (isReadOnly()) return;
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { frameColor: color });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassFrameColorChange = onGlassFrameColorChange;
+
+    function onGlassFrameThickChange(valMm) {
+      if (isReadOnly()) return;
+      const m = parseFloat(valMm) / 1000.0;
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { frameThickness: m });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassFrameThickChange = onGlassFrameThickChange;
+
+    function onGlassSashesChange(val) {
+      if (isReadOnly()) return;
+      const sashes = parseInt(val, 10);
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { sashesCount: sashes });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassSashesChange = onGlassSashesChange;
+
+    function onGlassMullionChange(checked) {
+      if (isReadOnly()) return;
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { hasMullion: checked });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassMullionChange = onGlassMullionChange;
+
+    function onGlassStepChange(val) {
+      if (isReadOnly()) return;
+      const step = parseFloat(val);
+      const opId = selectedDoorId || (window.NexoraBuilder && window.NexoraBuilder.selectedOpeningId);
+      if (opId && window.NexoraBuilder) {
+        window.NexoraBuilder.updateOpening(opId, { hStep: step });
+        rebuild3DArchitecture();
+        renderCADSheet();
+      }
+    }
+    window.onGlassStepChange = onGlassStepChange;
+
+    function copyFloorUp() {
+      if (isReadOnly()) {
+        showToast('Режим просмотра: создание этажей недоступно');
+        return null;
+      }
+      return window.NexoraMultiStory ? window.NexoraMultiStory.copyFloorUp() : null;
+    }
+    window.copyFloorUp = copyFloorUp;
+
+    function getFloorByAltitude(y) {
+      return window.NexoraMultiStory ? window.NexoraMultiStory.getFloorByAltitude(y) : null;
+    }
+    window.getFloorByAltitude = getFloorByAltitude;
 
     function selectOpeningFromCad(opId) {
       if (window.NexoraBuilder) {
@@ -6222,14 +6425,38 @@
         }
         return;
       }
+
+      if (toolType === 'rect') {
+        if (!window.sketchRectTool && window.NexoraRectangleTool) {
+          window.sketchRectTool = new window.NexoraRectangleTool();
+        }
+        if (window.sketchRectTool) window.sketchRectTool.reset();
+      } else if (toolType === 'pushpull') {
+        if (!window.sketchPushPullTool && window.NexoraPushPullTool) {
+          window.sketchPushPullTool = new window.NexoraPushPullTool();
+        }
+        if (window.sketchPushPullTool) window.sketchPushPullTool.reset();
+      }
+
       currentCreateTool3D = (currentCreateTool3D === toolType) ? null : toolType;
       window.currentCreateTool3D = currentCreateTool3D;
       document.querySelectorAll('.create-tool-btn').forEach(btn => btn.classList.remove('active'));
       if (currentCreateTool3D) {
         const btn = document.getElementById(`btn-create-${currentCreateTool3D}`);
         if (btn) btn.classList.add('active');
-        const names = { wall: 'Стена', floor: 'Пол', ceiling: 'Перекрытие', cube: 'Куб', column: 'Колонна' };
-        showToast(`Инструмент: ${names[currentCreateTool3D] || currentCreateTool3D}. Кликните на сетку в 3D.`);
+        const names = {
+          wall: 'Стена',
+          floor: 'Пол',
+          ceiling: 'Перекрытие',
+          cube: 'Куб',
+          column: 'Колонна',
+          rect: 'Прямоугольник (два клика или ввод размера)',
+          pushpull: 'Тяни/толкай (клик на плоскость для вытягивания)',
+          window: 'Окно (кликните по стене)',
+          door: 'Дверь (кликните по стене)',
+          glass: 'Стекло / Витраж (кликните по стене)'
+        };
+        showToast(`Инструмент: ${names[currentCreateTool3D] || currentCreateTool3D}.`);
         // Touch optimization: when drawing tool active, one finger places points, two fingers move camera
         if (controls && controls.touches) {
           controls.touches.ONE = null;
@@ -6241,6 +6468,21 @@
       }
     }
     window.set3DCreateTool = set3DCreateTool;
+
+    function togglePushPullMode() {
+      if (isReadOnly()) return;
+      if (!window.sketchPushPullTool && window.NexoraPushPullTool) {
+        window.sketchPushPullTool = new window.NexoraPushPullTool();
+      }
+      if (!window.sketchPushPullTool) return;
+      const cur = window.sketchPushPullTool.getMode();
+      const next = (cur === 'walls') ? 'block' : 'walls';
+      window.sketchPushPullTool.setMode(next);
+      const textEl = document.getElementById('pushpull-mode-text');
+      if (textEl) textEl.innerText = (next === 'walls') ? 'Стены' : 'Блок';
+      showToast(`Режим вытягивания: ${next === 'walls' ? 'Стены (дом)' : 'Сплошной блок'}`);
+    }
+    window.togglePushPullMode = togglePushPullMode;
 
     function place3DObject(type, x, z) {
       if (isReadOnly()) {
@@ -8754,6 +8996,118 @@
 
       // 0. Handle 3D creation tool click
       if (currentCreateTool3D) {
+        if (currentCreateTool3D === 'rect') {
+          if (!window.sketchRectTool && window.NexoraRectangleTool) {
+            window.sketchRectTool = new window.NexoraRectangleTool();
+          }
+          const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+          const targetPoint = new THREE.Vector3();
+          raycaster.ray.intersectPlane(groundPlane, targetPoint);
+          if (targetPoint && window.sketchRectTool) {
+            const sx = Math.round(targetPoint.x / 0.05) * 0.05;
+            const sz = Math.round(targetPoint.z / 0.05) * 0.05;
+            if (!window.sketchRectTool.active) {
+              window.sketchRectTool.start({ x: sx, z: sz });
+              showToast(`Первый угол: (${sx.toFixed(2)}, ${sz.toFixed(2)}). Кликните второй угол или введите размеры (напр. 3500; 4000)`);
+            } else {
+              window.sketchRectTool.onMouseMove({ x: sx, z: sz });
+              const created = window.sketchRectTool.commit();
+              if (created) {
+                store.addProjectObject(created);
+                rebuild3DArchitecture();
+                renderCADSheet();
+                showToast(`Прямоугольник создан: ${created.length.toFixed(2)}×${created.width.toFixed(2)} м`);
+                const mesh = wallsGroup.children.find(c => c.userData && (c.userData.objectId === created.id || c.userData.wallId === created.id));
+                if (mesh) selectCustomObject(mesh);
+                set3DCreateTool(null);
+              }
+            }
+          }
+          return;
+        }
+
+        if (currentCreateTool3D === 'pushpull') {
+          if (!window.sketchPushPullTool && window.NexoraPushPullTool) {
+            window.sketchPushPullTool = new window.NexoraPushPullTool();
+          }
+          const allHits = raycaster.intersectObjects(wallsGroup.children.concat(furnitureGroup.children), true);
+          if (allHits.length > 0 && window.sketchPushPullTool) {
+            let hitObj = allHits[0].object;
+            while (hitObj && hitObj.parent && hitObj.parent !== wallsGroup && hitObj.parent !== furnitureGroup && !hitObj.userData?.objectId && !hitObj.userData?.wallId) {
+              hitObj = hitObj.parent;
+            }
+            const ud = hitObj ? hitObj.userData : null;
+            const objId = ud ? (ud.objectId || ud.wallId || ud.id) : null;
+            const st = store.getState();
+            let targetData = (st.objects || []).find(o => o.id === objId) ||
+                             (st.walls || []).find(w => w.id === objId) ||
+                             ud;
+
+            if (targetData) {
+              window.sketchPushPullTool.start(targetData, allHits[0].point.y);
+              const res = window.sketchPushPullTool.commit();
+              if (res) {
+                showToast(`Объём вытянут на ${res.extrudedHeight || 3.0} м`);
+              }
+              set3DCreateTool(null);
+              return;
+            }
+          }
+          showToast('Кликните на контур, пол или стену для вытягивания');
+          return;
+        }
+
+        if (['window', 'door', 'glass'].includes(currentCreateTool3D)) {
+          const wallHits = raycaster.intersectObjects(wallsGroup.children, true);
+          let targetWallHit = null;
+          for (let i = 0; i < wallHits.length; i++) {
+            let cur = wallHits[i].object;
+            while (cur && cur.parent && cur.parent !== wallsGroup && !cur.userData?.isWall && !cur.userData?.wallId) {
+              cur = cur.parent;
+            }
+            if (cur && cur.userData && (cur.userData.isWall || cur.userData.wallId)) {
+              targetWallHit = { hit: wallHits[i], obj: cur };
+              break;
+            }
+          }
+
+          if (targetWallHit && window.nexoraGlassManager) {
+            const wId = targetWallHit.obj.userData.wallId || targetWallHit.obj.userData.objectId;
+            const st = store.getState();
+            const wallObj = (st.walls || []).find(w => w.id === wId);
+            if (wallObj) {
+              const p = targetWallHit.hit.point;
+              const x1 = (typeof wallObj.x1 === 'number') ? wallObj.x1 : (wallObj.start ? wallObj.start.x : 0);
+              const z1 = (typeof wallObj.y1 === 'number') ? wallObj.y1 : (wallObj.start ? (wallObj.start.z ?? wallObj.start.y) : 0);
+              const x2 = (typeof wallObj.x2 === 'number') ? wallObj.x2 : (wallObj.end ? wallObj.end.x : 0);
+              const z2 = (typeof wallObj.y2 === 'number') ? wallObj.y2 : (wallObj.end ? (wallObj.end.z ?? wallObj.end.y) : 0);
+              const dx = x2 - x1, dz = z2 - z1;
+              const len = Math.hypot(dx, dz) || 1;
+              const hitDx = p.x - x1, hitDz = p.z - z1;
+              const proj = (hitDx * dx + hitDz * dz) / (len * len);
+              const ratio = Math.max(0.1, Math.min(0.9, Math.round(proj * 100) / 100));
+
+              const openType = (currentCreateTool3D === 'glass')
+                ? 'vitrage'
+                : (currentCreateTool3D === 'window' ? 'panoramic_window' : 'glass_door');
+
+              const opData = window.nexoraGlassManager.createOpeningData(openType, wallObj, ratio);
+              st.openings = st.openings || [];
+              st.openings.push(opData);
+              store.saveState();
+              store.recalculateEstimate();
+              rebuild3DArchitecture();
+              renderCADSheet();
+              updateInspectorForOpening(opData);
+              showToast(`Установлен проём: ${opData.name}`);
+              set3DCreateTool(null);
+              return;
+            }
+          }
+          showToast('Кликните по стене для установки проёма');
+          return;
+        }
+
         const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
         const targetPoint = new THREE.Vector3();
         raycaster.ray.intersectPlane(groundPlane, targetPoint);
@@ -9073,11 +9427,12 @@
       const st = store.getState();
 
       // 1. Custom Object or Wall
-      if (selectedCustomObjectId) {
-        let orig = (st.objects || []).find(o => o.id === selectedCustomObjectId);
+      const targetCustomId = selectedCustomObjectId || window.selectedCustomObjectId;
+      if (targetCustomId) {
+        let orig = (st.objects || []).find(o => o.id === targetCustomId);
         let isFromWalls = false;
         if (!orig && st.walls) {
-          orig = st.walls.find(w => w.id === selectedCustomObjectId);
+          orig = st.walls.find(w => w.id === targetCustomId);
           if (orig) isFromWalls = true;
         }
 
@@ -9089,7 +9444,12 @@
 
           // Deep clone
           const copy = JSON.parse(JSON.stringify(orig));
-          const newId = `obj_${copy.type || (isFromWalls ? 'wall' : 'item')}_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+          if (isFromWalls || orig.start || orig.end || orig.type === 'wall') {
+            copy.type = 'wall';
+          } else if (!copy.type) {
+            copy.type = 'item';
+          }
+          const newId = `obj_${copy.type}_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
           copy.id = newId;
 
           // Preserve exact current scale and rotation
@@ -9200,9 +9560,10 @@
         showToast('Режим просмотра: удаление объектов недоступно');
         return;
       }
-      if (selectedCustomObjectId) {
+      const targetDeleteId = selectedCustomObjectId || window.selectedCustomObjectId;
+      if (targetDeleteId) {
         recordUndoState('Удаление объекта');
-        store.deleteProjectObject(selectedCustomObjectId);
+        store.deleteProjectObject(targetDeleteId);
         selectedCustomObjectId = null;
         window.selectedCustomObjectId = null;
         detachGizmo();
@@ -9296,6 +9657,11 @@
     function handleMobileCreateItem(type) {
       if (type === 'furniture') {
         switchNavScreen('catalog');
+        toggleMobileCreateSheet(false);
+        return;
+      }
+      if (['rect', 'pushpull', 'window', 'door', 'glass'].includes(type)) {
+        set3DCreateTool(type);
         toggleMobileCreateSheet(false);
         return;
       }
