@@ -2544,6 +2544,9 @@
         overflow-x: auto !important;
         scrollbar-width: none !important;
       }
+      .mode-bar-divider {
+        display: none !important;
+      }
       #btn-mode-ruler span,
       #btn-mode-ergo span,
       #btn-snapshot-4k span {
@@ -2598,15 +2601,20 @@
         min-width: 44px !important;
         min-height: 44px !important;
         border-radius: 50% !important;
-        background: rgba(30, 27, 24, 0.92) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        background: var(--surface-2) !important;
+        border: 1px solid var(--border) !important;
         color: var(--text) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.35) !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3) !important;
         cursor: pointer !important;
         touch-action: manipulation;
+      }
+      .mobile-round-fab svg {
+        stroke: var(--text) !important;
+        width: 18px !important;
+        height: 18px !important;
       }
       .mobile-popup-menu {
         display: none !important;
@@ -2967,7 +2975,52 @@
     @media (max-width: 950px) and (orientation: landscape) and (max-height: 560px),
            (max-height: 540px) and (min-width: 480px) {
       .studio-header {
+        display: flex !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 10px !important;
+        padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+        padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+        z-index: 100 !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        background: var(--surface) !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+      .brand-wrap {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-shrink: 0 !important;
+      }
+      .brand-title {
+        font-size: 13px !important;
+      }
+      .brand-sub {
         display: none !important;
+      }
+      .project-meta-pill {
+        display: none !important;
+      }
+      .header-actions {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        flex: 1 !important;
+        justify-content: flex-end !important;
+      }
+      .header-actions::-webkit-scrollbar {
+        display: none !important;
+      }
+      .btn-header {
+        height: 28px !important;
+        padding: 0 8px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
       }
       .viewer-mode-banner {
         margin-left: 54px !important;
@@ -2977,19 +3030,22 @@
       }
       aside.nav-rail {
         position: fixed !important;
-        top: 0 !important;
+        top: 38px !important;
         bottom: 0 !important;
         left: 0 !important;
         right: auto !important;
         width: 52px !important;
         min-width: 52px !important;
-        height: 100vh !important;
-        height: 100dvh !important;
+        height: calc(100vh - 38px) !important;
+        height: calc(100dvh - 38px) !important;
         flex-direction: column !important;
         padding: 6px 0 !important;
         padding-left: env(safe-area-inset-left, 0px) !important;
         border-top: none !important;
         border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+      }
+      aside.nav-rail > div {
+        display: none !important;
       }
       .rail-items {
         flex-direction: column !important;
@@ -3028,9 +3084,13 @@
         z-index: 200;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
+      .app-workspace {
+        height: calc(100vh - 38px) !important;
+        height: calc(100dvh - 38px) !important;
+      }
       .app-viewport {
-        height: 100vh !important;
-        height: 100dvh !important;
+        height: calc(100vh - 38px) !important;
+        height: calc(100dvh - 38px) !important;
         margin-bottom: 0 !important;
         margin-left: 52px !important;
       }
@@ -3045,6 +3105,24 @@
       .mobile-viewport-floating-actions {
         top: 6px !important;
         right: 6px !important;
+        display: flex !important;
+        gap: 6px !important;
+        z-index: 40 !important;
+      }
+      .mobile-round-fab {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        background: var(--surface-2, #1f242d) !important;
+        border: 1px solid var(--border, #2e3440) !important;
+        color: var(--text, #ffffff) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+      }
+      .mobile-round-fab svg {
+        stroke: var(--text, #ffffff) !important;
+        width: 18px !important;
+        height: 18px !important;
       }
       .viewport-left-column,
       .viewport-bottom-bar,
@@ -3054,11 +3132,15 @@
       }
       .viewport-mode-bar {
         left: 58px !important;
+        top: 6px !important;
+      }
+      .mode-bar-divider {
+        display: none !important;
       }
       .viewport-floor-bar {
         left: 58px !important;
       }
-      /* Hide gizmo movement toolbar completely in landscape phone view */
+      /* Hide gizmo movement toolbar (W, E, R, translate, rotate, scale) completely in landscape phone view */
       .viewport-gizmo-bar,
       #viewport-gizmo-bar,
       body.has-selected-object .viewport-gizmo-bar {

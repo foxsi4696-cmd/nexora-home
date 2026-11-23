@@ -7360,6 +7360,14 @@
       const label = document.getElementById('btn-fullscreen-label');
       if (btn) btn.classList.toggle('active', isFs);
       if (label) label.innerText = isFs ? 'Окно' : 'Экран';
+
+      const btnH = document.getElementById('btn-header-fullscreen');
+      const labelH = document.getElementById('btn-header-fullscreen-label');
+      if (btnH) btnH.classList.toggle('active', isFs);
+      if (labelH) labelH.innerText = isFs ? 'Окно' : 'Экран';
+
+      const btnM = document.getElementById('btn-mobile-fullscreen');
+      if (btnM) btnM.classList.toggle('active', isFs);
       setTimeout(() => {
         if (typeof onWindowResize === 'function') onWindowResize();
       }, 50);
