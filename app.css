@@ -2543,8 +2543,38 @@
       .viewport-left-column,
       .viewport-bottom-bar,
       .viewport-create-bar,
-      .style-presets-bar {
-        display: none !important; /* Replaced by elegant round touch FABs */
+      .style-presets-bar,
+      .cad-builder-guide-banner,
+      .cad-builder-toolbar,
+      .inspector-toggle-fab {
+        display: none !important;
+      }
+      .cad-top-meta {
+        height: auto !important;
+        min-height: 32px !important;
+        padding: 6px 10px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 2px !important;
+      }
+      .cad-doc-title {
+        font-size: 11px !important;
+      }
+      .cad-doc-scale {
+        font-size: 9px !important;
+      }
+      .cad-sheet-footer-controls {
+        height: auto !important;
+        min-height: 38px !important;
+        padding: 4px 6px !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+      }
+      .cad-sheets-selector {
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        max-width: 100% !important;
       }
 
       /* 3. Mode Bar & Floor Bar: stacked cleanly on top-left without overlap */
@@ -3735,6 +3765,12 @@ body.viewer-mode .mobile-create-fab,
 body.viewer-mode #btn-mobile-create-fab,
 body.viewer-mode #mobile-create-sheet,
 body.viewer-mode .create-fab,
+body.viewer-mode .inspector-toggle-fab,
+body.viewer-mode #btn-toggle-inspector,
+body.viewer-mode .cad-builder-guide-banner,
+body.viewer-mode #cad-builder-guide-banner,
+body.viewer-mode .cad-builder-toolbar,
+body.viewer-mode #cad-builder-toolbar,
 body.viewer-mode #rail-btn-catalog,
 body.viewer-mode #rail-btn-materials,
 body.viewer-mode .header-actions button.primary,
