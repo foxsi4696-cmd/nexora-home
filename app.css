@@ -140,14 +140,28 @@
       height: 15px;
       stroke: #FFFFFF;
     }
-    .loading-logo .logo-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+    .logo-mark--hero {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: none;
+      background: #1a1a1e;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
-    .loading-logo .logo-mark svg {
-      width: 20px;
-      height: 20px;
+    .logo-mark--hero svg {
+      width: 30px;
+      height: 30px;
+    }
+    .loading-logo {
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .loading-logo .loading-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--text-secondary, #aaa);
     }
 
     .brand-title {
