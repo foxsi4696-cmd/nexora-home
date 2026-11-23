@@ -81,48 +81,36 @@ server.listen(PORT, '127.0.0.1', async () => {
             canvas.height = ${size};
             const ctx = canvas.getContext('2d');
             
-            // Background
-            ctx.fillStyle = '#1A1B1E';
-            if (${isMaskable}) {
-              ctx.fillRect(0, 0, ${size}, ${size});
-            } else {
-              ctx.beginPath();
-              ctx.roundRect(0, 0, ${size}, ${size}, ${size * 0.18});
-              ctx.fill();
-            }
+            // Solid Black Background
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, ${size}, ${size});
 
-            // Outer border
-            ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
-            ctx.lineWidth = ${Math.max(2, size * 0.02)};
-            if (!${isMaskable}) {
-              ctx.stroke();
-            }
-
-            // House contour
+            // Beautiful crisp white letter N
             ctx.save();
             ctx.scale(${size / 100}, ${size / 100});
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#EDE5D6';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(22, 45);
-            ctx.lineTo(50, 22);
-            ctx.lineTo(78, 45);
-            ctx.lineTo(78, 78);
-            ctx.lineTo(22, 78);
-            ctx.closePath();
-            ctx.stroke();
-
-            // Minimalist N monogram
-            ctx.strokeStyle = '#D4AF37';
-            ctx.lineWidth = 4.5;
+            ctx.strokeStyle = '#FFFFFF';
             ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(38, 68);
-            ctx.lineTo(38, 46);
-            ctx.lineTo(62, 68);
-            ctx.lineTo(62, 46);
-            ctx.stroke();
+            ctx.lineJoin = 'round';
+
+            if (${isMaskable}) {
+              // Maskable: fits safely inside Android 80% circle
+              ctx.lineWidth = 9;
+              ctx.beginPath();
+              ctx.moveTo(32, 70);
+              ctx.lineTo(32, 30);
+              ctx.lineTo(68, 70);
+              ctx.lineTo(68, 30);
+              ctx.stroke();
+            } else {
+              // Standard / Apple Touch Icon: bold elegant N
+              ctx.lineWidth = 11;
+              ctx.beginPath();
+              ctx.moveTo(27, 76);
+              ctx.lineTo(27, 24);
+              ctx.lineTo(73, 76);
+              ctx.lineTo(73, 24);
+              ctx.stroke();
+            }
 
             ctx.restore();
 
@@ -146,7 +134,9 @@ server.listen(PORT, '127.0.0.1', async () => {
     saveBase64(icon192, path.join(ROOT, 'assets', 'icon-192.png'));
     saveBase64(icon512, path.join(ROOT, 'assets', 'icon-512.png'));
     saveBase64(iconMaskable, path.join(ROOT, 'assets', 'icon-maskable.png'));
-    console.log('Icons generated successfully: icon-192.png, icon-512.png, icon-maskable.png');
+    saveBase64(icon192, path.join(ROOT, 'assets', 'apple-touch-icon.png'));
+    saveBase64(icon192, path.join(ROOT, 'apple-touch-icon.png'));
+    console.log('Icons generated successfully: icon-192.png, icon-512.png, icon-maskable.png, apple-touch-icon.png');
 
     ws.close();
   } finally {

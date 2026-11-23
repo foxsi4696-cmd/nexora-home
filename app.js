@@ -6131,7 +6131,18 @@
       });
 
       let html = '';
-      filtered.forEach(s => {
+      if (filtered.length === 0) {
+        html = `
+          <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 12px; opacity: 0.4;">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/>
+            </svg>
+            <div style="font-size: 15px; font-weight: 500; color: var(--text);">Примеры отсутствуют</div>
+            <div style="font-size: 12.5px; margin-top: 4px; opacity: 0.8;">В этом разделе пока нет готовых шаблонов</div>
+          </div>
+        `;
+      } else {
+        filtered.forEach(s => {
         const estFormatted = (s.estimateTotal || 0).toLocaleString('ru-RU') + ' ₸';
         const isComplex = !!s.isComplex;
         const catBadge = s.category === 'house' ? 'Частный дом' : (s.category === 'public' ? 'Общественное' : 'Комплекс');
@@ -6163,6 +6174,7 @@
           </div>
         `;
       });
+      }
       grid.innerHTML = html;
     }
     window.renderSamplesGrid = renderSamplesGrid;

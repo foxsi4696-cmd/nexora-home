@@ -102,17 +102,18 @@
 
     /* Top Studio Header */
     header.studio-header {
-      height: 48px;
-      min-height: 48px;
+      height: calc(48px + env(safe-area-inset-top, 0px));
+      min-height: calc(48px + env(safe-area-inset-top, 0px));
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: env(safe-area-inset-top, 0px) 16px 0 16px;
       z-index: 100;
       color: var(--text);
       box-shadow: var(--shadow-sm);
+      box-sizing: border-box;
     }
 
     .brand-wrap {
@@ -124,18 +125,29 @@
     .logo-mark {
       width: 26px;
       height: 26px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: var(--radius-sm);
-      background: var(--surface-2);
+      background: #000000;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
     }
     .logo-mark svg {
       width: 15px;
       height: 15px;
-      stroke: var(--accent);
+      stroke: #FFFFFF;
+    }
+    .loading-logo .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+    }
+    .loading-logo .logo-mark svg {
+      width: 20px;
+      height: 20px;
     }
 
     .brand-title {
@@ -2862,11 +2874,12 @@
         z-index: 110 !important;
       }
 
-      /* 11. Studio Header compact */
+      /* 11. Studio Header compact with iPhone Safe Area */
       .studio-header {
-        height: 46px !important;
-        padding: 0 10px !important;
-        padding-top: env(safe-area-inset-top, 0px) !important;
+        height: calc(46px + env(safe-area-inset-top, 0px)) !important;
+        min-height: calc(46px + env(safe-area-inset-top, 0px)) !important;
+        padding: env(safe-area-inset-top, 0px) 10px 0 10px !important;
+        box-sizing: border-box !important;
       }
       .logo-brand {
         font-size: 12px !important;
@@ -3045,23 +3058,11 @@
       .viewport-floor-bar {
         left: 58px !important;
       }
+      /* Hide gizmo movement toolbar completely in landscape phone view */
+      .viewport-gizmo-bar,
+      #viewport-gizmo-bar,
       body.has-selected-object .viewport-gizmo-bar {
-        top: 8px !important;
-        left: 50% !important;
-        right: auto !important;
-        transform: translateX(-50%) !important;
-        width: auto !important;
-        max-width: calc(100vw - 140px) !important;
-        flex-wrap: nowrap !important;
-      }
-      body.has-selected-object .viewport-gizmo-bar .gizmo-break-divider {
         display: none !important;
-      }
-      body.has-selected-object .viewport-gizmo-bar .gizmo-bar-divider {
-        display: block !important;
-        height: 24px !important;
-        width: 1px !important;
-        margin: 0 2px !important;
       }
     }
 
@@ -3524,6 +3525,14 @@ table.dims-table td, table.dims-table th {
   }
 }
 
+@media (max-width: 950px) and (orientation: landscape), (max-height: 560px) and (max-width: 950px) {
+  .viewport-gizmo-bar,
+  #viewport-gizmo-bar,
+  body.has-selected-object .viewport-gizmo-bar {
+    display: none !important;
+  }
+}
+
 /* Г. Общие overflow-фиксы */
 .screen-panel { overflow-x: hidden; }
 .card, .est-row, .cat-product-card, .mat-swatch-card { min-width: 0; overflow: hidden; }
@@ -3597,6 +3606,10 @@ table.dims-table td, table.dims-table th {
 }
 
 /* 2. Viewer Mode Strict UI Element Suppression */
+body.viewer-mode .viewport-gizmo-bar,
+body.viewer-mode #viewport-gizmo-bar,
+body.viewer-mode.has-selected-object .viewport-gizmo-bar,
+body.viewer-mode.has-selected-object #viewport-gizmo-bar,
 body.viewer-mode .viewport-create-bar,
 body.viewer-mode #viewport-create-bar,
 body.viewer-mode .mobile-create-fab,

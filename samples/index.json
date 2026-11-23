@@ -18,7 +18,8 @@
     "totalArea": 150,
     "floorsCount": 2,
     "estimateTotal": 43910000,
-    "disclaimer": "Учебный образец. Не является проектом реального объекта."
+    "disclaimer": "Учебный образец. Не является проектом реального объекта.",
+    "hidden": true
   },
   {
     "id": "townhouse_3sec",
