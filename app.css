@@ -2359,13 +2359,15 @@
     @media (max-width: 768px) {
       .brand-sub { display: none; }
       .project-meta-pill { display: none; }
-      .btn-header span { display: none; }
-      .btn-header #theme-toggle-icon {
+      .btn-header .btn-header-label { display: none !important; }
+      .btn-header .btn-header-icon,
+      .btn-header #theme-toggle-icon,
+      .btn-header #desktop-quality-icon,
+      .btn-header #header-cloud-icon {
         display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        line-height: 1;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
       }
       .btn-header { padding: 0 8px; height: 32px; }
       .viewport-left-column {
@@ -3567,10 +3569,26 @@ header.studio-header {
   flex-shrink: 0 !important;
 }
 
+.btn-header-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+.btn-header-icon svg {
+  display: block !important;
+  width: 14px;
+  height: 14px;
+}
+
 /* On screens <= 920px: hide button text labels, leaving 44x44 icon buttons */
 @media (max-width: 920px) {
-  .btn-header span:not(:has(svg)):not([id*="icon"]) {
+  .btn-header .btn-header-label {
     display: none !important;
+  }
+  .btn-header-icon {
+    display: inline-flex !important;
   }
   .btn-header {
     padding: 0 10px !important;
