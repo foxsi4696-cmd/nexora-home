@@ -19,7 +19,7 @@
   <link rel="preload" href="tokens.css" as="style">
   <link rel="preload" href="app.min.css" as="style">
   <link rel="preload" href="vendor/three.min.js" as="script">
-  <link rel="preload" href="app.js?v=8dcd983" as="script">
+  <link rel="preload" href="app.js?v=906acae" as="script">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
 
   <!-- Core Design Tokens -->
@@ -38,7 +38,7 @@
   <!-- Architectural Data Engine -->
   <script src="js/viewer-mode.js"></script>
   <script src="js/tools/project_normalizer.js"></script>
-  <script src="nexora-data.js?v=8dcd983"></script>
+  <script src="nexora-data.js?v=906acae"></script>
   <script src="nexora-projects.js"></script>
   <script src="nexora-builder.js" defer></script>
 
@@ -50,7 +50,7 @@
 
   <link rel="stylesheet" href="app.min.css">
   <!-- UI Audit override fixes (flex, overflow, touch targets, tokens) — loaded after app.min.css -->
-  <link rel="stylesheet" href="app.css?v=8dcd983">
+  <link rel="stylesheet" href="app.css?v=906acae">
   <script id="nexora_theme_init">
     try {
       if (localStorage.getItem('nexora_theme') === 'dark') {
@@ -816,7 +816,7 @@
               </table>
 
               <div style="text-align:center; padding:8px; font-size:10px; opacity:0.4; color:var(--text-secondary);">
-                Nexora Home v1.1.0 · сборка 8dcd983
+                Nexora Home v1.1.0 · сборка 906acae
               </div>
               <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:11.5px; color:var(--text-muted);">Разработано NEXORA Architectural Design Studio · Лицензия АР-2026 · <a href="privacy.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Политика конфиденциальности</a> · <a href="licenses.html" target="_blank" style="color:var(--gold, #c8a876); text-decoration:none;">Лицензии</a></span>
@@ -1456,13 +1456,13 @@
   <script src="js/tools/draw.js"></script>
   <script src="js/tools/pushpull.js"></script>
   <script src="js/glass/glass_manager.js"></script>
-  <script src="app.js?v=8dcd983"></script>
+  <script src="app.js?v=906acae"></script>
 
   <!-- PWA Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=8dcd983').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=906acae').then(reg => {
           reg.update();
           const triggerPrecache = () => {
             if (navigator.serviceWorker.controller) {
