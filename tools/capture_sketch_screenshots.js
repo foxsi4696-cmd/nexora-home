@@ -117,19 +117,8 @@ async function main() {
     `);
     await takeScreenshot('sketch_house_10x8x3.png');
 
-    // 2. Screenshot: 2-этажный дом
-    console.log('2. Creating 2-storey house...');
-    await evaluate(`
-      window.copyFloorUp('floor_1');
-      window.camera.position.set(18, 16, 18);
-      window.camera.lookAt(5, 3.0, 4);
-      if (window.controls) { window.controls.target.set(5, 3.0, 4); window.controls.update(); }
-      window.rebuild3DArchitecture();
-    `);
-    await takeScreenshot('sketch_multistory_house.png');
-
-    // 3. Screenshot: дом со стеклянной стеной
-    console.log('3. Creating house with glass wall...');
+    // 2. Screenshot: дом со стеклянной стеной и витражом
+    console.log('2. Creating house with glass wall...');
     await evaluate(`
       const wall = window.NexoraStore.getState().walls[0];
       if (wall) {
@@ -142,6 +131,15 @@ async function main() {
       if (window.controls) { window.controls.target.set(5, 1.5, 0); window.controls.update(); }
     `);
     await takeScreenshot('sketch_glass_wall_house.png');
+
+    // 3. Screenshot: интерфейс 3D редактора (компактная панель и кнопки камер)
+    console.log('3. Capturing UI with compact toolbar and camera bar...');
+    await evaluate(`
+      window.switchNavScreen('3d');
+      if (typeof window.reset3DCamera === 'function') window.reset3DCamera('overview');
+    `);
+    await sleep(600);
+    await takeScreenshot('ui_updated_view.png');
 
     // 4. Screenshot: чертёж
     console.log('4. Rendering blueprint...');
