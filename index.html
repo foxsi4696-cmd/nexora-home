@@ -207,16 +207,6 @@
           
         </div>
 
-        <!-- 3D Floor Switcher Bar -->
-        <div class="viewport-floor-bar" id="viewport-floor-bar" style="display:none !important;">
-          <span class="create-bar-title" id="3d-active-floor-label">Все этажи</span>
-          <div id="3d-floor-pills" style="display:inline-flex;gap:3px;align-items:center;"></div>
-          <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
-          <button class="mode-pill-btn" id="btn-explode-view" onclick="toggle3DExplodedView()" title="Разнесённый вид по этажам с анимацией"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg> <span>Разнесённый</span></button>
-          <div style="width:1px;height:14px;background:var(--border);margin:0 4px;"></div>
-          <span style="font-size:10px;color:var(--text-muted);padding:2px 4px;">Актив.&nbsp;этаж:</span>
-          <span id="3d-active-floor-badge" style="font-size:11px;font-weight:600;color:var(--gold,#c8a876);padding:2px 6px;background:var(--surface-2);border-radius:4px;"></span>
-        </div>
 
         <!-- 3D Creation Toolbar: Стена, Пол, Перекрытие, Куб, Колонна -->
         <div class="viewport-create-bar" id="viewport-create-bar">
@@ -584,15 +574,8 @@
                 <button class="cad-tool-btn" onclick="startUnderlayAlignment()" title="Выравнивание плана по линии"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg> Выровнять</button>
               </div>
 
-              <div class="cad-builder-group">
-                <span class="cad-toolbar-label">Этаж:</span>
+              <div class="cad-builder-group" style="display:none !important;">
                 <div id="cad-floors-pills" class="cad-floors-pills"></div>
-                <button class="cad-tool-btn" onclick="addFloorFromUI()" title="Добавить этаж (до 6)">+ Этаж</button>
-                <select class="cad-select" id="cad-floor-view-mode" onchange="setFloorViewMode(this.value)">
-                  <option value="all">Все этажи</option>
-                  <option value="active">Только активный</option>
-                  <option value="ghost">С призраком нижних</option>
-                </select>
               </div>
             </div>
 
@@ -602,7 +585,7 @@
 
             <div class="cad-sheet-footer-controls">
               <div class="cad-sheets-selector">
-                <button class="cad-sheet-pill active" onclick="selectCadSheet('floor')">План 1-го этажа (108.0&nbsp;м²)</button>
+                <button class="cad-sheet-pill active" onclick="selectCadSheet('floor')">Кладочный план дома (108.0&nbsp;м²)</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('electric')">Электрика и освещение (ЭОМ)</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('facade_s')">Южный фасад</button>
                 <button class="cad-sheet-pill" onclick="selectCadSheet('section')">Разрез 1-1</button>
@@ -1462,7 +1445,6 @@
   <script src="js/tools/input.js"></script>
   <script src="js/tools/draw.js"></script>
   <script src="js/tools/pushpull.js"></script>
-  <script src="js/tools/multistory.js"></script>
   <script src="js/glass/glass_manager.js"></script>
   <script src="app.js?v=01c4379"></script>
 

@@ -345,11 +345,6 @@
           }
         });
 
-        // 4. Auto-detect / create higher floors if extruded height exceeds ceiling
-        if (window.NexoraMultiStory && typeof window.NexoraMultiStory.getFloorByAltitude === 'function') {
-          window.NexoraMultiStory.getFloorByAltitude(elevation + wallH);
-        }
-
         store.saveState();
         store.recalculateEstimate();
 

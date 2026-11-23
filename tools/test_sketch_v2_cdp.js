@@ -327,16 +327,21 @@ async function main() {
     `);
     ok('CAD Blueprint renders content', blueprintSvg && blueprintSvg.length > 100);
 
-    // ── TEST 4: Multi-storey Building ──────────────────────────────────────
-    console.log('\n--- TEST 4: Multi-Storey Buildings (getFloorByAltitude & + Этаж) ---');
-    const f2 = await evaluate(`window.getFloorByAltitude(3.5)`);
-    ok('getFloorByAltitude(3.5) returns 2-й этаж', f2 && f2.index === 2 && f2.elevation === 3.0);
+    // ── TEST 4: Single-Story Verification (Floors System Removed Everywhere) ──
+    console.log('\n--- TEST 4: Single-Story Verification (Floors System Removed Everywhere) ---');
+    const floorBarInDom = await evaluate(`!document.getElementById('viewport-floor-bar')`);
+    ok('3D Floor switcher bar removed from DOM', floorBarInDom);
 
-    const f3 = await evaluate(`window.getFloorByAltitude(7.0)`);
-    ok('getFloorByAltitude(7.0) auto-creates 3-й этаж (отм. +6.0 м)', f3 && f3.index === 3 && f3.elevation === 6.0);
+    const btnAddFloorIn3D = await evaluate(`!document.getElementById('btn-add-floor-up')`);
+    ok('+ Этаж button absent from 3D creation bar', btnAddFloorIn3D);
 
-    const copiedFloor = await evaluate(`window.copyFloorUp('floor_1')`);
-    ok('«+ Этаж» copies contour/walls upwards to next floor', copiedFloor && copiedFloor.index >= 2);
+    const btnAddFloorInCad = await evaluate(`
+      !Array.from(document.querySelectorAll('.cad-tool-btn')).some(b => b.textContent.includes('Этаж'))
+    `);
+    ok('+ Этаж button absent from CAD Blueprint toolbar', btnAddFloorInCad);
+
+    const btnAddFloorInMobile = await evaluate(`!document.getElementById('btn-mob-add-floor-up')`);
+    ok('+ Этаж button absent from mobile creation sheet', btnAddFloorInMobile);
 
     // ── TEST 5: Undo / Redo ────────────────────────────────────────────────
     console.log('\n--- TEST 5: Undo / Redo Functionality ---');
